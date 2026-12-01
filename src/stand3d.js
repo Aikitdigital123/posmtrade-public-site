@@ -7,13 +7,18 @@
 // shelf, strip and its products – moves as ONE unit, so nothing passes through anything else.
 //
 // Geometry (px, centre of the stand = 0,0,0; y grows downwards, z towards the viewer):
-const W = 170; // inner width
+const W = 170; // inner width (between the inner faces of the sides)
+const T = 4; // board thickness: sides, back and topper are real boards with a visible kraft cut edge
+const OUT = W / 2 + T; // half of the outer width – the topper is exactly this wide
 const H = 310; // height of sides and back: y from -155 to 155
 const D = 96; // depth: z from -48 to 48
+const FLANGE = 8; // the front edge of every side is folded inwards by this much
+const LIP = W - 2 * FLANGE; // shelf strips and the base sit between the folded front edges
 const BASE_H = 30; // base (plinth) at the bottom front: y 125..155
 const STRIP_H = 22; // printed strip under the front edge of every shelf
 const SHELVES = [-86, -24, 38, 103]; // shelf top surfaces; the lowest strip ends exactly on the base (125)
 const PRODUCT = { w: 38, d: 30, z: 2, gap: 50 }; // three boxes per shelf, x = -50, 0, 50
+const TOPPER_H = 96;
 const COLORS = [
   ["#ff7a59", "#ffc94d", "#3ddc97"],
   ["#7c6cff", "#ff7a59", "#ffc94d"],
@@ -22,14 +27,14 @@ const COLORS = [
 ];
 const productHeight = (level, j) => 34 + ((level + j) % 3) * 8; // 34 / 42 / 50 – always below the next shelf
 
-// Where every group goes when the stand is apart (x, y, z).
+// Where every group goes when the stand is apart (x, y, z) – an exploded assembly drawing: every part
+// moves straight out along its own axis, so the visitor sees how the stand is put together.
 const APART = {
-  back: [0, 0, -90],
-  side: (s) => [s * 100, 0, 0],
-  topper: [0, -55, -60],
-  base: [0, 36, 80],
-  level: (i) => [0, (i - 1.5) * 22, 110], // levels spread a little vertically, all move forward together
-  lift: 0, // products stay on their shelf: the level moves as one unit
+  back: [0, 0, -78], // back panel straight backwards
+  side: (s) => [s * 72, 0, 0], // sides straight out to the left and right
+  topper: [0, -58, -78], // topper with the back, then up out of its slot
+  level: (i) => [0, (i - 1.5) * 16, 84], // shelf levels forward, opened up evenly
+  base: [0, 42, 84], // base forward with the shelves and down, below the lowest level
   scale: 0.16, // the whole stand shrinks a little when apart, so every part stays in the frame
 };
 
@@ -51,38 +56,47 @@ function box(parts, cx, bottom, w, h, d, cz, color, ex, delay) {
   const cy = bottom - h / 2;
   const intro = [0, -40, 320];
   const s = `background:${color}`;
-  parts.push(face("p-box p-box-front", w, h, `translate3d(${cx}px,${cy}px,${cz + d / 2}px)`, [0, 0, 1], ex, intro, delay, "<i></i>", s));
+  parts.push(face("p-box p-box-front", w, h, `translate3d(${cx}px,${cy}px,${cz + d / 2}px)`, [0, 0, 1], ex, intro, delay, "<i></i><s></s>", s));
   parts.push(face("p-box", d, h, `translate3d(${cx - w / 2}px,${cy}px,${cz}px) rotateY(90deg)`, [1, 0, 0], ex, intro, delay, "", s));
   parts.push(face("p-box", d, h, `translate3d(${cx + w / 2}px,${cy}px,${cz}px) rotateY(90deg)`, [1, 0, 0], ex, intro, delay, "", s));
   parts.push(face("p-box p-box-top", w, d, `translate3d(${cx}px,${bottom - h}px,${cz}px) rotateX(90deg)`, [0, 1, 0], ex, intro, delay, "", s));
 }
 
+export const GEOMETRY = { W, T, OUT, H, D, FLANGE, LIP, BASE_H, STRIP_H, SHELVES, TOPPER_H, APART };
+
 export function buildParts() {
   const p = [];
-  p.push(face("p-back p-front-only", W, H, `translate3d(0,0,${-D / 2}px)`, [0, 0, 1], APART.back, [0, 0, -400], 0, "<i></i>"));
-  // the outside of the back is plain board (seen when the stand turns round)
-  p.push(face("p-rear p-front-only", W, H, `translate3d(0,0,${-D / 2}px) rotateY(180deg)`, [0, 0, 1], APART.back, [0, 0, -400], 0));
+  // back: printed inner face (between the sides) and plain outside that covers the sides' back edges
+  p.push(face("p-back p-front-only", W, H, `translate3d(0,0,${-D / 2 + T}px)`, [0, 0, 1], APART.back, [0, 0, -400], 0, "<i></i>"));
+  p.push(face("p-rear p-front-only", 2 * OUT, H, `translate3d(0,0,${-D / 2}px) rotateY(180deg)`, [0, 0, 1], APART.back, [0, 0, -400], 0));
   for (const s of [-1, 1]) {
     const ex = APART.side(s);
     const intro = [s * 420, 0, 0];
-    p.push(face("p-side", D, H, `translate3d(${(s * W) / 2}px,0,0) rotateY(90deg)`, [1, 0, 0], ex, intro, 0.25, "<i></i>"));
-    p.push(face("p-edge", 14, H, `translate3d(${(s * W) / 2}px,0,${D / 2}px)`, [0, 0, 1], ex, intro, 0.25));
+    // outer printed face, inner face, kraft cut edge on top, folded front edge
+    p.push(face("p-side", D, H, `translate3d(${s * OUT}px,0,0) rotateY(90deg)`, [1, 0, 0], ex, intro, 0.25, "<i></i>"));
+    p.push(face("p-side-in", D - T, H, `translate3d(${(s * W) / 2}px,0,${T / 2}px) rotateY(90deg)`, [1, 0, 0], ex, intro, 0.25));
+    p.push(face("p-cut", T, D, `translate3d(${s * (W / 2 + T / 2)}px,${-H / 2}px,0) rotateX(90deg)`, [0, 1, 0], ex, intro, 0.25));
+    p.push(face("p-edge", FLANGE + T, H, `translate3d(${s * (OUT - (FLANGE + T) / 2)}px,0,${D / 2}px)`, [0, 0, 1], ex, intro, 0.25));
   }
   SHELVES.forEach((y, i) => {
     const ex = APART.level(i);
     const delay = 0.55 + i * 0.12;
-    p.push(face("p-shelf", W, D, `translate3d(0,${y}px,0) rotateX(90deg)`, [0, 1, 0], ex, [0, 0, 520], delay));
-    p.push(face("p-strip", W, STRIP_H, `translate3d(0,${y + STRIP_H / 2}px,${D / 2}px)`, [0, 0, 1], ex, [0, 0, 520], delay, "<i></i><b></b>"));
-    const exProduct = [ex[0], ex[1] + APART.lift, ex[2]];
+    p.push(face("p-shelf", W, D - T, `translate3d(0,${y}px,${T / 2}px) rotateX(90deg)`, [0, 1, 0], ex, [0, 0, 520], delay));
+    p.push(face("p-strip", LIP, STRIP_H, `translate3d(0,${y + STRIP_H / 2}px,${D / 2}px)`, [0, 0, 1], ex, [0, 0, 520], delay, "<i></i><b></b>"));
     COLORS[i].forEach((color, j) => {
-      box(p, (j - 1) * PRODUCT.gap, y, PRODUCT.w, productHeight(i, j), PRODUCT.d, PRODUCT.z, color, exProduct, 1.25 + i * 0.14 + j * 0.06);
+      box(p, (j - 1) * PRODUCT.gap, y, PRODUCT.w, productHeight(i, j), PRODUCT.d, PRODUCT.z, color, ex, 1.25 + i * 0.14 + j * 0.06);
     });
   });
-  p.push(face("p-base", W, BASE_H, `translate3d(0,${H / 2 - BASE_H / 2}px,${D / 2}px)`, [0, 0, 1], APART.base, [0, 300, 0], 1.0, "<i></i>"));
-  // the topper stands ON the stand (its bottom edge = top of the sides), so it never cuts through them
-  const topperAt = `translate3d(0,${-H / 2 - 48}px,${-D / 2 + 6}px)`;
-  p.push(face("p-topper p-front-only", W + 24, 96, topperAt, [0, 0, 1], APART.topper, [0, -420, 0], 2.0, "<i></i><b>POSMTRADE</b><u></u>"));
-  p.push(face("p-topper-rear p-front-only", W + 24, 96, `${topperAt} rotateY(180deg)`, [0, 0, 1], APART.topper, [0, -420, 0], 2.0));
+  p.push(face("p-base", LIP, BASE_H, `translate3d(0,${H / 2 - BASE_H / 2}px,${D / 2}px)`, [0, 0, 1], APART.base, [0, 300, 0], 1.0, "<i></i>"));
+  // the topper is exactly as wide as the stand and stands ON the sides (bottom edge = top of the sides),
+  // in the plane of the back. It is a real board: printed front, plain back and kraft layers in between,
+  // so its arched edge shows a thickness when the stand turns.
+  const topperY = -H / 2 - TOPPER_H / 2;
+  const topper = (z) => `translate3d(0,${topperY}px,${z}px)`;
+  const intro = [0, -420, 0];
+  for (let k = 1; k < T; k++) p.push(face("p-topper-core", 2 * OUT, TOPPER_H, topper(-D / 2 + k), [0, 0, 1], APART.topper, intro, 2.0));
+  p.push(face("p-topper p-front-only", 2 * OUT, TOPPER_H, topper(-D / 2 + T), [0, 0, 1], APART.topper, intro, 2.0, "<i></i><b>POSMTRADE</b><u></u>"));
+  p.push(face("p-topper-rear p-front-only", 2 * OUT, TOPPER_H, `${topper(-D / 2)} rotateY(180deg)`, [0, 0, 1], APART.topper, intro, 2.0));
   return p;
 }
 
