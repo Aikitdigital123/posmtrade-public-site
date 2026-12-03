@@ -116,6 +116,24 @@ test.describe("menu", () => {
   });
 });
 
+test("a reload starts at the top, also after a menu link left a #section in the address", async ({ page }) => {
+  await page.goto("#projects");
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(500);
+  await page.reload();
+  await page.waitForTimeout(600);
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  expect(new URL(page.url()).hash).toBe("");
+});
+
+test("years chart: every bar starts on the same line", async ({ page }) => {
+  await page.goto("");
+  const years = page.locator(".years");
+  await years.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(2000);
+  const bottoms = await page.locator(".year-bar").evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().bottom)));
+  expect(new Set(bottoms).size).toBe(1);
+});
+
 test.describe("3D stand", () => {
   test("assembles, comes apart and back together with the button", async ({ page }) => {
     const errors = watchErrors(page);

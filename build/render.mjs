@@ -269,7 +269,7 @@ function home(c, lang) {
   const bars = years
     .map(
       ([y, n], i) => `<div class="year" style="--h:${((n / maxYear) * 100).toFixed(1)}%;--i:${i}">
-        <span class="year-val">${n}</span><span class="year-bar"></span><span class="year-label">${y}${i === years.length - 1 ? `<small>${esc(c.projects.partial)}</small>` : ""}</span>
+        <span class="year-col"><span class="year-val">${n}</span><span class="year-bar"></span></span><span class="year-label">${y}${i === years.length - 1 ? `<small>${esc(c.projects.partial)}</small>` : ""}</span>
       </div>`,
     )
     .join("");

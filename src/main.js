@@ -6,6 +6,14 @@ import { initStand3d } from "./stand3d.js";
 const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const finePointer = window.matchMedia("(pointer: fine)").matches;
 document.documentElement.classList.add("js");
+
+// A reload always starts at the top of the page (the browser would otherwise jump back to the old scroll
+// position or to the #section left in the address by the menu). A fresh link to a #section still opens it.
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+if (performance.getEntriesByType("navigation")[0]?.type === "reload") {
+  if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+  window.scrollTo({ top: 0, behavior: "instant" });
+}
 requestAnimationFrame(() => document.documentElement.classList.add("is-loaded"));
 
 // ---------- Header: shadow, progress bar, mobile menu ----------
