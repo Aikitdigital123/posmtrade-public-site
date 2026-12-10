@@ -160,7 +160,7 @@ export function buildModel() {
   // ----- part A -----
   add(
     "back",
-    slab(D.W, D.Hb, D.tb, [0, D.Hb / 2, 0], { f: "p-back", b: "p-rear" }, { f: "<i></i>" }),
+    slab(D.W, D.Hb, D.tb, [0, D.Hb / 2, 0], { f: "p-back", b: "p-rear" }),
     (t) => onA(t, [{ t: [0, 0, -D.Dp / 2 + D.tb / 2] }]),
     { hinge: null },
   );
