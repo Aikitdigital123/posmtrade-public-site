@@ -366,7 +366,7 @@ order?.addEventListener("submit", async (e) => {
   }
   err.hidden = true;
   if (f.get("botcheck")) return; // the hidden trap box is ticked only by bots
-  const label = (k) => order.querySelector(`[name="${k}"]`).closest("label").firstChild.textContent.replace("*", "").trim();
+  const label = (k) => (k === "type" ? order.querySelector(".order-types") : order.querySelector(`[name="${k}"]`)).dataset.label.replace("*", "").trim();
   const fields = ["name", "contact", "type", "qty", "note"].filter((k) => val(k)).map((k) => [label(k), val(k)]);
   const body = fields.map(([k, v]) => `${k}: ${v}`).join("\n");
   if (!order.dataset.key) return openMail(body);
@@ -395,6 +395,7 @@ order?.addEventListener("submit", async (e) => {
   btn.innerHTML = btnHtml;
   if (!ok) return openMail(body); // the service is down: the e-mail app still gets the request through
   order.reset();
+  order.querySelector(".order-more").open = false;
   showOrder(".order-ok");
 });
 

@@ -23,7 +23,11 @@ test("order form is visible on the first screen and builds the e-mail", async ({
   await expect(form.locator('[name="name"]')).toBeFocused();
   await form.locator('[name="name"]').fill("Тест");
   await form.locator('[name="contact"]').fill("+380 00 000 00 00");
-  await form.locator('[name="type"]').selectOption({ index: 1 });
+  // what is needed: one tap on a chip; quantity and comment are behind "add quantity and comment"
+  await form.locator(".order-chip", { hasText: "Настільні дисплеї" }).click();
+  await expect(form.locator('[name="type"]:checked')).toHaveValue("Настільні дисплеї");
+  await expect(form.locator('[name="qty"]')).toBeHidden();
+  await form.locator(".order-more summary").click();
   await form.locator('[name="qty"]').fill("50");
   await form.locator(".order-send").click();
   await expect(form.locator(".order-error")).toBeHidden();
@@ -40,6 +44,22 @@ test("order form is visible on the first screen and builds the e-mail", async ({
   await form.locator(".order-done [data-order-again]").click();
   await expect(form.locator('[name="name"]')).toBeVisible();
   await expect(form.locator(".order-done")).toBeHidden();
+});
+
+test("order form: chips fit the phone without a sideways page scroll, nothing chosen = no type in the e-mail", async ({ page }) => {
+  await page.goto("");
+  const form = page.locator("#order");
+  await expect(form.locator(".order-chip")).toHaveCount(9);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+  const box = await form.boundingBox();
+  expect(box.x + box.width).toBeLessThanOrEqual(page.viewportSize().width);
+  await form.evaluate((f) => delete f.dataset.key);
+  await form.locator('[name="name"]').fill("Тест");
+  await form.locator('[name="contact"]').fill("test@example.com");
+  await form.locator(".order-send").click();
+  const body = decodeURIComponent((await form.getAttribute("data-mailto")).split("body=")[1]);
+  expect(body).toBe("Ім’я: Тест\nТелефон або e-mail: test@example.com");
 });
 
 test("tabletop displays tab: same drawing and text as the service card", async ({ page }) => {

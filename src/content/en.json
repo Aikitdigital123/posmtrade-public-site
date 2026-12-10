@@ -339,7 +339,11 @@
     "call": "Call",
     "write": "Email",
     "copy": "Copy",
-    "copied": "Copied"
+    "copied": "Copied",
+    "sales": "Sales department",
+    "logistics": "Logistics department",
+    "accounting": "Accounting",
+    "address": "Address"
   },
   "footer": {
     "rights": "© 2026 POSMTRADE",
@@ -444,6 +448,8 @@
     "okTitle": "Thank you, we have your request!",
     "okText": "We will get back to you within a working day.",
     "fromName": "POSMTRADE website",
-    "hintService": "The request goes straight to the POSMTRADE mailbox."
+    "hintService": "The request goes straight to the POSMTRADE mailbox.",
+    "badge": "Reply within one working day",
+    "more": "Add quantity and a comment"
   }
 }

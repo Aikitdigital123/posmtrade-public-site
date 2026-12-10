@@ -339,7 +339,11 @@
     "call": "Zavolat",
     "write": "Napsat",
     "copy": "Kopírovat",
-    "copied": "Zkopírováno"
+    "copied": "Zkopírováno",
+    "sales": "Obchodní oddělení",
+    "logistics": "Logistické oddělení",
+    "accounting": "Účetní oddělení",
+    "address": "Adresa"
   },
   "footer": {
     "rights": "© 2026 POSMTRADE",
@@ -444,6 +448,8 @@
     "okTitle": "Děkujeme, poptávku máme!",
     "okText": "Ozveme se vám během pracovního dne.",
     "fromName": "Web POSMTRADE",
-    "hintService": "Poptávka přijde přímo do pošty POSMTRADE."
+    "hintService": "Poptávka přijde přímo do pošty POSMTRADE.",
+    "badge": "Odpověď během pracovního dne",
+    "more": "Přidat počet kusů a poznámku"
   }
 }

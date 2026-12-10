@@ -3,20 +3,6 @@
   "people": [
     {
       "name": {
-        "uk": "Марина Гиндрюк",
-        "cs": "Maryna Gindryuk",
-        "en": "Maryna Gindryuk"
-      },
-      "role": {
-        "uk": "Керівниця компанії",
-        "cs": "Vedoucí společnosti",
-        "en": "Managing director"
-      },
-      "phone": "+380 67 430 01 21",
-      "email": "m.gindryuk@branaldi-sv.com"
-    },
-    {
-      "name": {
         "uk": "Володимир Гергель",
         "cs": "Volodymyr Gergel",
         "en": "Volodymyr Gergel"
@@ -27,7 +13,33 @@
         "en": "Commercial director"
       },
       "phone": "+380 67 432 40 35",
-      "email": "v.gergel@branaldi-sv.com"
+      "email": "v.gergel@branaldi-sv.com",
+      "group": "sales"
+    },
+    {
+      "name": {
+        "uk": "Олександр Аніщенко",
+        "cs": "Oleksandr Aniščenko",
+        "en": "Oleksandr Anishchenko"
+      },
+      "phone": "+380 67 410 16 32",
+      "email": "o.anishchenko@branaldi-sv.com",
+      "group": "sales"
+    },
+    {
+      "name": {
+        "uk": "Марина Гиндрюк",
+        "cs": "Maryna Gindryuk",
+        "en": "Maryna Gindryuk"
+      },
+      "role": {
+        "uk": "Директор",
+        "cs": "Ředitelka",
+        "en": "Director"
+      },
+      "phone": "+380 67 430 01 21",
+      "email": "m.gindryuk@branaldi-sv.com",
+      "group": "director"
     }
   ],
   "office": {
@@ -65,5 +77,15 @@
     ]
   ],
   "orderEmail": "posmtrade.office@gmail.com",
-  "orderFormKey": "7f8a6838-de73-4820-bde9-58dffff3f354"
+  "orderFormKey": "7f8a6838-de73-4820-bde9-58dffff3f354",
+  "departments": [
+    {
+      "key": "logistics",
+      "phone": "+380 432 55 10 38"
+    },
+    {
+      "key": "accounting",
+      "phone": "+380 67 383 68 55"
+    }
+  ]
 }

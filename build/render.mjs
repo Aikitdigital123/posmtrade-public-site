@@ -45,31 +45,51 @@ function langSwitch(lang, dir, page) {
 // visitor's e-mail app with a ready message to the POSMTRADE mailbox (agents' inbox, owner 2026-12-10) (main.js builds the mailto link).
 function orderForm(c) {
   const o = c.order;
-  const types = c.projects.types.map((t) => `<option>${esc(t.label)}</option>`).join("");
+  // what the client needs: one tap on a chip (radio buttons), nothing chosen = "not said"
+  const chip = (label) => `<label class="order-chip"><input type="radio" name="type" value="${esc(label)}"><span>${esc(label)}</span></label>`;
+  const types = [...c.projects.types.map((t) => t.label), o.other].map(chip).join("");
+  // floating label: the label sits in the field and moves up when the field has text (placeholder=" ")
+  const field = (name, label, attrs, cls = "") =>
+    `<label class="order-field${cls}"><input name="${name}" placeholder=" " data-label="${esc(label)}" ${attrs}><span>${esc(label)}</span></label>`;
   return `<form class="order hero-in" style="--i:4" id="order" data-order data-to="${esc(site.orderEmail)}" data-subject="${esc(o.subject)}" data-required="${esc(o.required)}" data-sending="${esc(o.sending)}" data-from="${esc(o.fromName)}"${site.orderFormKey ? ` data-key="${esc(site.orderFormKey)}"` : ""} novalidate>
-          <h2 class="order-title">${esc(o.title)}</h2>
-          <p class="order-text">${esc(o.text)}</p>
-          <div class="order-grid">
-            <label>${esc(o.name)} *<input name="name" autocomplete="name" required></label>
-            <label>${esc(o.contact)} *<input name="contact" autocomplete="tel" required></label>
-            <label>${esc(o.type)}<select name="type">${types}<option>${esc(o.other)}</option></select></label>
-            <label>${esc(o.qty)}<input name="qty" inputmode="numeric"></label>
-            <label class="order-wide">${esc(o.note)}<textarea name="note" rows="2"></textarea></label>
+          <div class="order-head">
+            <h2 class="order-title">${esc(o.title)}</h2>
+            <p class="order-badge"><span class="order-pulse" aria-hidden="true"></span>${esc(o.badge)}</p>
           </div>
-          <p class="order-error" role="alert" hidden></p>
-          <button class="button magnetic order-send" type="submit">${esc(o.send)}<span class="arrow" aria-hidden="true">→</span></button>
+          <p class="order-text">${esc(o.text)}</p>
+          <div class="order-body">
+            <fieldset class="order-types" data-label="${esc(o.type)}">
+              <legend>${esc(o.type)}</legend>
+              <div class="order-chips">${types}</div>
+            </fieldset>
+            <div class="order-grid">
+              ${field("name", `${o.name} *`, 'autocomplete="name" required')}
+              ${field("contact", `${o.contact} *`, 'autocomplete="tel" required')}
+            </div>
+            <details class="order-more">
+              <summary><span class="order-plus" aria-hidden="true"></span>${esc(o.more)}</summary>
+              <div class="order-grid order-grid-more">
+                ${field("qty", o.qty, 'inputmode="numeric"')}
+                <label class="order-field order-wide"><textarea name="note" rows="2" placeholder=" " data-label="${esc(o.note)}"></textarea><span>${esc(o.note)}</span></label>
+              </div>
+            </details>
+            <p class="order-error" role="alert" hidden></p>
+            <button class="button magnetic order-send" type="submit">${esc(o.send)}<span class="arrow" aria-hidden="true">→</span></button>
+            <p class="order-hint"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2M3.5 7h9v7h-9z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>${esc(site.orderFormKey ? o.hintService : o.hint)}</p>
+          </div>
           <input class="order-trap" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
-          <p class="order-hint">${esc(site.orderFormKey ? o.hintService : o.hint)}</p>
           <div class="order-ok" role="status" hidden>
+            <span class="order-check" aria-hidden="true"></span>
             <h3>${esc(o.okTitle)}</h3>
             <p>${esc(o.okText)}</p>
             <div class="order-done-actions"><button class="button small ghost" type="button" data-order-again>${esc(o.again)}</button></div>
           </div>
           <div class="order-done" role="status" hidden>
+            <span class="order-check" aria-hidden="true"></span>
             <h3>${esc(o.doneTitle)}</h3>
             <p>${esc(o.doneText)} <a href="mailto:${esc(site.orderEmail)}">${esc(site.orderEmail)}</a></p>
             <div class="order-done-actions">
-              <button class="button small" type="button" data-order-copy data-done="${esc(c.contact.copied)}">${esc(o.copyText)}</button>
+              <button class="button small" type="button" data-order-copy data-done="${esc(c.contact.copied)}">${esc(c.order.copyText)}</button>
               <button class="button small ghost" type="button" data-order-again>${esc(o.again)}</button>
             </div>
           </div>
@@ -312,18 +332,19 @@ function home(c, lang) {
 
   // Contact: people from site.json, drawn initials instead of photos; call / write / copy.
   const telHref = (t) => `tel:${t.replace(/[^+\d]/g, "")}`;
-  const people = site.people
-    .map((p, i) => {
-      const name = p.name[lang];
-      const initials = name
-        .split(/\s+/)
-        .map((w) => [...w][0])
-        .join("");
-      return `<article class="person reveal" style="--i:${i}">
+  // Marina 2026-12-10: the sales department first (as one highlighted group), then the director, then
+  // logistics and accounting (phone only). Everyone sits at the same office address.
+  const person = (p, i) => {
+    const name = p.name[lang];
+    const initials = name
+      .split(/\s+/)
+      .map((w) => [...w][0])
+      .join("");
+    return `<article class="person reveal" style="--i:${i}">
         <div class="person-avatar" aria-hidden="true"><span>${esc(initials)}</span></div>
         <div class="person-body">
           <h3>${esc(name)}</h3>
-          <p class="person-role">${esc(p.role[lang])}</p>
+          ${p.role ? `<p class="person-role">${esc(p.role[lang])}</p>` : ""}
           <a class="person-line" href="${telHref(p.phone)}">${ICON_PHONE}${esc(p.phone)}</a>
           <span class="person-line"><a href="mailto:${esc(p.email)}">${ICON_MAIL}${esc(p.email)}</a>
             <button class="copy" type="button" data-copy="${esc(p.email)}" data-done="${esc(c.contact.copied)}" aria-label="${esc(c.contact.copy)}: ${esc(p.email)}">${esc(c.contact.copy)}</button></span>
@@ -333,10 +354,24 @@ function home(c, lang) {
           </div>
         </div>
       </article>`;
-    })
+  };
+  const address = esc(site.office.address[lang]);
+  const sales = site.people.filter((p) => p.group === "sales").map(person).join("");
+  const others = site.people.filter((p) => p.group !== "sales").map(person).join("");
+  const departments = site.departments
+    .map(
+      (d) => `<div class="dept reveal">
+          <h3>${esc(c.contact[d.key])}</h3>
+          <a class="person-line" href="${telHref(d.phone)}">${ICON_PHONE}${esc(d.phone)}</a>
+          <p class="dept-address">${address}</p>
+        </div>`,
+    )
     .join("");
-  const office = `<div class="office reveal"><strong>${esc(c.contact.office)}</strong>
-      <a href="${telHref(site.office.phone)}">${esc(site.office.phone)}</a><span>${esc(site.office.address[lang])}</span></div>`;
+  const contacts = `<div class="contact-group reveal">
+        <div class="contact-group-head"><h3>${esc(c.contact.sales)}</h3><p>${address}</p></div>
+        <div class="people">${sales}</div>
+      </div>
+      <div class="contact-more">${others}<div class="depts">${departments}</div></div>`;
 
   return `
   <main id="content">
@@ -489,8 +524,7 @@ function home(c, lang) {
         <h2 class="split">${words(c.contact.title)}</h2>
         <p>${esc(c.contact.text)}</p>
       </div>
-      <div class="people">${people}</div>
-      ${office}
+      ${contacts}
     </section>
   </main>`;
 }

@@ -2370,26 +2370,87 @@ a.person-line:hover {
   font-size: 0.9rem;
 }
 
-.office {
+/* Contacts (Marina 2026-12-10): the sales department first, as one highlighted group */
+.contact-group {
+  padding: 22px;
+  border-radius: calc(var(--radius) + 6px);
+  background: linear-gradient(135deg, var(--blue-soft), #eef0ff);
+  box-shadow: inset 0 0 0 1px #c6e6f5;
+}
+
+.contact-group-head {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 22px;
-  margin-top: 18px;
-  padding: 18px 26px;
-  border-radius: var(--radius);
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 18px;
+  margin: 2px 4px 16px;
+}
+
+.contact-group-head h3 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.contact-group-head p,
+.dept-address {
+  margin: 0;
+  font-size: 0.9rem;
   color: var(--muted);
+}
+
+/* then the director and the two departments */
+.contact-more {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+  margin-top: 18px;
+}
+
+.contact-more .person-avatar {
+  background: linear-gradient(135deg, var(--navy), var(--blue));
+}
+
+.depts {
+  display: grid;
+  gap: 18px;
+}
+
+.dept {
+  padding: 20px 26px;
+  border-radius: var(--radius);
   background: var(--surface);
   box-shadow: inset 0 0 0 1px var(--line);
 }
 
-.office strong {
+.dept h3 {
+  margin: 0 0 6px;
+  font-size: 1.05rem;
+}
+
+.dept .person-line {
   color: var(--ink);
 }
 
-.office a {
-  font-weight: 700;
-  text-decoration: none;
-  color: var(--ink);
+.dept-address {
+  margin-top: 6px;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 920px) {
+  .contact-more {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .contact-group {
+    padding: 16px 12px 12px;
+  }
+
+  .contact-group-head {
+    margin: 0 6px 12px;
+  }
 }
 
 @media (max-width: 920px) {
@@ -3722,13 +3783,39 @@ li {
 
 /* ---------- Order form in the hero (visible at once) ---------- */
 .order {
+  position: relative;
   max-width: 34rem;
   margin-top: 26px;
-  padding: 20px 22px 16px;
+  padding: 22px 22px 16px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--surface);
   box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+/* the one-row chip scroller on phones must not widen the hero column */
+.hero-copy,
+.order-body,
+.order-types {
+  min-width: 0;
+}
+
+/* thin brand gradient along the top edge */
+.order::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: linear-gradient(90deg, var(--blue-bright), var(--blue) 55%, var(--violet));
+}
+
+.order-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
 }
 
 .order-title {
@@ -3738,60 +3825,262 @@ li {
   line-height: 1.2;
 }
 
+.order-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #e6f9f0;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #0f7a4d;
+}
+
+.order-pulse {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--mint);
+}
+
+.order-pulse::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--mint);
+  animation: order-pulse 2s var(--ease) infinite;
+}
+
+@keyframes order-pulse {
+  to {
+    transform: scale(2.8);
+    opacity: 0;
+  }
+}
+
 .order-text {
   margin: 6px 0 14px;
   font-size: 0.92rem;
   color: var(--muted);
 }
 
+/* what is needed: chips */
+.order-types {
+  margin: 0 0 14px;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.order-types legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.order-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.order-chip {
+  position: relative;
+  cursor: pointer;
+}
+
+.order-chip input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.order-chip span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 13px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    color 0.2s,
+    transform 0.2s var(--ease);
+}
+
+.order-chip:hover span {
+  border-color: var(--blue-bright);
+}
+
+.order-chip input:checked + span {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: #fff;
+}
+
+.order-chip input:checked + span::before {
+  content: "✓";
+  margin-right: 6px;
+  font-weight: 800;
+}
+
+.order-chip input:focus-visible + span {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+}
+
 .order-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px 12px;
-}
-
-.order-grid label {
-  display: grid;
-  gap: 4px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--muted);
+  gap: 10px;
 }
 
 .order-wide {
   grid-column: 1 / -1;
 }
 
-.order input,
-.order select,
+/* fields with a floating label */
+.order-field {
+  position: relative;
+  display: block;
+}
+
+.order input:not([type]),
 .order textarea {
+  display: block;
   width: 100%;
-  min-height: 44px;
-  padding: 10px 12px;
+  min-height: 54px;
+  padding: 22px 14px 7px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 14px;
   background: var(--paper);
   font: inherit;
   font-size: 1rem;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--ink);
   box-sizing: border-box;
+  transition:
+    border-color 0.2s,
+    background 0.2s,
+    box-shadow 0.2s;
 }
 
 .order textarea {
+  min-height: 84px;
   resize: vertical;
 }
 
-.order input:focus-visible,
-.order select:focus-visible,
-.order textarea:focus-visible {
-  outline: 2px solid var(--blue);
-  outline-offset: 1px;
+.order-field > span {
+  position: absolute;
+  left: 15px;
+  top: 17px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--muted);
+  pointer-events: none;
+  transform-origin: left top;
+  transition:
+    transform 0.2s var(--ease),
+    color 0.2s;
+}
+
+.order-field :focus + span,
+.order-field :not(:placeholder-shown) + span {
+  transform: translateY(-10px) scale(0.78);
+  font-weight: 700;
+}
+
+.order-field :focus + span {
+  color: var(--blue);
+}
+
+.order input:not([type]):hover,
+.order textarea:hover {
+  border-color: #b9dcec;
+}
+
+.order input:not([type]):focus,
+.order textarea:focus {
+  outline: none;
   border-color: var(--blue);
+  background: var(--surface);
+  box-shadow: 0 0 0 4px rgba(10, 143, 208, 0.14);
 }
 
 .order [aria-invalid] {
-  border-color: var(--coral);
+  border-color: var(--coral) !important;
+  background: #fff6f3 !important;
+}
+
+/* optional details: quantity and comment */
+.order-more {
+  margin-top: 10px;
+}
+
+.order-more summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 0;
+  list-style: none;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--blue);
+  cursor: pointer;
+}
+
+.order-more summary::-webkit-details-marker {
+  display: none;
+}
+
+.order-plus {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--blue-soft);
+}
+
+.order-plus::before,
+.order-plus::after {
+  content: "";
+  position: absolute;
+  left: 5px;
+  right: 5px;
+  top: 8px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--blue);
+  transition: transform 0.25s var(--ease);
+}
+
+.order-plus::after {
+  transform: rotate(90deg);
+}
+
+.order-more[open] .order-plus::after {
+  transform: rotate(0deg);
+}
+
+.order-grid-more {
+  grid-template-columns: 9rem 1fr;
+  margin-top: 8px;
+}
+
+.order-grid-more .order-wide {
+  grid-column: auto;
 }
 
 .order-error {
@@ -3808,10 +4097,20 @@ li {
 }
 
 .order-hint {
-  margin: 8px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 10px 0 0;
   font-size: 0.78rem;
   color: var(--muted);
   text-align: center;
+}
+
+.order-hint svg {
+  flex: none;
+  width: 13px;
+  height: 13px;
 }
 
 .order-link {
@@ -3820,11 +4119,33 @@ li {
 
 @media (max-width: 640px) {
   .order {
-    padding: 16px 14px 12px;
+    margin-top: 22px;
+    padding: 20px 16px 14px;
   }
 
-  .order-grid {
+  .order-grid,
+  .order-grid-more {
     grid-template-columns: 1fr;
+  }
+
+  /* chips: one swipeable row instead of four wrapped rows */
+  .order-chips {
+    flex-wrap: nowrap;
+    margin: 0 -16px;
+    padding: 2px 16px 4px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 28px), transparent);
+  }
+
+  .order-chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .order-chip {
+    flex: none;
+    scroll-snap-align: start;
   }
 }
 
@@ -3837,6 +4158,25 @@ li {
   .hero-visual {
     position: sticky;
     top: 80px;
+  }
+
+  /* the form belongs on the first screen: a slightly calmer headline and top gap make room for it */
+  .hero {
+    padding-top: clamp(28px, 4vw, 48px);
+  }
+
+  .hero h1 {
+    max-width: 15ch;
+    font-size: clamp(2.3rem, 4.3vw, 3.5rem);
+  }
+
+  .hero-copy .lead {
+    margin-top: 16px;
+    font-size: 1.05rem;
+  }
+
+  .order {
+    margin-top: 22px;
   }
 }
 
@@ -3869,11 +4209,55 @@ li {
 }
 
 /* after sending: the fields make room for the confirmation */
-.order.is-sent .order-grid,
-.order.is-sent .order-send,
-.order.is-sent .order-hint,
-.order.is-sent .order-error {
+.order.is-sent .order-body,
+.order.is-sent .order-text {
   display: none;
+}
+
+.order-ok,
+.order-done {
+  padding-top: 6px;
+  animation: order-in 0.4s var(--ease);
+}
+
+@keyframes order-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+.order-check {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 10px 0 8px;
+  border-radius: 50%;
+  background: #e6f9f0;
+}
+
+.order-check::before {
+  content: "";
+  width: 14px;
+  height: 8px;
+  margin-top: -3px;
+  border: solid #0f7a4d;
+  border-width: 0 0 3px 3px;
+  transform: rotate(-45deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .order-pulse::after,
+  .order-ok,
+  .order-done {
+    animation: none;
+  }
+
+  .order-chip span,
+  .order-field > span {
+    transition: none;
+  }
 }
 
 .order-done h3 {
@@ -3921,10 +4305,6 @@ li {
 .order-ok p {
   margin: 0;
   color: var(--muted);
-}
-
-.order {
-  position: relative;
 }
 
 /* <button class="button">: no browser border (links with .button have none) */

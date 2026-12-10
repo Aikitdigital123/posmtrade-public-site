@@ -203,17 +203,36 @@ test.describe("projects", () => {
 });
 
 test.describe("contacts", () => {
-  test("Maryna and Volodymyr: call and write links", async ({ page }) => {
+  test("sales department first (Gergel, Anishchenko), then the director, logistics and accounting", async ({ page }) => {
     await page.goto("");
-    const people = page.locator(".person");
-    await expect(people).toHaveCount(2);
-    await expect(people.nth(0)).toContainText("Марина Гиндрюк");
-    await expect(people.nth(0).locator("a[href='tel:+380674300121']").first()).toBeVisible();
-    await expect(people.nth(0).locator("a[href='mailto:m.gindryuk@branaldi-sv.com']").first()).toBeVisible();
-    await expect(people.nth(1)).toContainText("Володимир Гергель");
-    await expect(people.nth(1).locator("a[href='tel:+380674324035']").first()).toBeVisible();
-    await expect(people.nth(1).locator("a[href='mailto:v.gergel@branaldi-sv.com']").first()).toBeVisible();
-    await expect(page.locator(".office a[href='tel:+380432551038']")).toBeVisible();
+    const sales = page.locator(".contact-group");
+    await expect(sales.locator("h3").first()).toHaveText("Комерційний відділ");
+    await expect(sales).toContainText("вул. С. Зулінського, 30, Вінниця, 21022, Україна");
+    const team = sales.locator(".person");
+    await expect(team).toHaveCount(2);
+    await expect(team.nth(0)).toContainText("Володимир Гергель");
+    await expect(team.nth(0).locator("a[href='tel:+380674324035']").first()).toBeVisible();
+    await expect(team.nth(0).locator("a[href='mailto:v.gergel@branaldi-sv.com']").first()).toBeVisible();
+    await expect(team.nth(1)).toContainText("Олександр Аніщенко");
+    await expect(team.nth(1).locator("a[href='tel:+380674101632']").first()).toBeVisible();
+    await expect(team.nth(1).locator("a[href='mailto:o.anishchenko@branaldi-sv.com']").first()).toBeVisible();
+    // the sales group comes before everyone else on the page
+    const director = page.locator(".contact-more .person");
+    await expect(director).toContainText("Марина Гиндрюк");
+    await expect(director.locator(".person-role")).toHaveText("Директор");
+    await expect(director.locator("a[href='tel:+380674300121']").first()).toBeVisible();
+    const before = await page.evaluate(() => {
+      const g = document.querySelector(".contact-group");
+      const m = document.querySelector(".contact-more");
+      return Boolean(g.compareDocumentPosition(m) & Node.DOCUMENT_POSITION_FOLLOWING);
+    });
+    expect(before).toBe(true);
+    const depts = page.locator(".dept");
+    await expect(depts.nth(0)).toContainText("Логістичний відділ");
+    await expect(depts.nth(0).locator("a[href='tel:+380432551038']")).toBeVisible();
+    await expect(depts.nth(1)).toContainText("Бухгалтерія");
+    await expect(depts.nth(1).locator("a[href='tel:+380673836855']")).toBeVisible();
+    await expect(page.locator("#contact")).not.toContainText("Керівниця");
   });
 
   test("copy button copies the e-mail", async ({ page, context, isMobile }) => {
@@ -223,7 +242,7 @@ test.describe("contacts", () => {
     const btn = page.locator(".person .copy").first();
     await btn.click();
     await expect(btn).toHaveText("Скопійовано");
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("m.gindryuk@branaldi-sv.com");
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("v.gergel@branaldi-sv.com");
   });
 });
 
