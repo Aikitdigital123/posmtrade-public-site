@@ -214,6 +214,7 @@ test.describe("contacts", () => {
     await expect(team.nth(0).locator("a[href='tel:+380674324035']").first()).toBeVisible();
     await expect(team.nth(0).locator("a[href='mailto:v.gergel@branaldi-sv.com']").first()).toBeVisible();
     await expect(team.nth(1)).toContainText("Олександр Аніщенко");
+    await expect(team.nth(1).locator(".person-role")).toHaveText("Менеджер");
     await expect(team.nth(1).locator("a[href='tel:+380674101632']").first()).toBeVisible();
     await expect(team.nth(1).locator("a[href='mailto:o.anishchenko@branaldi-sv.com']").first()).toBeVisible();
     // the sales group comes before everyone else on the page

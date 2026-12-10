@@ -22,6 +22,11 @@
         "cs": "Oleksandr Aniščenko",
         "en": "Oleksandr Anishchenko"
       },
+      "role": {
+        "uk": "Менеджер",
+        "cs": "Manažer",
+        "en": "Manager"
+      },
       "phone": "+380 67 410 16 32",
       "email": "o.anishchenko@branaldi-sv.com",
       "group": "sales"

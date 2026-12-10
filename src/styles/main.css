@@ -2371,7 +2371,8 @@ a.person-line:hover {
 }
 
 /* Contacts (Marina 2026-12-10): the sales department first, as one highlighted group */
-.contact-group {
+.contact-group,
+.contact-more {
   padding: 22px;
   border-radius: calc(var(--radius) + 6px);
   background: linear-gradient(135deg, var(--blue-soft), #eef0ff);
@@ -2399,7 +2400,7 @@ a.person-line:hover {
   color: var(--muted);
 }
 
-/* then the director and the two departments */
+/* then the director and the two departments, in the same outline so every card lines up (owner 2026-12-10) */
 .contact-more {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -2446,6 +2447,10 @@ a.person-line:hover {
 @media (max-width: 640px) {
   .contact-group {
     padding: 16px 12px 12px;
+  }
+
+  .contact-more {
+    padding: 12px;
   }
 
   .contact-group-head {
