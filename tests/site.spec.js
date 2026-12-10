@@ -135,36 +135,78 @@ test("years chart: every bar starts on the same line", async ({ page }) => {
 });
 
 test.describe("3D stand", () => {
-  test("folds itself from the flat blank, unfolds and folds again with the button", async ({ page }) => {
+  test("comes out of the box and assembles itself, packs up and assembles again with the button", async ({ page }) => {
+    test.setTimeout(60_000);
     const errors = watchErrors(page);
     await page.goto("");
     const stage = page.locator("[data-stand3d]");
     await stage.scrollIntoViewIfNeeded(); // on a phone the stand sits below the order form
+    await stage.evaluate((s) => s.stand.speed(5)); // the real film takes ~29 s
     await expect.poll(() => stage.evaluate((s) => s.standState().step), { timeout: 5000 }).toBeGreaterThan(0);
     await expect(stage.locator(".stand-steps")).toHaveClass(/is-shown/);
-    await expect.poll(() => stage.evaluate((s) => s.standState().introDone), { timeout: 12000 }).toBe(true);
-    await expect(stage.locator(".stand-steps")).not.toHaveClass(/is-shown/);
+    await expect.poll(() => stage.evaluate((s) => s.standState().introDone), { timeout: 15000 }).toBe(true);
+    // the presentation turn, then the captions go
+    await expect(stage.locator(".stand-steps")).not.toHaveClass(/is-shown/, { timeout: 8000 });
     const btn = stage.locator(".stand-toggle");
     await btn.click();
     await expect(btn).toHaveAttribute("aria-pressed", "true");
-    await expect.poll(() => stage.evaluate((s) => s.standState().apart), { timeout: 6000 }).toBeGreaterThan(0.99);
+    await expect.poll(() => stage.evaluate((s) => s.standState().apart), { timeout: 9000 }).toBeGreaterThan(0.99);
     await btn.click();
     await expect(btn).toHaveAttribute("aria-pressed", "false");
-    await expect.poll(() => stage.evaluate((s) => s.standState().apart), { timeout: 8000 }).toBeLessThan(0.01);
+    await expect.poll(() => stage.evaluate((s) => s.standState().apart), { timeout: 15000 }).toBeLessThan(0.01);
     expect(errors).toEqual([]);
   });
 
+  test("the whole film stays in the frame and the caption never covers the stand", async ({ page }) => {
+    test.setTimeout(60_000);
+    await page.goto("");
+    const stage = page.locator("[data-stand3d]");
+    await stage.scrollIntoViewIfNeeded();
+    const dur = await stage.evaluate((s) => s.standState().dur);
+    for (let t = 0; t <= dur; t += 0.5) {
+      await stage.evaluate((s, sec) => s.stand.at(sec), t);
+      const frame = await stage.boundingBox();
+      const rects = await stage.locator(".stand3d > div").evaluateAll((els) =>
+        els
+          .filter((e) => getComputedStyle(e).visibility !== "hidden")
+          .map((e) => e.getBoundingClientRect())
+          .filter((r) => r.width > 0 && r.height > 0)
+          .map((r) => ({ x: r.x, y: r.y, r: r.right, b: r.bottom })),
+      );
+      const all = rects.reduce((m, r) => ({ x: Math.min(m.x, r.x), y: Math.min(m.y, r.y), r: Math.max(m.r, r.r), b: Math.max(m.b, r.b) }), {
+        x: 1e9,
+        y: 1e9,
+        r: -1e9,
+        b: -1e9,
+      });
+      const at = `t=${t.toFixed(1)}`;
+      // the empty box is slid out of the picture; the goods fly in from beside it
+      const sliding = (t > 7.9 && t < 10.6) || (t >= 23.99 && t < 27.2);
+      if (!sliding) {
+        expect(all.x, at).toBeGreaterThan(frame.x - 2);
+        expect(all.r, at).toBeLessThan(frame.x + frame.width + 2);
+      }
+      expect(all.y, at).toBeGreaterThan(frame.y - 2);
+      expect(all.b, at).toBeLessThan(frame.y + frame.height + 2);
+      const cap = await stage.locator(".stand-steps li.is-on").boundingBox();
+      if (cap) expect(cap.y + cap.height, at).toBeLessThan(all.y + 4);
+    }
+  });
+
   for (const angle of [0, -40, -90, 180]) {
-    test(`flat blank at ${angle}° every part stays in the frame`, async ({ page }) => {
+    test(`packed box at ${angle}° every part stays in the frame`, async ({ page }) => {
       await page.goto("");
       const stage = page.locator("[data-stand3d]");
       await stage.scrollIntoViewIfNeeded(); // on a phone the stand sits below the order form
-      await expect.poll(() => stage.evaluate((s) => s.standState().introDone), { timeout: 12000 }).toBe(true);
       await stage.evaluate((s, a) => s.stand.pose(a, -12, 1), angle);
       await page.waitForTimeout(100);
       const frame = await stage.boundingBox();
       const boxes = await stage.locator(".stand3d > div").evaluateAll((els) =>
-        els.map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0).map((r) => ({ x: r.x, y: r.y, r: r.right, b: r.bottom })),
+        els
+          .filter((e) => getComputedStyle(e).visibility !== "hidden")
+          .map((e) => e.getBoundingClientRect())
+          .filter((r) => r.width > 0 && r.height > 0)
+          .map((r) => ({ x: r.x, y: r.y, r: r.right, b: r.bottom })),
       );
       const page_w = page.viewportSize().width;
       for (const b of boxes) {

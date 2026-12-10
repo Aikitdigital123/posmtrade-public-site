@@ -389,7 +389,6 @@ function home(c, lang) {
       <div class="hero-visual">
         <div class="stand-stage" data-stand3d>
           <div class="stand3d" aria-hidden="true"></div>
-          <div class="stage-floor" aria-hidden="true"></div>
           <ol class="stand-steps" aria-hidden="true">${c.hero.steps.map((t, i) => `<li><span>${i + 1}/${c.hero.steps.length}</span>${esc(t)}</li>`).join("")}</ol>
           <span class="chip chip-1" aria-hidden="true">3D</span>
           <span class="chip chip-2" aria-hidden="true">CMYK</span>

@@ -28,14 +28,7 @@
     "ctaSecondary": "Jak pracujeme",
     "apart": "Rozložit",
     "together": "Složit",
-    "steps": [
-      "Rozvinutý přířez z jednoho archu",
-      "Police se zvednou",
-      "Boky se ohnou o 90°",
-      "Sokl se sklopí dolů",
-      "Vložíme hlavičku",
-      "Zboží na policích"
-    ]
+    "steps": ["Přepravní krabice", "Vyjímáme stojan z krabice", "Zvedáme police a lišty", "Rozkládáme bočnice a sokl", "Nasazujeme hlavičku", "Rozkládáme zboží na police", "Stojan je hotový"]
   },
   "stats": [
     {

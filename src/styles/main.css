@@ -1259,28 +1259,6 @@ main {
   cursor: grabbing;
 }
 
-.stage-floor {
-  position: absolute;
-  left: 50%;
-  bottom: 52px;
-  width: 260px;
-  height: 46px;
-  margin-left: -130px;
-  border-radius: 50%;
-  background: radial-gradient(ellipse, rgba(11, 37, 64, 0.22), transparent 70%);
-  /* the flat blank is held in the air while it folds: the shadow fades and narrows */
-  opacity: calc(1 - 0.55 * var(--lift, 0));
-  scale: calc(1 - 0.3 * var(--lift, 0)) 1;
-  animation: floor 5s ease-in-out infinite;
-}
-
-@keyframes floor {
-  50% {
-    transform: scaleX(0.92);
-    opacity: 0.8;
-  }
-}
-
 .stand3d {
   position: absolute;
   left: 50%;
@@ -1295,6 +1273,7 @@ main {
   position: absolute;
   left: 0;
   top: 0;
+  pointer-events: none; /* the stage takes the drag; a face never covers the page */
   /* every board is a closed slab: only the faces turned to the visitor are drawn */
   backface-visibility: hidden;
 }
@@ -1315,7 +1294,9 @@ main {
 }
 
 .p-rear {
-  background: linear-gradient(180deg, #e4eef3, #cfdfe8);
+  background:
+    repeating-linear-gradient(90deg, rgba(60, 90, 110, 0.04) 0 1px, transparent 1px 5px),
+    linear-gradient(180deg, #e4eef3, #cfdfe8);
   box-shadow: inset 0 0 0 1px #bcd3df;
 }
 
@@ -1324,22 +1305,106 @@ main {
   background: linear-gradient(180deg, #e4eef3, #cfdfe8);
 }
 
-/* the arched topper is a real board: kraft layers between the printed front and the plain back */
-.p-topper-core {
-  border-radius: 58px 58px 0 0 / 46px 46px 0 0;
-  background: #c9ad84;
+/* soft contact shadows on the floor (under the stand, under the box) */
+.p-shadow {
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(11, 37, 64, 0.3), rgba(11, 37, 64, 0.12) 55%, transparent);
+  pointer-events: none;
 }
 
-/* underside of a shelf and of the base, inside of a lip: plain board */
+/* Matte board: a faint fibre grain and the flutes showing through the liner, no gloss (cardboard, not plastic). */
+.p-carton,
+.p-carton-in,
+.p-back,
+.p-rear,
+.p-side,
+.p-side-in,
+.p-shelf,
+.p-under,
+.p-lip-in,
+.p-topper-rear {
+  background-blend-mode: multiply;
+}
+
+/* shipping box (step 1): brown corrugated carton, tape over the lid, our name on it */
+.p-carton {
+  background:
+    repeating-linear-gradient(90deg, rgba(90, 60, 20, 0.05) 0 1px, transparent 1px 4px),
+    linear-gradient(180deg, #cfa874, #bf955d);
+  box-shadow: inset 0 0 0 1px rgba(90, 60, 20, 0.18);
+  border-radius: 1px;
+}
+
+.p-carton-in {
+  background:
+    repeating-linear-gradient(90deg, rgba(90, 60, 20, 0.06) 0 1px, transparent 1px 4px),
+    #dcc29a;
+}
+
+/* cut edge of the carton: the wave of the flute between two liners */
+.p-carton-cut {
+  background:
+    linear-gradient(0deg, #b48c58 0 1px, transparent 1px calc(100% - 1px), #b48c58 0),
+    repeating-linear-gradient(90deg, #d8bf96 0 2px, #b9976a 2px 3px);
+}
+
+.p-carton > i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 26px;
+  height: 18px;
+  margin: -9px 0 0 -13px;
+  border: 2px solid rgba(60, 35, 10, 0.55);
+  border-top-width: 6px;
+  border-radius: 2px;
+}
+
+/* lid: a strip of tape along the joint and the POSMTRADE print */
+.p-carton-lid::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 14px;
+  background: rgba(226, 202, 160, 0.85);
+}
+
+.p-carton-lid-l::before {
+  left: auto;
+  right: 0;
+}
+
+.p-carton-lid b {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  font: 700 11px/1 var(--display);
+  letter-spacing: 0.06em;
+  color: rgba(40, 25, 8, 0.55);
+  transform: translate(-50%, -50%) rotate(-90deg);
+  white-space: nowrap;
+}
+
+.p-carton-lid i {
+  display: none;
+}
+
+/* underside of a shelf and of the base, inside of a lip: plain white-lined board */
 .p-under,
 .p-lip-in {
-  background: #e7eef2;
+  background:
+    repeating-linear-gradient(90deg, rgba(60, 90, 110, 0.035) 0 1px, transparent 1px 5px),
+    #e7eef2;
   box-shadow: inset 0 0 0 1px #d3e0e7;
 }
 
-/* cut edge of the corrugated board (top of the sides) */
+/* cut edge of the corrugated board: white liner, brown flute, white liner */
 .p-cut {
-  background: repeating-linear-gradient(90deg, #d2b88f 0 2px, #bf9f72 2px 3px);
+  background:
+    linear-gradient(0deg, #f2f6f8 0 1px, transparent 1px calc(100% - 1px), #f2f6f8 0),
+    repeating-linear-gradient(90deg, #d6bc92 0 2px, #b8976a 2px 3px);
 }
 
 /* inside of a side: lighter print, a soft shadow where the shelves meet it */
@@ -1349,7 +1414,9 @@ main {
 }
 
 .p-back {
-  background: linear-gradient(180deg, #f4fcff, #d4effa);
+  background:
+    radial-gradient(120% 60% at 50% 100%, rgba(11, 37, 64, 0.07), transparent 70%),
+    linear-gradient(180deg, #f4fcff, #d4effa);
   box-shadow: inset 0 0 0 1px #bfe6f7;
 }
 
@@ -1387,7 +1454,9 @@ main {
 }
 
 .p-shelf {
-  background: linear-gradient(0deg, #ffffff 0 6px, #eef8fc 6px);
+  background:
+    linear-gradient(180deg, rgba(11, 37, 64, 0.08), transparent 18%),
+    linear-gradient(0deg, #ffffff 0 6px, #eef8fc 6px);
   box-shadow: inset 0 0 0 1px #c9eaf7;
 }
 
@@ -1564,12 +1633,12 @@ main {
   }
 }
 
-/* the step of the assembly, shown while the stand folds or comes apart */
+/* the step of the assembly: a readable card above the stand, step number and progress */
 .stand-steps {
   position: absolute;
   z-index: 2;
   left: 50%;
-  top: 6px;
+  top: 0;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1585,25 +1654,41 @@ main {
 
 .stand-steps li {
   display: none;
-  padding: 7px 14px;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 18px 9px 9px;
   border-radius: 999px;
-  font: 600 0.85rem/1.2 var(--font);
+  font: 600 1.05rem/1.25 var(--font);
   white-space: nowrap;
   color: var(--ink);
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.94);
   box-shadow:
     inset 0 0 0 1.5px var(--line),
-    0 10px 24px -16px rgba(11, 37, 64, 0.4);
+    0 12px 28px -16px rgba(11, 37, 64, 0.45);
+  animation: step-in 0.45s ease-out;
 }
 
 .stand-steps li.is-on {
-  display: block;
+  display: flex;
 }
 
 .stand-steps span {
-  margin-right: 8px;
-  font: 800 0.75rem var(--display);
-  color: var(--blue-text, #0070a6);
+  display: grid;
+  place-items: center;
+  min-width: 46px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font: 800 0.85rem var(--display);
+  color: #fff;
+  background: var(--blue-text, #0070a6);
+}
+
+@keyframes step-in {
+  from {
+    opacity: 0;
+    translate: 0 -6px;
+  }
 }
 
 .stand-toggle {
