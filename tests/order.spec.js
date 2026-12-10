@@ -22,11 +22,18 @@ test("order form is visible on the first screen and builds the e-mail", async ({
   await form.locator(".order-send").click();
   await expect(form.locator(".order-error")).toBeHidden();
   const href = await form.getAttribute("data-mailto");
-  expect(href).toMatch(/^mailto:[^?]+@branaldi-sv\.com\?subject=/);
+  expect(href).toMatch(/^mailto:posmtrade\.office@gmail\.com\?subject=/);
   const body = decodeURIComponent(href.split("body=")[1]);
   expect(body).toContain("Ім’я: Тест");
   expect(body).toContain("Що потрібно: Настільні дисплеї");
   expect(body).toContain("Кількість, шт.: 50");
+  // confirmation with the address and the copy fallback; "fill in again" brings the fields back
+  await expect(form.locator(".order-done")).toBeVisible();
+  await expect(form.locator(".order-done a")).toHaveText("posmtrade.office@gmail.com");
+  await expect(form.locator('[name="name"]')).toBeHidden();
+  await form.locator(".order-done [data-order-again]").click();
+  await expect(form.locator('[name="name"]')).toBeVisible();
+  await expect(form.locator(".order-done")).toBeHidden();
 });
 
 test("tabletop displays tab: same drawing and text as the service card", async ({ page }) => {
@@ -38,4 +45,41 @@ test("tabletop displays tab: same drawing and text as the service card", async (
   const card = page.locator(".service-card", { hasText: "Настільні дисплеї" });
   await expect(panel.locator("p")).toHaveText(await card.locator("p").innerText());
   await expect(page.locator("#projects")).not.toContainText("Баркет");
+});
+
+test("with a Web3Forms key the request is sent to the service; when it fails the e-mail app opens", async ({ page }) => {
+  await page.goto("");
+  const form = page.locator("#order");
+  await form.evaluate((f) => (f.dataset.key = "test-key"));
+  let payload = null;
+  let fail = false;
+  await page.route("https://api.web3forms.com/submit", async (route) => {
+    payload = JSON.parse(route.request().postData());
+    await route.fulfill({ status: fail ? 500 : 200, contentType: "application/json", body: JSON.stringify({ success: !fail }) });
+  });
+  await form.locator('[name="name"]').fill("Тест");
+  await form.locator('[name="contact"]').fill("test@example.com");
+  await form.locator(".order-send").click();
+  await expect(form.locator(".order-ok")).toBeVisible();
+  expect(payload).toMatchObject({ access_key: "test-key", replyto: "test@example.com", "Ім’я": "Тест" });
+  expect(payload.subject).toContain("POSMTRADE");
+  expect(await form.getAttribute("data-mailto")).toBeNull();
+  await form.locator(".order-ok [data-order-again]").click();
+  await expect(form.locator('[name="name"]')).toHaveValue("");
+  fail = true;
+  await form.locator('[name="name"]').fill("Тест 2");
+  await form.locator('[name="contact"]').fill("+380 00 000 00 00");
+  await form.locator(".order-send").click();
+  await expect(form.locator(".order-done")).toBeVisible();
+  await expect(form.locator(".order-ok")).toBeHidden();
+  expect(await form.getAttribute("data-mailto")).toMatch(/^mailto:posmtrade\.office@gmail\.com/);
+  expect(payload.replyto).toBeUndefined();
+});
+
+test("the banner «have a product to show?» leads to the order form", async ({ page }) => {
+  await page.goto("");
+  await page.locator(".cta-band .button").click();
+  await expect(page.locator("#order .order-title")).toBeInViewport();
+  const border = await page.locator(".order-send").evaluate((b) => getComputedStyle(b).borderTopWidth);
+  expect(border).toBe("0px");
 });

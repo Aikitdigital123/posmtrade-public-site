@@ -433,8 +433,17 @@
     "qty": "Počet kusů",
     "note": "Poznámka (zboží, termín)",
     "send": "Odeslat poptávku",
-    "hint": "Otevře se vám e-mail s hotovou zprávou — stačí kliknout na „Odeslat“.",
+    "hint": "Otevře se vaše pošta s hotovou zprávou pro POSMTRADE.",
     "required": "Vyplňte jméno a kontakt",
-    "subject": "Poptávka z webu POSMTRADE"
+    "subject": "Poptávka z webu POSMTRADE",
+    "doneTitle": "Zpráva je připravená",
+    "doneText": "Odešlete ji ve své poště — odpovíme během pracovního dne. Pošta se neotevřela? Zkopírujte text a pošlete ho na",
+    "copyText": "Zkopírovat text poptávky",
+    "again": "Vyplnit znovu",
+    "sending": "Odesílám…",
+    "okTitle": "Děkujeme, poptávku máme!",
+    "okText": "Ozveme se vám během pracovního dne.",
+    "fromName": "Web POSMTRADE",
+    "hintService": "Poptávka přijde přímo do pošty POSMTRADE."
   }
 }

@@ -287,7 +287,7 @@ test.describe("content rules", () => {
     await expect(first.locator(".case-img.is-active")).toHaveAttribute("src", /-back\.webp$/);
   });
 
-  test("about: who we are with six reasons, FAQ opens, call to action leads to contact", async ({ page }) => {
+  test("about: who we are with six reasons, FAQ opens, call to action leads to the order form", async ({ page }) => {
     await page.goto("");
     await expect(page.locator("#about .why-card")).toHaveCount(6);
     await expect(page.locator(".site-header a[href='#about']").first()).toBeAttached();
@@ -297,7 +297,7 @@ test.describe("content rules", () => {
     await q.locator("summary").click();
     await expect(q.locator("p")).toBeVisible();
     await expect(page.locator(".faq-item")).toHaveCount(7);
-    await expect(page.locator(".cta-band a[href='#contact']")).toBeVisible();
+    await expect(page.locator(".cta-band a[href='#order']")).toBeVisible();
     await expect(page.locator(".case-brief").first()).toBeVisible();
   });
 

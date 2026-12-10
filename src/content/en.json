@@ -433,8 +433,17 @@
     "qty": "Quantity, pcs",
     "note": "Comment (product, deadline)",
     "send": "Send request",
-    "hint": "Your e-mail app opens with the message ready — just press “Send”.",
+    "hint": "Your e-mail app opens with the message to POSMTRADE ready.",
     "required": "Please fill in your name and contact",
-    "subject": "Request from the POSMTRADE website"
+    "subject": "Request from the POSMTRADE website",
+    "doneTitle": "Your message is ready",
+    "doneText": "Send it from your e-mail app — we reply within a working day. Nothing opened? Copy the text and send it to",
+    "copyText": "Copy the request text",
+    "again": "Fill in again",
+    "sending": "Sending…",
+    "okTitle": "Thank you, we have your request!",
+    "okText": "We will get back to you within a working day.",
+    "fromName": "POSMTRADE website",
+    "hintService": "The request goes straight to the POSMTRADE mailbox."
   }
 }

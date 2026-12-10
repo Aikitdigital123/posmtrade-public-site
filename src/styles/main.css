@@ -3867,3 +3867,73 @@ li {
     display: none;
   }
 }
+
+/* after sending: the fields make room for the confirmation */
+.order.is-sent .order-grid,
+.order.is-sent .order-send,
+.order.is-sent .order-hint,
+.order.is-sent .order-error {
+  display: none;
+}
+
+.order-done h3 {
+  margin: 4px 0 6px;
+  font-size: 1rem;
+  color: var(--blue);
+}
+
+.order-done p {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+.order-done a {
+  font-weight: 700;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.order-done-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.order-copy-area {
+  width: 100%;
+  margin-top: 10px;
+  font-size: 0.85rem;
+}
+
+.order-trap {
+  position: absolute;
+  left: -9999px;
+}
+
+.order-ok h3 {
+  margin: 4px 0 6px;
+  font-size: 1.05rem;
+  color: var(--blue);
+}
+
+.order-ok p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.order {
+  position: relative;
+}
+
+/* <button class="button">: no browser border (links with .button have none) */
+button.button {
+  border: 0;
+  cursor: pointer;
+}
+
+button.button:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}

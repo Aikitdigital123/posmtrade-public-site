@@ -338,9 +338,20 @@ onScroll();
   }
 }
 
-// Order form: check the two required fields, then open the visitor's e-mail app with the filled-in request.
+// Order form: check the two required fields, send through Web3Forms (data-key) or open the e-mail app.
 const order = document.querySelector("[data-order]");
-order?.addEventListener("submit", (e) => {
+const showOrder = (cls) => {
+  order.classList.add("is-sent");
+  order.querySelector(cls).hidden = false;
+};
+const openMail = (body) => {
+  const href = `mailto:${order.dataset.to}?subject=${encodeURIComponent(order.dataset.subject)}&body=${encodeURIComponent(body)}`;
+  order.dataset.mailto = href;
+  order.dataset.text = `${order.dataset.subject}\n\n${body}`;
+  showOrder(".order-done");
+  window.location.href = href;
+};
+order?.addEventListener("submit", async (e) => {
   e.preventDefault();
   const f = new FormData(order);
   const val = (k) => String(f.get(k) || "").trim();
@@ -354,12 +365,56 @@ order?.addEventListener("submit", (e) => {
     return;
   }
   err.hidden = true;
+  if (f.get("botcheck")) return; // the hidden trap box is ticked only by bots
   const label = (k) => order.querySelector(`[name="${k}"]`).closest("label").firstChild.textContent.replace("*", "").trim();
-  const body = ["name", "contact", "type", "qty", "note"]
-    .filter((k) => val(k))
-    .map((k) => `${label(k)}: ${val(k)}`)
-    .join("\n");
-  const href = `mailto:${order.dataset.to}?subject=${encodeURIComponent(order.dataset.subject)}&body=${encodeURIComponent(body)}`;
-  order.dataset.mailto = href;
-  window.location.href = href;
+  const fields = ["name", "contact", "type", "qty", "note"].filter((k) => val(k)).map((k) => [label(k), val(k)]);
+  const body = fields.map(([k, v]) => `${k}: ${v}`).join("\n");
+  if (!order.dataset.key) return openMail(body);
+  const btn = order.querySelector(".order-send");
+  const btnHtml = btn.innerHTML;
+  btn.disabled = true;
+  btn.textContent = order.dataset.sending;
+  const payload = { access_key: order.dataset.key, subject: order.dataset.subject, from_name: order.dataset.from, ...Object.fromEntries(fields) };
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val("contact"))) payload.replyto = val("contact");
+  let ok = false;
+  try {
+    const res = await fetch("https://api.web3forms.com/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(15000),
+    });
+    ok = res.ok && (await res.json().catch(() => ({}))).success === true;
+  } catch {
+    ok = false;
+  }
+  btn.disabled = false;
+  btn.innerHTML = btnHtml;
+  if (!ok) return openMail(body); // the service is down: the e-mail app still gets the request through
+  order.reset();
+  showOrder(".order-ok");
 });
+
+// No e-mail app (often on office PCs): copy the request text, the address is shown next to it.
+order?.querySelector("[data-order-copy]").addEventListener("click", async (e) => {
+  const b = e.currentTarget;
+  const label = b.textContent;
+  try {
+    await navigator.clipboard.writeText(order.dataset.text);
+    b.textContent = b.dataset.done;
+    setTimeout(() => (b.textContent = label), 1800);
+  } catch {
+    let area = order.querySelector(".order-copy-area");
+    if (!area) {
+      area = Object.assign(document.createElement("textarea"), { className: "order-copy-area", readOnly: true, rows: 5 });
+      order.querySelector(".order-done").append(area);
+    }
+    area.value = order.dataset.text;
+    area.select();
+  }
+});
+order?.querySelectorAll("[data-order-again]").forEach((b) => b.addEventListener("click", () => {
+  order.classList.remove("is-sent");
+  order.querySelectorAll(".order-done, .order-ok").forEach((el) => (el.hidden = true));
+  order.querySelector('[name="name"]').focus();
+}));

@@ -42,11 +42,11 @@ function langSwitch(lang, dir, page) {
 }
 
 // Order form in the hero: visible at once (Marina 2026-12-10). The site is static, so sending opens the
-// visitor's e-mail app with a ready message to the first contact person (main.js builds the mailto link).
+// visitor's e-mail app with a ready message to the POSMTRADE mailbox (agents' inbox, owner 2026-12-10) (main.js builds the mailto link).
 function orderForm(c) {
   const o = c.order;
   const types = c.projects.types.map((t) => `<option>${esc(t.label)}</option>`).join("");
-  return `<form class="order hero-in" style="--i:4" id="order" data-order data-to="${esc(site.people[0].email)}" data-subject="${esc(o.subject)}" data-required="${esc(o.required)}" novalidate>
+  return `<form class="order hero-in" style="--i:4" id="order" data-order data-to="${esc(site.orderEmail)}" data-subject="${esc(o.subject)}" data-required="${esc(o.required)}" data-sending="${esc(o.sending)}" data-from="${esc(o.fromName)}"${site.orderFormKey ? ` data-key="${esc(site.orderFormKey)}"` : ""} novalidate>
           <h2 class="order-title">${esc(o.title)}</h2>
           <p class="order-text">${esc(o.text)}</p>
           <div class="order-grid">
@@ -58,7 +58,21 @@ function orderForm(c) {
           </div>
           <p class="order-error" role="alert" hidden></p>
           <button class="button magnetic order-send" type="submit">${esc(o.send)}<span class="arrow" aria-hidden="true">→</span></button>
-          <p class="order-hint">${esc(o.hint)}</p>
+          <input class="order-trap" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <p class="order-hint">${esc(site.orderFormKey ? o.hintService : o.hint)}</p>
+          <div class="order-ok" role="status" hidden>
+            <h3>${esc(o.okTitle)}</h3>
+            <p>${esc(o.okText)}</p>
+            <div class="order-done-actions"><button class="button small ghost" type="button" data-order-again>${esc(o.again)}</button></div>
+          </div>
+          <div class="order-done" role="status" hidden>
+            <h3>${esc(o.doneTitle)}</h3>
+            <p>${esc(o.doneText)} <a href="mailto:${esc(site.orderEmail)}">${esc(site.orderEmail)}</a></p>
+            <div class="order-done-actions">
+              <button class="button small" type="button" data-order-copy data-done="${esc(c.contact.copied)}">${esc(o.copyText)}</button>
+              <button class="button small ghost" type="button" data-order-again>${esc(o.again)}</button>
+            </div>
+          </div>
         </form>`;
 }
 
@@ -465,7 +479,7 @@ function home(c, lang) {
     <section class="section cta-band-wrap">
       <div class="cta-band reveal">
         <div><h2>${esc(c.cta.title)}</h2><p>${esc(c.cta.text)}</p></div>
-        <a class="button magnetic" href="#contact">${esc(c.cta.button)}<span class="arrow" aria-hidden="true">→</span></a>
+        <a class="button magnetic" href="#order">${esc(c.cta.button)}<span class="arrow" aria-hidden="true">→</span></a>
       </div>
     </section>
 
