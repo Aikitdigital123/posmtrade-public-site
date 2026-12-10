@@ -3719,3 +3719,151 @@ li {
     transition: none;
   }
 }
+
+/* ---------- Order form in the hero (visible at once) ---------- */
+.order {
+  max-width: 34rem;
+  margin-top: 26px;
+  padding: 20px 22px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.order-title {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 1.15rem;
+  line-height: 1.2;
+}
+
+.order-text {
+  margin: 6px 0 14px;
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+.order-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 12px;
+}
+
+.order-grid label {
+  display: grid;
+  gap: 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.order-wide {
+  grid-column: 1 / -1;
+}
+
+.order input,
+.order select,
+.order textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--ink);
+  box-sizing: border-box;
+}
+
+.order textarea {
+  resize: vertical;
+}
+
+.order input:focus-visible,
+.order select:focus-visible,
+.order textarea:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+  border-color: var(--blue);
+}
+
+.order [aria-invalid] {
+  border-color: var(--coral);
+}
+
+.order-error {
+  margin: 10px 0 0;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #c2410c;
+}
+
+.order-send {
+  width: 100%;
+  justify-content: center;
+  margin-top: 14px;
+}
+
+.order-hint {
+  margin: 8px 0 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+.order-link {
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .order {
+    padding: 16px 14px 12px;
+  }
+
+  .order-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* with the order form the text column is taller than the stand: keep the stand at the top, on screen */
+@media (min-width: 921px) {
+  .hero {
+    align-items: start;
+  }
+
+  .hero-visual {
+    position: sticky;
+    top: 80px;
+  }
+}
+
+/* the header also carries the order button: keep every menu item on one line */
+.main-nav a {
+  white-space: nowrap;
+}
+
+@media (min-width: 921px) and (max-width: 1360px) {
+  .main-nav {
+    gap: 0;
+  }
+
+  .main-nav a {
+    padding: 8px 7px;
+    font-size: 0.86rem;
+  }
+
+  .main-nav a::after {
+    left: 7px;
+    right: 7px;
+  }
+}
+
+/* small laptops/tablets in landscape: no room for the order button next to the full menu (the form is in the hero anyway) */
+@media (min-width: 921px) and (max-width: 1180px) {
+  .order-link {
+    display: none;
+  }
+}

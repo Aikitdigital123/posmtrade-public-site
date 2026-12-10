@@ -28,7 +28,14 @@
     "ctaSecondary": "Jak pracujeme",
     "apart": "Rozložit",
     "together": "Složit",
-    "steps": ["Rozvinutý přířez z jednoho archu", "Police se zvednou", "Boky se ohnou o 90°", "Sokl se sklopí dolů", "Vložíme hlavičku", "Zboží na policích"]
+    "steps": [
+      "Rozvinutý přířez z jednoho archu",
+      "Police se zvednou",
+      "Boky se ohnou o 90°",
+      "Sokl se sklopí dolů",
+      "Vložíme hlavičku",
+      "Zboží na policích"
+    ]
   },
   "stats": [
     {
@@ -96,13 +103,13 @@
         "key": "display",
         "label": "Displeje",
         "count": "500+",
-        "text": "Podlahové a pultové displeje s policemi — náš hlavní výrobek."
+        "text": "Podlahové displeje s policemi — náš hlavní výrobek."
       },
       {
-        "key": "barketa",
-        "label": "Paletové límce",
+        "key": "table",
+        "label": "Pultové displeje",
         "count": "200+",
-        "text": "Potištěné límce kolem palety se zbožím: akce je vidět z celé prodejny."
+        "text": "Kompaktní displeje k pokladně a na pult — zboží po ruce ve chvíli rozhodnutí."
       },
       {
         "key": "figure",
@@ -414,5 +421,20 @@
     "eyebrow": "Showroom",
     "title": "Takhle to vypadá <em>v prodejně</em>",
     "text": "Vizualizace našich skutečných projektů v prodejně — ještě před výrobou vidíte výsledek, ne výkres."
+  },
+  "order": {
+    "nav": "Objednat",
+    "title": "Objednat displej",
+    "text": "Nechte nám kontakt — zavoláme, poradíme konstrukci a spočítáme cenu.",
+    "name": "Jméno",
+    "contact": "Telefon nebo e-mail",
+    "type": "Co potřebujete",
+    "other": "Jiné / zatím nevím",
+    "qty": "Počet kusů",
+    "note": "Poznámka (zboží, termín)",
+    "send": "Odeslat poptávku",
+    "hint": "Otevře se vám e-mail s hotovou zprávou — stačí kliknout na „Odeslat“.",
+    "required": "Vyplňte jméno a kontakt",
+    "subject": "Poptávka z webu POSMTRADE"
   }
 }

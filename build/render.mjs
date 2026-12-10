@@ -41,6 +41,27 @@ function langSwitch(lang, dir, page) {
     .join("");
 }
 
+// Order form in the hero: visible at once (Marina 2026-12-10). The site is static, so sending opens the
+// visitor's e-mail app with a ready message to the first contact person (main.js builds the mailto link).
+function orderForm(c) {
+  const o = c.order;
+  const types = c.projects.types.map((t) => `<option>${esc(t.label)}</option>`).join("");
+  return `<form class="order hero-in" style="--i:4" id="order" data-order data-to="${esc(site.people[0].email)}" data-subject="${esc(o.subject)}" data-required="${esc(o.required)}" novalidate>
+          <h2 class="order-title">${esc(o.title)}</h2>
+          <p class="order-text">${esc(o.text)}</p>
+          <div class="order-grid">
+            <label>${esc(o.name)} *<input name="name" autocomplete="name" required></label>
+            <label>${esc(o.contact)} *<input name="contact" autocomplete="tel" required></label>
+            <label>${esc(o.type)}<select name="type">${types}<option>${esc(o.other)}</option></select></label>
+            <label>${esc(o.qty)}<input name="qty" inputmode="numeric"></label>
+            <label class="order-wide">${esc(o.note)}<textarea name="note" rows="2"></textarea></label>
+          </div>
+          <p class="order-error" role="alert" hidden></p>
+          <button class="button magnetic order-send" type="submit">${esc(o.send)}<span class="arrow" aria-hidden="true">→</span></button>
+          <p class="order-hint">${esc(o.hint)}</p>
+        </form>`;
+}
+
 function header(c, lang, dir, page) {
   const home = page === "index" ? "" : "index.html";
   const links = [
@@ -63,6 +84,7 @@ function header(c, lang, dir, page) {
     </a>
     <nav class="main-nav" id="main-nav" aria-label="${esc(c.nav.menu)}">${links}</nav>
     <div class="header-tools">
+      <a class="button small order-link" href="${home}#order">${esc(c.order.nav)}</a>
       <nav class="language-switch" aria-label="Language">${langSwitch(lang, dir, page)}</nav>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav">
         <span class="sr-only">${esc(c.nav.menu)}</span><span></span><span></span>
@@ -313,10 +335,7 @@ function home(c, lang) {
           .join("")}</p>
         <h1 class="split">${words(c.hero.title)}</h1>
         <p class="lead hero-in" style="--i:3">${esc(c.hero.lead)}</p>
-        <div class="hero-links hero-in" style="--i:4">
-          <a class="button magnetic" href="#services">${esc(c.hero.ctaPrimary)}<span class="arrow" aria-hidden="true">→</span></a>
-          <a class="button ghost" href="#process">${esc(c.hero.ctaSecondary)}</a>
-        </div>
+        ${orderForm(c)}
       </div>
       <div class="hero-visual">
         <div class="stand-stage" data-stand3d>

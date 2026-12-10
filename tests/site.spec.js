@@ -139,6 +139,7 @@ test.describe("3D stand", () => {
     const errors = watchErrors(page);
     await page.goto("");
     const stage = page.locator("[data-stand3d]");
+    await stage.scrollIntoViewIfNeeded(); // on a phone the stand sits below the order form
     await expect.poll(() => stage.evaluate((s) => s.standState().step), { timeout: 5000 }).toBeGreaterThan(0);
     await expect(stage.locator(".stand-steps")).toHaveClass(/is-shown/);
     await expect.poll(() => stage.evaluate((s) => s.standState().introDone), { timeout: 12000 }).toBe(true);
@@ -157,6 +158,7 @@ test.describe("3D stand", () => {
     test(`flat blank at ${angle}° every part stays in the frame`, async ({ page }) => {
       await page.goto("");
       const stage = page.locator("[data-stand3d]");
+      await stage.scrollIntoViewIfNeeded(); // on a phone the stand sits below the order form
       await expect.poll(() => stage.evaluate((s) => s.standState().introDone), { timeout: 12000 }).toBe(true);
       await stage.evaluate((s, a) => s.stand.pose(a, -12, 1), angle);
       await page.waitForTimeout(100);
@@ -246,7 +248,7 @@ test.describe("illustrations", () => {
   test("projects: every type has its own 3D drawing", async ({ page }) => {
     await page.goto("");
     const ids = await page.locator(".proj-panel svg").evaluateAll((s) => s.map((e) => e.getAttribute("data-iso")));
-    expect(ids).toEqual(["floor", "barketa", "figure", "box", "decoration", "pallet", "tray", "cube"]);
+    expect(ids).toEqual(["floor", "table", "figure", "box", "decoration", "pallet", "tray", "cube"]);
   });
 });
 

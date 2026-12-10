@@ -28,7 +28,14 @@
     "ctaSecondary": "How we work",
     "apart": "Take apart",
     "together": "Assemble",
-    "steps": ["Flat blank from one sheet", "Shelves fold up", "Sides fold in by 90°", "Base folds down", "Header slides in", "Products on the shelves"]
+    "steps": [
+      "Flat blank from one sheet",
+      "Shelves fold up",
+      "Sides fold in by 90°",
+      "Base folds down",
+      "Header slides in",
+      "Products on the shelves"
+    ]
   },
   "stats": [
     {
@@ -96,13 +103,13 @@
         "key": "display",
         "label": "Displays",
         "count": "500+",
-        "text": "Floor and counter displays with shelves — our core product."
+        "text": "Floor displays with shelves — our main product."
       },
       {
-        "key": "barketa",
-        "label": "Pallet skirts",
+        "key": "table",
+        "label": "Counter displays",
         "count": "200+",
-        "text": "Printed skirts around a pallet of product: the promotion is visible across the store."
+        "text": "Compact displays for the checkout and counter — the product within reach at the moment of decision."
       },
       {
         "key": "figure",
@@ -414,5 +421,20 @@
     "eyebrow": "Showroom",
     "title": "This is how it looks <em>in store</em>",
     "text": "Visualisations of our real projects on the shop floor — before production you see the result, not a drawing."
+  },
+  "order": {
+    "nav": "Order",
+    "title": "Order a display",
+    "text": "Leave your contact — we will call, suggest a construction and price it.",
+    "name": "Name",
+    "contact": "Phone or e-mail",
+    "type": "What you need",
+    "other": "Other / not sure yet",
+    "qty": "Quantity, pcs",
+    "note": "Comment (product, deadline)",
+    "send": "Send request",
+    "hint": "Your e-mail app opens with the message ready — just press “Send”.",
+    "required": "Please fill in your name and contact",
+    "subject": "Request from the POSMTRADE website"
   }
 }

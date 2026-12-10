@@ -61,11 +61,11 @@ test("phone: the stand never slides under the numbers", async ({ page, isMobile 
 
 test.describe("laptop 1280×720", () => {
   test.use({ viewport: { width: 1280, height: 720 } });
-  test("hero buttons and the stand's button are on screen", async ({ page, isMobile }) => {
+  test("order button and the stand's button are on screen", async ({ page, isMobile }) => {
     test.skip(isMobile, "desktop only");
     await page.goto("");
     await page.waitForTimeout(800);
-    for (const sel of [".hero-links .button >> nth=0", ".hero-links .button >> nth=1", ".stand-toggle"]) {
+    for (const sel of [".order-title", ".order-link", ".stand-toggle"]) {
       const b = await page.locator(sel).boundingBox();
       expect(b.y + b.height).toBeLessThanOrEqual(720);
     }
@@ -112,7 +112,7 @@ test("small blue texts, buttons and the contact banner meet WCAG AA contrast", a
   const eyebrow = await page.locator("#services .eyebrow").evaluate((e) => getComputedStyle(e).color);
   expect(contrast(rgb(eyebrow), [244, 251, 255])).toBeGreaterThanOrEqual(4.5);
   // white text on the start (lightest) colour of the button and banner gradients
-  for (const sel of [".hero-links .button >> nth=0", ".contact-card"]) {
+  for (const sel of [".order-send", ".order-link", ".contact-card"]) {
     const bg = await page.locator(sel).evaluate((e) => getComputedStyle(e).backgroundImage);
     const first = rgb(bg.slice(bg.indexOf("rgb")));
     expect(contrast([255, 255, 255], first), `${sel} ${bg}`).toBeGreaterThanOrEqual(4.5);

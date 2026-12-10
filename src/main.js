@@ -337,3 +337,29 @@ onScroll();
     update();
   }
 }
+
+// Order form: check the two required fields, then open the visitor's e-mail app with the filled-in request.
+const order = document.querySelector("[data-order]");
+order?.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const f = new FormData(order);
+  const val = (k) => String(f.get(k) || "").trim();
+  const err = order.querySelector(".order-error");
+  const missing = ["name", "contact"].filter((k) => !val(k));
+  order.querySelectorAll("input[required]").forEach((i) => i.toggleAttribute("aria-invalid", missing.includes(i.name)));
+  if (missing.length) {
+    err.textContent = order.dataset.required;
+    err.hidden = false;
+    order.querySelector(`[name="${missing[0]}"]`).focus();
+    return;
+  }
+  err.hidden = true;
+  const label = (k) => order.querySelector(`[name="${k}"]`).closest("label").firstChild.textContent.replace("*", "").trim();
+  const body = ["name", "contact", "type", "qty", "note"]
+    .filter((k) => val(k))
+    .map((k) => `${label(k)}: ${val(k)}`)
+    .join("\n");
+  const href = `mailto:${order.dataset.to}?subject=${encodeURIComponent(order.dataset.subject)}&body=${encodeURIComponent(body)}`;
+  order.dataset.mailto = href;
+  window.location.href = href;
+});
