@@ -1,6 +1,11 @@
 // Marina 2026-12-10: order form visible at once in the hero; tabletop displays tab shows the same drawing/text as the service card.
 import { expect, test } from "@playwright/test";
 
+// Tests never reach the real form service: every call is answered here or blocked.
+test.beforeEach(async ({ page }) => {
+  await page.route("https://api.web3forms.com/**", (route) => route.abort());
+});
+
 test("order form is visible on the first screen and builds the e-mail", async ({ page }) => {
   for (const dir of ["", "cs/", "en/"]) {
     await page.goto(dir);
@@ -12,6 +17,7 @@ test("order form is visible on the first screen and builds the e-mail", async ({
   }
   await page.goto("");
   const form = page.locator("#order");
+  await form.evaluate((f) => delete f.dataset.key); // the e-mail-app path
   await form.locator(".order-send").click();
   await expect(form.locator(".order-error")).toBeVisible();
   await expect(form.locator('[name="name"]')).toBeFocused();
