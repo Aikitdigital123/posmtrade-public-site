@@ -60,7 +60,11 @@ test("with a Web3Forms key the request is sent to the service; when it fails the
   let payload = null;
   let fail = false;
   await page.route("https://api.web3forms.com/submit", async (route) => {
-    payload = JSON.parse(route.request().postData());
+    const req = route.request();
+    expect(req.headers()["content-type"]).toMatch(/^multipart\/form-data/); // no CORS preflight
+    payload = Object.fromEntries(
+      [...req.postData().matchAll(/name="([^"]+)"\r\n\r\n([^\r]*)/g)].map((m) => [m[1], m[2]]),
+    );
     await route.fulfill({ status: fail ? 500 : 200, contentType: "application/json", body: JSON.stringify({ success: !fail }) });
   });
   await form.locator('[name="name"]').fill("Тест");

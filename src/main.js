@@ -378,10 +378,13 @@ order?.addEventListener("submit", async (e) => {
   if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val("contact"))) payload.replyto = val("contact");
   let ok = false;
   try {
+    // form data, not JSON: a "simple" request without a CORS preflight (Cloudflare refuses preflights; the MH site does the same)
+    const data = new FormData();
+    for (const [k, v] of Object.entries(payload)) data.append(k, v);
     const res = await fetch("https://api.web3forms.com/submit", {
       method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify(payload),
+      headers: { Accept: "application/json" },
+      body: data,
       signal: AbortSignal.timeout(15000),
     });
     ok = res.ok && (await res.json().catch(() => ({}))).success === true;
