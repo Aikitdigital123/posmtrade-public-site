@@ -135,26 +135,29 @@ test("years chart: every bar starts on the same line", async ({ page }) => {
 });
 
 test.describe("3D stand", () => {
-  test("assembles, comes apart and back together with the button", async ({ page }) => {
+  test("folds itself from the flat blank, unfolds and folds again with the button", async ({ page }) => {
     const errors = watchErrors(page);
     await page.goto("");
     const stage = page.locator("[data-stand3d]");
-    await expect.poll(() => stage.evaluate((s) => s.standState().introDone), { timeout: 8000 }).toBe(true);
+    await expect.poll(() => stage.evaluate((s) => s.standState().step), { timeout: 5000 }).toBeGreaterThan(0);
+    await expect(stage.locator(".stand-steps")).toHaveClass(/is-shown/);
+    await expect.poll(() => stage.evaluate((s) => s.standState().introDone), { timeout: 12000 }).toBe(true);
+    await expect(stage.locator(".stand-steps")).not.toHaveClass(/is-shown/);
     const btn = stage.locator(".stand-toggle");
     await btn.click();
-    await expect.poll(() => stage.evaluate((s) => s.standState().apart)).toBeGreaterThan(0.95);
     await expect(btn).toHaveAttribute("aria-pressed", "true");
+    await expect.poll(() => stage.evaluate((s) => s.standState().apart), { timeout: 6000 }).toBeGreaterThan(0.99);
     await btn.click();
-    await expect.poll(() => stage.evaluate((s) => s.standState().apart)).toBeLessThan(0.05);
     await expect(btn).toHaveAttribute("aria-pressed", "false");
+    await expect.poll(() => stage.evaluate((s) => s.standState().apart), { timeout: 8000 }).toBeLessThan(0.01);
     expect(errors).toEqual([]);
   });
 
   for (const angle of [0, -40, -90, 180]) {
-    test(`apart at ${angle}° every part stays in the frame`, async ({ page }) => {
+    test(`flat blank at ${angle}° every part stays in the frame`, async ({ page }) => {
       await page.goto("");
       const stage = page.locator("[data-stand3d]");
-      await expect.poll(() => stage.evaluate((s) => s.standState().introDone), { timeout: 8000 }).toBe(true);
+      await expect.poll(() => stage.evaluate((s) => s.standState().introDone), { timeout: 12000 }).toBe(true);
       await stage.evaluate((s, a) => s.stand.pose(a, -12, 1), angle);
       await page.waitForTimeout(100);
       const frame = await stage.boundingBox();

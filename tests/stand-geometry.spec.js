@@ -1,121 +1,157 @@
-// The 3D stand model itself (no browser needed): every part sits where it belongs and nothing collides.
+// The 3D stand model itself (no browser needed): it is folded from one flat blank in the designer's order
+// (shelves up, sides 90°, base down, header in, products on), every part ends where it belongs,
+// nothing goes through the floor and the products stand on their shelves behind the lips.
 import { expect, test } from "@playwright/test";
-import { buildParts, GEOMETRY as G } from "../src/stand3d.js";
+import {
+  buildModel,
+  D,
+  facesAt,
+  HEADER,
+  PRODUCT,
+  stepAt,
+} from "../src/stand3d.js";
 
-const parts = buildParts();
-const pos = (t) => {
-  const m = t.match(/translate3d\(([-\d.]+)px,([-\d.]+)px,([-\d.]+)px\)/) ?? t.match(/translate3d\(([-\d.]+)(?:px)?,([-\d.]+)(?:px)?,([-\d.]+)(?:px)?\)/);
-  return m ? m.slice(1).map(Number) : [0, 0, 0];
+const parts = buildModel();
+const at = (T) => facesAt(T, parts);
+const bounds = (faces) => {
+  const pts = faces.flatMap((f) => f.corners);
+  const k = (i, fn) => fn(...pts.map((p) => p[i]));
+  return {
+    x: [k(0, Math.min), k(0, Math.max)],
+    y: [k(1, Math.min), k(1, Math.max)],
+    z: [k(2, Math.min), k(2, Math.max)],
+  };
 };
-const of = (cls) => parts.filter((p) => p.cls.split(" ").includes(cls));
+const of = (faces, name) =>
+  faces.filter((f) => f.part === name || f.part.startsWith(`${name}-`));
+const ZP = -D.Dp / 2 + D.tb;
+const near = (a, b, eps = 0.01) => Math.abs(a - b) < eps;
 
 test.describe("stand model", () => {
   test.skip(({ isMobile }) => isMobile, "model checks run once");
 
-  test("has every part: back+rear, 2 sides with inner faces, cut edges and front folds, 4 shelves, 4 strips, 12 products, base, topper", () => {
-    expect(of("p-back")).toHaveLength(1);
-    expect(of("p-rear")).toHaveLength(1);
-    expect(of("p-side")).toHaveLength(2);
-    expect(of("p-side-in")).toHaveLength(2);
-    expect(of("p-cut")).toHaveLength(2);
-    expect(of("p-edge")).toHaveLength(2);
-    expect(of("p-topper-core")).toHaveLength(G.T - 1);
-    expect(of("p-shelf")).toHaveLength(4);
-    expect(of("p-strip")).toHaveLength(4);
-    expect(of("p-box-front")).toHaveLength(12);
-    expect(of("p-base")).toHaveLength(1);
-    expect(of("p-topper")).toHaveLength(1);
-    expect(of("p-topper-rear")).toHaveLength(1);
+  test("has every part: back, 2 sides, 3 shelves with lips, base, header, 9 products", () => {
+    const names = parts.map((p) => p.name);
+    expect(names.filter((n) => n === "back")).toHaveLength(1);
+    expect(names.filter((n) => n.startsWith("side-"))).toHaveLength(2);
+    expect(names.filter((n) => n.startsWith("shelf-"))).toHaveLength(3);
+    expect(names.filter((n) => n.startsWith("lip-"))).toHaveLength(3);
+    expect(names.filter((n) => n === "base")).toHaveLength(1);
+    expect(names.filter((n) => n === "header")).toHaveLength(1);
+    expect(names.filter((n) => n.startsWith("product-"))).toHaveLength(9);
+    const faces = at(1);
+    for (const cls of [
+      "p-back",
+      "p-rear",
+      "p-side",
+      "p-side-in",
+      "p-edge",
+      "p-shelf",
+      "p-strip",
+      "p-base",
+      "p-topper",
+    ])
+      expect(
+        faces.some((f) => f.cls === cls),
+        cls,
+      ).toBe(true);
   });
 
-  test("is symmetric: sides and edges mirror each other", () => {
-    const [l, r] = of("p-side").map((p) => pos(p.t));
-    expect(l[0]).toBe(-r[0]);
-    const [el, er] = of("p-edge").map((p) => pos(p.t));
-    expect(el[0]).toBe(-er[0]);
-    for (const front of of("p-box-front")) expect(Math.abs(pos(front.t)[0])).toBeLessThan(85 - 19 + 0.01);
+  test("flat (step 1): back, sides, shelves, lips and base are one flat blank in the air", () => {
+    const flat = at(0).filter(
+      (f) => !f.part.startsWith("product-") && f.part !== "header",
+    );
+    const b = bounds(flat);
+    expect(b.z[1] - b.z[0]).toBeLessThan(D.tb + D.ts + 1); // one sheet thick (back + sides)
+    expect(b.y[0]).toBeGreaterThan(0); // nothing touches the floor
+    expect(near(b.x[1], -b.x[0])).toBe(true); // symmetric
+    expect(b.x[1]).toBeCloseTo(D.W / 2 + D.Dp, 3); // sides lie open to the left and right
+    expect(
+      at(0)
+        .filter((f) => f.part.startsWith("product-"))
+        .every((f) => f.opacity === 0),
+    ).toBe(true);
   });
 
-  test("every product stands exactly on its shelf and is lower than the shelf above", () => {
-    const shelves = of("p-shelf").map((p) => pos(p.t)[1]);
-    const fronts = of("p-box-front");
-    fronts.forEach((f, k) => {
-      const level = Math.floor(k / 3);
-      const [, cy] = pos(f.t);
-      const bottom = cy + f.h / 2;
-      const top = cy - f.h / 2;
-      expect(bottom).toBeCloseTo(shelves[level], 5);
-      const ceiling = level === 0 ? -155 : shelves[level - 1];
-      expect(top).toBeGreaterThan(ceiling);
+  test("assembled: every board is where the drawing has it", () => {
+    const done = at(1);
+    const side = bounds(of(done, "side-right"));
+    expect(side.x[0]).toBeCloseTo(D.W / 2, 3);
+    expect(side.x[1]).toBeCloseTo(D.W / 2 + D.ts, 3);
+    expect(side.z[0]).toBeCloseTo(ZP, 3);
+    expect(side.z[1]).toBeCloseTo(ZP + D.Dp, 3);
+    expect(side.y).toEqual([expect.closeTo(0, 3), expect.closeTo(D.Hs, 3)]);
+    D.L.forEach((L, i) => {
+      const shelf = bounds(of(done, `shelf-${i}`));
+      expect(shelf.y[1]).toBeCloseTo(L, 3); // shelf top at its level
+      expect(shelf.z).toEqual([
+        expect.closeTo(ZP, 3),
+        expect.closeTo(ZP + D.sd, 3),
+      ]);
+      expect(shelf.x).toEqual([
+        expect.closeTo(-D.W / 2, 3),
+        expect.closeTo(D.W / 2, 3),
+      ]); // between the sides
+      const lip = bounds(of(done, `lip-${i}`));
+      expect(lip.y[1]).toBeGreaterThan(L + D.lip - D.sT - 1); // lip stands up at the front edge
+      expect(lip.z[1]).toBeCloseTo(ZP + D.sd, 3); // flush with the shelf's front edge
+      expect(lip.z[1] - lip.z[0]).toBeCloseTo(D.lt, 3);
     });
+    const base = bounds(of(done, "base"));
+    expect(base.y[0]).toBeCloseTo(0, 0); // base reaches the floor
+    expect(base.y[1]).toBeLessThanOrEqual(D.L[0] + 0.01);
+    const header = bounds(of(done, "header"));
+    expect(header.y).toEqual([
+      expect.closeTo(HEADER.bottom, 3),
+      expect.closeTo(HEADER.bottom + HEADER.h, 3),
+    ]);
+    expect(header.x).toEqual([
+      expect.closeTo(-D.W / 2, 3),
+      expect.closeTo(D.W / 2, 3),
+    ]);
+    expect(header.z[0]).toBeGreaterThanOrEqual(ZP - 0.01); // in front of the back panel, in its slot
   });
 
-  test("the lowest strip ends above the base", () => {
-    const strips = of("p-strip").map((p) => pos(p.t)[1] + p.h / 2);
-    const base = of("p-base")[0];
-    const baseTop = pos(base.t)[1] - base.h / 2;
-    expect(Math.max(...strips)).toBeLessThanOrEqual(baseTop);
-  });
-
-  test("when apart, a shelf, its strip and its products move as one unit", () => {
-    const shelves = of("p-shelf");
-    const strips = of("p-strip");
-    const boxes = parts.filter((p) => p.cls.startsWith("p-box"));
-    shelves.forEach((s, i) => {
-      expect(strips[i].ex).toEqual(s.ex);
-      const mine = boxes.slice(i * 12, i * 12 + 12); // 3 products × 4 faces
-      for (const b of mine) {
-        expect(b.ex[0]).toBe(s.ex[0]);
-        expect(b.ex[2]).toBe(s.ex[2]);
-        expect(b.ex[1]).toBe(s.ex[1]);
+  test("every product stands on its shelf, between the sides, behind the lip and below the shelf above", () => {
+    const done = at(1);
+    D.L.forEach((L, i) => {
+      for (let j = 0; j < 3; j++) {
+        const p = bounds(of(done, `product-${i}-${j}`));
+        expect(p.y[0]).toBeCloseTo(L, 3);
+        if (i < 2) expect(p.y[1]).toBeLessThan(D.L[i + 1] - D.sT);
+        expect(p.x[0]).toBeGreaterThan(-D.W / 2);
+        expect(p.x[1]).toBeLessThan(D.W / 2);
+        expect(p.z[0]).toBeGreaterThan(ZP);
+        expect(p.z[1]).toBeLessThan(ZP + D.sd - D.lt); // behind the lip
       }
     });
-    // levels keep their order when apart (no level overtakes another)
-    const apartY = shelves.map((s) => pos(s.t)[1] + s.ex[1]);
-    for (let i = 1; i < apartY.length; i++) expect(apartY[i]).toBeGreaterThan(apartY[i - 1] + 40);
+    expect(PRODUCT.gap + PRODUCT.w / 2).toBeLessThan(D.W / 2);
+    expect(at(1).every((f) => f.opacity === 1)).toBe(true);
   });
 
-  test("the topper is exactly as wide as the stand and stands on its sides", () => {
-    const outer = of("p-side").map((p) => pos(p.t)[0]);
-    const width = outer[1] - outer[0];
-    for (const t of [...of("p-topper"), ...of("p-topper-rear"), ...of("p-topper-core")]) {
-      expect(t.w).toBe(width);
-      expect(pos(t.t)[0]).toBe(0);
-      expect(pos(t.t)[1] + t.h / 2).toBe(-G.H / 2); // bottom edge = top of the sides
-      expect(t.ex).toEqual(of("p-topper")[0].ex);
-    }
-    expect(of("p-rear")[0].w).toBe(width); // the back covers the sides' back edges
-  });
-
-  test("strips and base sit between the folded front edges, never on top of them", () => {
-    const [l, r] = of("p-edge").map((p) => [pos(p.t)[0] - p.w / 2, pos(p.t)[0] + p.w / 2]);
-    for (const q of [...of("p-strip"), ...of("p-base")]) {
-      expect(-q.w / 2).toBeGreaterThanOrEqual(l[1] - 0.001);
-      expect(q.w / 2).toBeLessThanOrEqual(r[0] + 0.001);
+  test("all the way through: nothing goes through the floor, products only after the header", () => {
+    for (let k = 0; k <= 200; k++) {
+      const T = k / 200;
+      const faces = at(T);
+      expect(bounds(faces).y[0], `T=${T}`).toBeGreaterThan(-0.5);
+      if (T < 0.85)
+        expect(
+          faces
+            .filter((f) => f.part.startsWith("product-"))
+            .every((f) => f.opacity === 0),
+        ).toBe(true);
     }
   });
 
-  // Box of a face in the model (translate + optional quarter turn), moved by `apart`.
-  const boxOf = (p, apart) => {
-    const [x, y, z] = pos(p.t).map((v, i) => v + p.ex[i] * apart);
-    let [sx, sy, sz] = [p.w, p.h, 0];
-    if (/rotateY\(90deg\)/.test(p.t)) [sx, sz] = [0, p.w];
-    if (/rotateX\(90deg\)/.test(p.t)) [sy, sz] = [0, p.h];
-    return [x - sx / 2, x + sx / 2, y - sy / 2, y + sy / 2, z - sz / 2, z + sz / 2];
-  };
-  const overlap = (a, b) => [0, 2, 4].every((k) => a[k] < b[k + 1] - 0.5 && b[k] < a[k + 1] - 0.5);
-
-  test("apart: the groups move apart cleanly – no part of one group touches another group", () => {
-    const groups = new Map();
-    for (const p of parts) {
-      const key = p.ex.join(",");
-      if (!groups.has(key)) groups.set(key, []);
-      groups.get(key).push(boxOf(p, 1));
-    }
-    const list = [...groups.values()];
-    expect(list.length).toBe(1 + 2 + 1 + 4 + 1); // back, 2 sides, topper, 4 levels, base
-    for (let i = 0; i < list.length; i++)
-      for (let j = i + 1; j < list.length; j++)
-        for (const a of list[i]) for (const b of list[j]) expect(overlap(a, b)).toBe(false);
+  test("steps follow the instruction order", () => {
+    expect(stepAt(0)).toBe(0);
+    expect([0.1, 0.3, 0.42, 0.6, 0.95].map(stepAt)).toEqual([1, 2, 3, 4, 5]);
+    // step 2: shelves up, sides still open; step 3: sides folded; step 4: base down; step 5: header in
+    const side = (T) => bounds(of(at(T), "side-right")).x[1];
+    expect(side(0.2)).toBeCloseTo(D.W / 2 + D.Dp, 3);
+    expect(side(0.34)).toBeCloseTo(D.W / 2 + D.ts, 3);
+    expect(bounds(of(at(0.34), "base")).y[0]).toBeGreaterThan(200); // base still up
+    expect(bounds(of(at(0.47), "base")).y[0]).toBeCloseTo(0, 0);
+    expect(bounds(of(at(0.47), "header")).x[0]).toBeLessThan(-D.W); // header still beside the stand
   });
 });

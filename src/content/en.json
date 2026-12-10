@@ -27,7 +27,8 @@
     "ctaPrimary": "What we do",
     "ctaSecondary": "How we work",
     "apart": "Take apart",
-    "together": "Assemble"
+    "together": "Assemble",
+    "steps": ["Flat blank from one sheet", "Shelves fold up", "Sides fold in by 90°", "Base folds down", "Header slides in", "Products on the shelves"]
   },
   "stats": [
     {

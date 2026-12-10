@@ -1,43 +1,329 @@
 // CSS-3D floor display (no WebGL, no library) – the hero of the home page.
-// Symmetric stand: back, two sides with front edges, four shelves with printed strips, a base and a topper.
-// Products are small 3D boxes standing on the shelves. Every face is shaded from one light.
 //
-// Behaviour: assembles itself when first visible, turns slowly, can be dragged, and comes apart and back
-// together (automatically every few seconds, or with the button). When apart, every shelf level –
-// shelf, strip and its products – moves as ONE unit, so nothing passes through anything else.
+// The stand is folded from ONE flat cardboard blank, exactly like a real display is put together
+// (order of the paper assembly instruction, designer's model 2026-12-10):
+//   1. part A lies flat: back panel in the middle, the two sides to the left and right, shelves hanging
+//      down in front of the back, every shelf with its front lip, the lowest one with the base;
+//   2. the shelves rise to horizontal, their front lips fold up;
+//   3. the sides fold forward by 90° and the stand comes down onto the floor;
+//   4. the base folds down under the lowest shelf;
+//   5. the header (part B) is slid in on top;
+//   6. products are put on the shelves.
+// Taking it apart runs the same steps backwards. Colours and print are the site's own.
 //
-// Geometry (px, centre of the stand = 0,0,0; y grows downwards, z towards the viewer):
-const W = 170; // inner width (between the inner faces of the sides)
-const T = 4; // board thickness: sides, back and topper are real boards with a visible kraft cut edge
-const OUT = W / 2 + T; // half of the outer width – the topper is exactly this wide
-const H = 310; // height of sides and back: y from -155 to 155
-const D = 96; // depth: z from -48 to 48
-const FLANGE = 8; // the front edge of every side is folded inwards by this much
-const LIP = W - 2 * FLANGE; // shelf strips and the base sit between the folded front edges
-const BASE_H = 30; // base (plinth) at the bottom front: y 125..155
-const STRIP_H = 22; // printed strip under the front edge of every shelf
-const SHELVES = [-86, -24, 38, 103]; // shelf top surfaces; the lowest strip ends exactly on the base (125)
-const PRODUCT = { w: 38, d: 30, z: 2, gap: 50 }; // three boxes per shelf, x = -50, 0, 50
-const TOPPER_H = 96;
+// Model units are millimetres of the real stand, y up, the floor is y = 0, z towards the viewer.
+// Every board is a closed slab (six faces), so it shows its thickness when the stand turns.
+// Each face gets one matrix3d per frame: view (mm → px, y down) · pose of its part (hinges) · its place.
+
+export const D = {
+  W: 442,
+  ts: 24,
+  Hs: 1300,
+  Dp: 384.5,
+  Hb: 1300,
+  tb: 8,
+  L: [310, 720, 1120],
+  sd: 345,
+  sT: 8,
+  lip: 55,
+  lt: 6,
+};
+export const HEADER = { h: 370, bottom: 1190, t: 6 };
+export const S = 0.26; // px per mm: the assembled stand (with header) is ~405 px high, as before
+const CY = 780; // mm: height of the point the stand turns around (middle of 0…1560)
+const LIFT = 420; // mm: the flat blank is held this high, so the hanging shelves never touch the floor
+const FOLD_END = 0.84; // T 0…0.84 = folding (steps 1–5), 0.86…1 = products go on the shelves
+const ZP = -D.Dp / 2 + D.tb; // front face of the back panel = plane of the hinges
+const RAD = Math.PI / 180;
+
+// Step boundaries on the folding scale 0…1 (from the instruction) and their place on T.
+const STEP_ENDS = [0.05, 0.25, 0.4, 0.55, 1].map((f) => f * FOLD_END).concat(1);
+
+export const PRODUCT = { w: 118, d: 190, gap: 150, z: ZP + D.sd / 2 - 15 };
+const PRODUCT_H = [
+  [250, 300, 270],
+  [290, 240, 280],
+  [150, 165, 140],
+];
 const COLORS = [
   ["#ff7a59", "#ffc94d", "#3ddc97"],
   ["#7c6cff", "#ff7a59", "#ffc94d"],
-  ["#3ddc97", "#ff5fa2", "#ff7a59"],
-  ["#ffc94d", "#7c6cff", "#3ddc97"],
+  ["#3ddc97", "#ff5fa2", "#7c6cff"],
 ];
-const productHeight = (level, j) => 34 + ((level + j) % 3) * 8; // 34 / 42 / 50 – always below the next shelf
 
-// Where every group goes when the stand is apart (x, y, z) – an exploded assembly drawing: every part
-// moves straight out along its own axis, so the visitor sees how the stand is put together.
-const APART = {
-  back: [0, 0, -78], // back panel straight backwards
-  side: (s) => [s * 72, 0, 0], // sides straight out to the left and right
-  topper: [0, -58, -78], // topper with the back, then up out of its slot
-  level: (i) => [0, (i - 1.5) * 16, 84], // shelf levels forward, opened up evenly
-  base: [0, 42, 84], // base forward with the shelves and down, below the lowest level
-  scale: 0.16, // the whole stand shrinks a little when apart, so every part stays in the frame
+// ---------- small matrix kit (4×4, column-major like CSS matrix3d) ----------
+const ID = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
+export function mul(a, b) {
+  const o = new Array(16);
+  for (let c = 0; c < 4; c++)
+    for (let r = 0; r < 4; r++)
+      o[c * 4 + r] =
+        a[r] * b[c * 4] +
+        a[4 + r] * b[c * 4 + 1] +
+        a[8 + r] * b[c * 4 + 2] +
+        a[12 + r] * b[c * 4 + 3];
+  return o;
+}
+const tr = (x, y, z) => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1];
+const sc = (x, y, z) => [x, 0, 0, 0, 0, y, 0, 0, 0, 0, z, 0, 0, 0, 0, 1];
+const rx = (a) => {
+  const c = Math.cos(a);
+  const s = Math.sin(a);
+  return [1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, 0, 0, 1];
 };
+const ry = (a) => {
+  const c = Math.cos(a);
+  const s = Math.sin(a);
+  return [c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, 0, 0, 0, 1];
+};
+export const apply = (m, [x, y, z], w = 1) => [
+  m[0] * x + m[4] * y + m[8] * z + m[12] * w,
+  m[1] * x + m[5] * y + m[9] * z + m[13] * w,
+  m[2] * x + m[6] * y + m[10] * z + m[14] * w,
+];
+// A list of moves applied one after the other: {rx|ry: angle} turns about the origin, {t: [x,y,z]} moves.
+function ops(list) {
+  let m = ID;
+  for (const o of list) {
+    if (o.rx) m = mul(rx(o.rx), m);
+    if (o.ry) m = mul(ry(o.ry), m);
+    if (o.t) m = mul(tr(...o.t), m);
+  }
+  return m;
+}
 
+// ---------- timing ----------
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const ease = (x) => (x < 0.5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2);
+
+// ---------- the blank ----------
+// One face of a slab: size w×h (mm), where it sits on the slab (matrix), its print.
+// Faces: f front (+z), b back (-z), r/l right/left (±x), t/u top/bottom (±y).
+// `flipBack` turns the back face about x instead of y, so its print is upright once the part is folded over.
+function slab(w, h, d, [cx, cy, cz], cls, html = {}, flipBack = false) {
+  const faces = [
+    ["f", w, h, tr(cx, cy, cz + d / 2)],
+    [
+      "b",
+      w,
+      h,
+      mul(tr(cx, cy, cz - d / 2), flipBack ? rx(Math.PI) : ry(Math.PI)),
+    ],
+    ["r", d, h, mul(tr(cx + w / 2, cy, cz), ry(Math.PI / 2))],
+    ["l", d, h, mul(tr(cx - w / 2, cy, cz), ry(-Math.PI / 2))],
+    ["t", w, d, mul(tr(cx, cy + h / 2, cz), rx(-Math.PI / 2))],
+    ["u", w, d, mul(tr(cx, cy - h / 2, cz), rx(Math.PI / 2))],
+  ];
+  return faces.map(([k, fw, fh, m]) => ({
+    cls: cls[k] ?? cls.edge ?? "p-cut",
+    w: fw,
+    h: fh,
+    m,
+    html: html[k] ?? "",
+  }));
+}
+
+// The fold of every part as a function of f (folding progress 0…1) – the designer's timing, 1:1.
+const lift = (f) => LIFT * (1 - ease(seg(f, 0.3, 0.38)));
+const onFloor = (f, list) => [...list, { t: [0, lift(f), 0] }];
+const shelfStart = (i) => 0.05 + i * 0.05;
+const shelfPose = (i) => (f) =>
+  onFloor(f, [
+    { rx: -ease(seg(f, shelfStart(i), shelfStart(i) + 0.16)) * 90 * RAD },
+    { t: [0, D.L[i] - D.sT, ZP] },
+  ]);
+
+export function buildModel() {
+  const parts = [];
+  const add = (name, faces, pose, extra = {}) =>
+    parts.push({ name, faces, pose, ...extra });
+
+  // back panel (A): printed inside towards the visitor, plain outside
+  add(
+    "back",
+    slab(
+      D.W,
+      D.Hb,
+      D.tb,
+      [0, D.Hb / 2, 0],
+      { f: "p-back", b: "p-rear" },
+      { f: "<i></i>" },
+    ),
+    (f) => onFloor(f, [{ t: [0, 0, -D.Dp / 2 + D.tb / 2] }]),
+  );
+
+  // sides: hinged at the back panel's edges, flat to the left/right, fold forward by 90°.
+  // Outside print on the face that ends up outside; the free end becomes the front edge.
+  for (const s of [1, -1]) {
+    const outer = s > 0 ? "b" : "f";
+    const inner = s > 0 ? "f" : "b";
+    const faces = slab(
+      D.Dp,
+      D.Hs,
+      D.ts,
+      [D.Dp / 2, D.Hs / 2, s > 0 ? -D.ts / 2 : D.ts / 2],
+      {
+        [outer]: "p-side",
+        [inner]: "p-side-in",
+        r: "p-edge",
+        edge: "p-cut",
+      },
+      { [outer]: "<i></i>" },
+    );
+    add(s > 0 ? "side-right" : "side-left", faces, (f) => {
+      const u = ease(seg(f, 0.25, 0.4));
+      return onFloor(f, [
+        { ry: s > 0 ? -u * 90 * RAD : (180 + u * 90) * RAD },
+        { t: [(s * D.W) / 2, 0, ZP] },
+      ]);
+    });
+  }
+
+  // shelves: hang down in front of the back, rise to horizontal; the lip on the free edge folds up
+  D.L.forEach((_, i) => {
+    const pose = shelfPose(i);
+    const a = shelfStart(i);
+    add(
+      `shelf-${i}`,
+      slab(D.W, D.sd, D.sT, [0, -D.sd / 2, D.sT / 2], {
+        f: "p-shelf",
+        b: "p-under",
+      }),
+      pose,
+    );
+    add(
+      `lip-${i}`,
+      slab(
+        D.W,
+        D.lip,
+        D.lt,
+        [0, -D.lip / 2, D.lt / 2],
+        { b: "p-strip", f: "p-lip-in" },
+        { b: "<i></i><b></b>" },
+        true,
+      ),
+      (f) => [
+        { rx: -ease(seg(f, a + 0.12, a + 0.22)) * 90 * RAD },
+        { t: [0, -D.sd, 0] },
+        ...pose(f),
+      ],
+    );
+  });
+
+  // base: hangs on beyond the lowest shelf's front edge, folds down to the floor
+  const baseH = D.L[0] - D.sT;
+  add(
+    "base",
+    slab(
+      D.W,
+      baseH,
+      6,
+      [0, baseH / 2, -3],
+      { b: "p-base", f: "p-under" },
+      { b: "<i></i><b></b>" },
+      true,
+    ),
+    (f) => [
+      { rx: -ease(seg(f, 0.4, 0.55)) * 90 * RAD },
+      { t: [0, -D.sd - 5, 0] },
+      ...shelfPose(0)(f),
+    ],
+  );
+
+  // header (B): comes in from the left in an arc and slides into its slot in front of the back panel.
+  // An arched board – printed front, plain back, kraft core – so no straight edge faces here.
+  const hy = HEADER.bottom + HEADER.h / 2;
+  const header = [
+    {
+      cls: "p-topper",
+      w: D.W,
+      h: HEADER.h,
+      m: tr(0, 0, HEADER.t / 2),
+      html: "<i></i><b>POSMTRADE</b><u></u>",
+    },
+    { cls: "p-topper-core", w: D.W, h: HEADER.h, m: tr(0, 0, 0), html: "" },
+    {
+      cls: "p-topper-rear",
+      w: D.W,
+      h: HEADER.h,
+      m: mul(tr(0, 0, -HEADER.t / 2), ry(Math.PI)),
+      html: "",
+    },
+  ];
+  add("header", header, (f) => {
+    const u = ease(seg(f, 0.6, 0.9));
+    const from = [-640, 700, ZP + 260];
+    const to = [0, hy, ZP + 3.5];
+    const p = from.map((v, k) => v + (to[k] - v) * u);
+    p[1] += 300 * Math.sin(Math.PI * u);
+    return [{ ry: (1 - u) * 35 * RAD }, { t: p }];
+  });
+
+  // products: three boxes per shelf, put on after the stand is complete (bottom shelf first)
+  D.L.forEach((L, i) => {
+    PRODUCT_H[i].forEach((h, j) => {
+      const k = i * 3 + j;
+      const x = (j - 1) * PRODUCT.gap;
+      const faces = slab(
+        PRODUCT.w,
+        h,
+        PRODUCT.d,
+        [x, L + h / 2, PRODUCT.z],
+        { f: "p-box p-box-front", t: "p-box p-box-top", edge: "p-box" },
+        { f: "<i></i><s></s>" },
+      ).map((q) => ({ ...q, style: `background:${COLORS[i][j]}` }));
+      add(
+        `product-${i}-${j}`,
+        faces,
+        (_, T) => [{ t: [0, 260 * (1 - ease(productIn(T, k))), 0] }],
+        {
+          opacity: (T) => clamp(productIn(T, k) * 3),
+        },
+      );
+    });
+  });
+  return parts;
+}
+
+const productIn = (T, k) =>
+  seg(seg(T, FOLD_END + 0.02, 1), k * 0.06, k * 0.06 + 0.46);
+
+// Pose matrix of a part at T (0 = flat blank, 1 = complete with products).
+export function poseAt(part, T) {
+  const f = clamp(T / FOLD_END);
+  return ops(part.pose(f, T));
+}
+
+// World corners (mm) of every face at T – used by the model tests.
+export function facesAt(T, parts = buildModel()) {
+  const out = [];
+  for (const part of parts) {
+    const P = poseAt(part, T);
+    for (const q of part.faces) {
+      const M = mul(P, q.m);
+      const corners = [
+        [-q.w / 2, -q.h / 2, 0],
+        [q.w / 2, -q.h / 2, 0],
+        [q.w / 2, q.h / 2, 0],
+        [-q.w / 2, q.h / 2, 0],
+      ].map((c) => apply(M, c));
+      out.push({
+        part: part.name,
+        cls: q.cls,
+        corners,
+        opacity: part.opacity ? part.opacity(T) : 1,
+      });
+    }
+  }
+  return out;
+}
+
+export const stepAt = (T) => STEP_ENDS.findIndex((e) => T <= e + 1e-9);
+
+// view: world mm (y up) → CSS px (y down) around the turning point; face: CSS px of the div → mm on the face
+const VIEW = mul(sc(S, -S, S), tr(0, -CY, 0));
+const FACE = sc(1 / S, -1 / S, 1 / S);
 const LIGHT = normalize([-0.45, -0.6, 1]);
 
 function normalize([x, y, z]) {
@@ -45,129 +331,106 @@ function normalize([x, y, z]) {
   return [x / l, y / l, z / l];
 }
 
-// One flat face. t = place in the model, n = normal (for light), ex = offset when apart,
-// intro = where it flies in from, delay = when (s).
-function face(cls, w, h, t, n, ex, intro, delay, html = "", style = "") {
-  return { cls, w, h, t, n, ex, intro, delay, html, style };
-}
-
-// A product box (front, two sides, top) standing on y = bottom.
-function box(parts, cx, bottom, w, h, d, cz, color, ex, delay) {
-  const cy = bottom - h / 2;
-  const intro = [0, -40, 320];
-  const s = `background:${color}`;
-  parts.push(face("p-box p-box-front", w, h, `translate3d(${cx}px,${cy}px,${cz + d / 2}px)`, [0, 0, 1], ex, intro, delay, "<i></i><s></s>", s));
-  parts.push(face("p-box", d, h, `translate3d(${cx - w / 2}px,${cy}px,${cz}px) rotateY(90deg)`, [1, 0, 0], ex, intro, delay, "", s));
-  parts.push(face("p-box", d, h, `translate3d(${cx + w / 2}px,${cy}px,${cz}px) rotateY(90deg)`, [1, 0, 0], ex, intro, delay, "", s));
-  parts.push(face("p-box p-box-top", w, d, `translate3d(${cx}px,${bottom - h}px,${cz}px) rotateX(90deg)`, [0, 1, 0], ex, intro, delay, "", s));
-}
-
-export const GEOMETRY = { W, T, OUT, H, D, FLANGE, LIP, BASE_H, STRIP_H, SHELVES, TOPPER_H, APART };
-
-export function buildParts() {
-  const p = [];
-  // back: printed inner face (between the sides) and plain outside that covers the sides' back edges
-  p.push(face("p-back p-front-only", W, H, `translate3d(0,0,${-D / 2 + T}px)`, [0, 0, 1], APART.back, [0, 0, -400], 0, "<i></i>"));
-  p.push(face("p-rear p-front-only", 2 * OUT, H, `translate3d(0,0,${-D / 2}px) rotateY(180deg)`, [0, 0, 1], APART.back, [0, 0, -400], 0));
-  for (const s of [-1, 1]) {
-    const ex = APART.side(s);
-    const intro = [s * 420, 0, 0];
-    // outer printed face, inner face, kraft cut edge on top, folded front edge
-    p.push(face("p-side", D, H, `translate3d(${s * OUT}px,0,0) rotateY(90deg)`, [1, 0, 0], ex, intro, 0.25, "<i></i>"));
-    p.push(face("p-side-in", D - T, H, `translate3d(${(s * W) / 2}px,0,${T / 2}px) rotateY(90deg)`, [1, 0, 0], ex, intro, 0.25));
-    p.push(face("p-cut", T, D, `translate3d(${s * (W / 2 + T / 2)}px,${-H / 2}px,0) rotateX(90deg)`, [0, 1, 0], ex, intro, 0.25));
-    p.push(face("p-edge", FLANGE + T, H, `translate3d(${s * (OUT - (FLANGE + T) / 2)}px,0,${D / 2}px)`, [0, 0, 1], ex, intro, 0.25));
-  }
-  SHELVES.forEach((y, i) => {
-    const ex = APART.level(i);
-    const delay = 0.55 + i * 0.12;
-    p.push(face("p-shelf", W, D - T, `translate3d(0,${y}px,${T / 2}px) rotateX(90deg)`, [0, 1, 0], ex, [0, 0, 520], delay));
-    p.push(face("p-strip", LIP, STRIP_H, `translate3d(0,${y + STRIP_H / 2}px,${D / 2}px)`, [0, 0, 1], ex, [0, 0, 520], delay, "<i></i><b></b>"));
-    COLORS[i].forEach((color, j) => {
-      box(p, (j - 1) * PRODUCT.gap, y, PRODUCT.w, productHeight(i, j), PRODUCT.d, PRODUCT.z, color, ex, 1.25 + i * 0.14 + j * 0.06);
-    });
-  });
-  p.push(face("p-base", LIP, BASE_H, `translate3d(0,${H / 2 - BASE_H / 2}px,${D / 2}px)`, [0, 0, 1], APART.base, [0, 300, 0], 1.0, "<i></i>"));
-  // the topper is exactly as wide as the stand and stands ON the sides (bottom edge = top of the sides),
-  // in the plane of the back. It is a real board: printed front, plain back and kraft layers in between,
-  // so its arched edge shows a thickness when the stand turns.
-  const topperY = -H / 2 - TOPPER_H / 2;
-  const topper = (z) => `translate3d(0,${topperY}px,${z}px)`;
-  const intro = [0, -420, 0];
-  for (let k = 1; k < T; k++) p.push(face("p-topper-core", 2 * OUT, TOPPER_H, topper(-D / 2 + k), [0, 0, 1], APART.topper, intro, 2.0));
-  p.push(face("p-topper p-front-only", 2 * OUT, TOPPER_H, topper(-D / 2 + T), [0, 0, 1], APART.topper, intro, 2.0, "<i></i><b>POSMTRADE</b><u></u>"));
-  p.push(face("p-topper-rear p-front-only", 2 * OUT, TOPPER_H, `${topper(-D / 2)} rotateY(180deg)`, [0, 0, 1], APART.topper, intro, 2.0));
-  return p;
-}
-
-const easeOutBack = (x) => 1 + 2.2 * (x - 1) ** 3 + 1.2 * (x - 1) ** 2;
-
 export function initStand3d(stage, { reduced }) {
   const stand = stage.querySelector(".stand3d");
-  const parts = buildParts();
-  stand.innerHTML = parts
+  const steps = [...stage.querySelectorAll(".stand-steps li")];
+  const stepsBox = stage.querySelector(".stand-steps");
+  const parts = buildModel();
+  const faces = parts.flatMap((p) => p.faces.map((q) => ({ ...q, part: p })));
+  stand.innerHTML = faces
     .map(
       (q) =>
-        `<div class="${q.cls}" style="width:${q.w}px;height:${q.h}px;margin:${-q.h / 2}px 0 0 ${-q.w / 2}px;${q.style}">${q.html}</div>`,
+        `<div class="${q.cls}" style="width:${(q.w * S).toFixed(2)}px;height:${(q.h * S).toFixed(2)}px;margin:${((-q.h * S) / 2).toFixed(2)}px 0 0 ${((-q.w * S) / 2).toFixed(2)}px;${q.style ?? ""}">${q.html}</div>`,
     )
     .join("");
   const els = [...stand.children];
 
-  let ry = -30;
-  let rx = -10;
-  let apart = 0;
-  let apartTarget = 0;
-  let manual = null; // null = automatic cycle, true/false = the visitor's choice
+  let yaw = -32;
+  let pitch = -12;
+  let T = reduced ? 1 : 0; // 0 = flat blank, 1 = complete stand with products
+  let target = 1;
+  let manual = null; // null = automatic cycle, true/false = the visitor's choice (apart / together)
   let dragging = false;
   let lastX = 0;
   let lastY = 0;
-  let idle = 2000;
+  let idle = 0;
   let visible = false;
   let started = false;
-  let introStart = 0;
   let introDone = reduced;
+  let since = 0; // ms in the current resting state (complete or flat)
+  let shown = reduced ? 1 : 0;
 
   function shade(n) {
-    const a = (ry * Math.PI) / 180;
-    const b = (rx * Math.PI) / 180;
+    const a = (yaw * Math.PI) / 180;
+    const b = (pitch * Math.PI) / 180;
     const x1 = n[0] * Math.cos(a) + n[2] * Math.sin(a);
     const z1 = -n[0] * Math.sin(a) + n[2] * Math.cos(a);
     const y2 = n[1] * Math.cos(b) - z1 * Math.sin(b);
     const z2 = n[1] * Math.sin(b) + z1 * Math.cos(b);
-    return (0.42 * (1 - Math.abs(x1 * LIGHT[0] + y2 * LIGHT[1] + z2 * LIGHT[2]))).toFixed(3);
+    return (
+      0.42 *
+      (1 - Math.abs(x1 * LIGHT[0] + y2 * LIGHT[1] + z2 * LIGHT[2]))
+    ).toFixed(3);
   }
 
-  function render(now) {
-    const k = 1 - APART.scale * apart;
-    stand.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) scale3d(${k},${k},${k})`;
-    const t = (now - introStart) / 1000;
-    let allIn = true;
-    parts.forEach((q, i) => {
-      let ix = 0;
-      let iy = 0;
-      let iz = 0;
-      let op = 1;
-      if (!introDone) {
-        const k = Math.min(1, Math.max(0, (t - q.delay) / 0.9));
-        if (k < 1) allIn = false;
-        const e = 1 - easeOutBack(k);
-        [ix, iy, iz] = q.intro.map((v) => v * e);
-        op = Math.min(1, k * 3);
-      }
-      const [x, y, z] = q.ex;
-      els[i].style.transform = `translate3d(${x * apart + ix}px,${y * apart + iy}px,${z * apart + iz}px) ${q.t}`;
-      els[i].style.opacity = op;
-      els[i].style.setProperty("--shade", shade(q.n));
+  function render() {
+    const f = clamp(T / FOLD_END);
+    const k = 1 - 0.12 * (1 - ease(seg(f, 0.25, 0.4))); // the wide flat blank is shown a little smaller
+    stand.style.transform = `rotateX(${pitch}deg) rotateY(${yaw}deg) scale3d(${k},${k},${k})`;
+    stand.style.opacity = shown;
+    stage.style.setProperty("--lift", (lift(f) / LIFT).toFixed(3));
+    const poses = new Map(parts.map((p) => [p, poseAt(p, T)]));
+    faces.forEach((q, i) => {
+      const PM = mul(poses.get(q.part), q.m);
+      const M = mul(VIEW, mul(PM, FACE));
+      const el = els[i];
+      el.style.transform = `matrix3d(${M.map((v) => +v.toFixed(5)).join(",")})`;
+      const op = q.part.opacity ? q.part.opacity(T) : 1;
+      el.style.opacity = op;
+      el.style.visibility = op > 0 ? "" : "hidden";
+      el.style.setProperty("--shade", shade([PM[8], -PM[9], PM[10]]));
     });
-    if (!introDone && allIn) introDone = true;
+    const step = stepAt(T);
+    steps.forEach((li, i) => li.classList.toggle("is-on", i === step));
+    stepsBox?.classList.toggle("is-shown", !reduced && started && T < 0.999);
   }
 
-  // Test hook: state of the stand for the Playwright tests.
-  stage.standState = () => ({ apart, introDone, ry, rx, parts: parts.length });
+  const setTarget = (v) => {
+    if (v === target) return;
+    target = v;
+    since = 0;
+    stage.classList.toggle("is-apart", v === 0);
+    stage.dispatchEvent(
+      new CustomEvent("standchange", { detail: { apart: v === 0 } }),
+    );
+  };
+
+  // Test hook: state of the stand for the Playwright tests (apart 1 = flat blank).
+  stage.standState = () => ({
+    apart: 1 - T,
+    introDone,
+    ry: yaw,
+    rx: pitch,
+    parts: faces.length,
+    step: stepAt(T),
+  });
 
   if (reduced) {
-    render(performance.now());
-    return { toggle: () => false };
+    render();
+    return {
+      toggle() {
+        setTarget(target === 1 ? 0 : 1);
+        T = target;
+        render();
+        return target === 0;
+      },
+      pose(angleY, angleX, apartValue) {
+        yaw = angleY;
+        pitch = angleX;
+        T = 1 - apartValue;
+        render();
+      },
+    };
   }
 
   stage.addEventListener("pointerdown", (e) => {
@@ -179,8 +442,8 @@ export function initStand3d(stage, { reduced }) {
   });
   stage.addEventListener("pointermove", (e) => {
     if (!dragging) return;
-    ry += (e.clientX - lastX) * 0.5;
-    rx = Math.max(-40, Math.min(-2, rx - (e.clientY - lastY) * 0.3)); // never from below: the stand has no floor
+    yaw += (e.clientX - lastX) * 0.5;
+    pitch = Math.max(-40, Math.min(-2, pitch - (e.clientY - lastY) * 0.3)); // never from below: there is no floor
     lastX = e.clientX;
     lastY = e.clientY;
     idle = 0;
@@ -191,38 +454,53 @@ export function initStand3d(stage, { reduced }) {
 
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
-    if (visible && !started) {
-      started = true;
-      introStart = performance.now();
-    }
+    if (visible) started = true;
   }).observe(stage);
 
-  let clock = 0;
-  let lastCycle = 0;
+  let introWait = 900; // the flat blank is seen for a moment before it starts folding
   let last = performance.now();
+  render();
   const tick = (now) => {
     const dt = Math.min(64, now - last);
     last = now;
     if (visible && started) {
-      clock += dt;
       idle += dt;
-      const facing = Math.cos(((ry + 25) * Math.PI) / 180); // 1 = front towards the visitor, -1 = back
-      if (!dragging && idle > 1200) ry += dt * 0.016 * (1 + 2.4 * (1 - facing) / 2);
-      if (manual !== null) apartTarget = manual ? 1 : 0;
+      since += dt;
+      shown = Math.min(1, shown + dt / 450);
+      if (manual !== null) setTarget(manual ? 0 : 1);
       else if (introDone) {
-        // every ~9 s, once the front faces the visitor, the stand comes apart for 2.6 s
-        if (apartTarget === 0 && clock - lastCycle > 9000 && facing > 0.6) {
-          apartTarget = 1;
-          lastCycle = clock;
-        } else if (apartTarget === 1 && clock - lastCycle > 2600) apartTarget = 0;
+        const facing = Math.cos(((yaw + 25) * Math.PI) / 180); // 1 = front towards the visitor
+        // every ~10 s, with the front towards the visitor, the stand is taken apart and folded again
+        if (target === 1 && T === 1 && since > 10000 && facing > 0.6)
+          setTarget(0);
+        else if (target === 0 && T === 0 && since > 1600) setTarget(1);
       }
-      apart += (apartTarget - apart) * Math.min(1, dt * 0.004);
-      const isApart = apart > 0.5;
-      if (isApart !== stage.classList.contains("is-apart")) {
-        stage.classList.toggle("is-apart", isApart);
-        stage.dispatchEvent(new CustomEvent("standchange", { detail: { apart: isApart } }));
+      if (introWait > 0) introWait -= dt;
+      else {
+        // folding takes ~6.5 s (a bit quicker when asked with the button), taking apart ~3.2 s
+        const rate =
+          target === 1 ? (manual === false ? 1 / 4500 : 1 / 6500) : 1 / 3200;
+        T =
+          target > T
+            ? Math.min(target, T + dt * rate)
+            : Math.max(target, T - dt * rate);
+        if (T === 1 && !introDone) {
+          introDone = true;
+          since = 0;
+        }
       }
-      render(now);
+      if (!dragging && idle > 1200) {
+        if (T < 1 || target === 0) {
+          // while folding, turn to the three-quarter view in which every step reads best
+          const goal = -32 + 360 * Math.round((yaw + 32) / 360);
+          yaw += (goal - yaw) * Math.min(1, dt * 0.003);
+          pitch += (-14 - pitch) * Math.min(1, dt * 0.003);
+        } else {
+          const facing = Math.cos(((yaw + 25) * Math.PI) / 180);
+          yaw += dt * 0.016 * (1 + (2.4 * (1 - facing)) / 2);
+        }
+      }
+      render();
     }
     requestAnimationFrame(tick);
   };
@@ -230,18 +508,22 @@ export function initStand3d(stage, { reduced }) {
 
   return {
     toggle() {
-      manual = !(manual ?? apart > 0.5);
+      manual = target === 1; // true = take apart
+      setTarget(manual ? 0 : 1);
       return manual;
     },
     // Test hook: put the stand at a fixed angle and state (used by the Playwright detail checks).
     pose(angleY, angleX, apartValue) {
-      ry = angleY;
-      rx = angleX;
+      yaw = angleY;
+      pitch = angleX;
       manual = apartValue > 0.5;
-      apart = apartValue;
+      setTarget(manual ? 0 : 1);
+      T = 1 - apartValue;
       introDone = true;
+      introWait = 0;
+      shown = 1;
       idle = -1e9;
-      render(performance.now());
+      render();
     },
   };
 }

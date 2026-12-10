@@ -27,7 +27,8 @@
     "ctaPrimary": "Co děláme",
     "ctaSecondary": "Jak pracujeme",
     "apart": "Rozložit",
-    "together": "Složit"
+    "together": "Složit",
+    "steps": ["Rozvinutý přířez z jednoho archu", "Police se zvednou", "Boky se ohnou o 90°", "Sokl se sklopí dolů", "Vložíme hlavičku", "Zboží na policích"]
   },
   "stats": [
     {
