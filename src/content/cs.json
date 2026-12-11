@@ -110,7 +110,7 @@
     "intro": "Každý projekt je vlastní konstrukce pro konkrétní zboží a prodejnu. Vyberte typ a podívejte se, co děláme nejčastěji.",
     "unit": "projektů",
     "yearsTitle": "Projekty podle let",
-    "yearsNote": "2026 — stav k listopadu",
+    "yearsNote": "2026 — stav k prosinci",
     "types": [
       {
         "key": "display",
@@ -161,7 +161,7 @@
         "text": "Kostky, ostrůvky a stojany do středu prodejny."
       }
     ],
-    "partial": "led–lis",
+    "partial": "led–pro",
     "showcase": {
       "title": "Nedávno realizované",
       "hint": "Listujte pohledy: z boku, zepředu, zezadu",

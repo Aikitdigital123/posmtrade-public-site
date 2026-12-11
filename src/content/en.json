@@ -110,7 +110,7 @@
     "intro": "Every project is its own design for a specific product and store. Pick a type to see what we make most often.",
     "unit": "projects",
     "yearsTitle": "Projects per year",
-    "yearsNote": "2026 — as of November",
+    "yearsNote": "2026 — as of December",
     "types": [
       {
         "key": "display",
@@ -161,7 +161,7 @@
         "text": "Cubes, islands and stands for the middle of the store."
       }
     ],
-    "partial": "Jan–Nov",
+    "partial": "Jan–Dec",
     "showcase": {
       "title": "Recently delivered",
       "hint": "Browse the views: side, front, back",
