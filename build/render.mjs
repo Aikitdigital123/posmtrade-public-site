@@ -115,7 +115,6 @@ function header(c, lang, dir, page) {
   <header class="site-header" data-header>
     <a class="brand" href="index.html" aria-label="POSMTRADE — ${esc(c.nav.home)}">
       <img class="brand-full" src="/brand/logo-blue.svg" alt="POSM TRADE" width="168" height="37">
-      <img class="brand-mark" src="/brand/mark-blue.svg" alt="" width="40" height="40">
     </a>
     <nav class="main-nav" id="main-nav" aria-label="${esc(c.nav.menu)}">${links}</nav>
     <div class="header-tools">

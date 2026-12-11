@@ -6,14 +6,15 @@ test.beforeEach(async ({ page }) => {
   await page.route("https://api.web3forms.com/**", (route) => route.abort());
 });
 
-test("order form is visible on the first screen and builds the e-mail", async ({ page }) => {
+test("order form is visible on the first screen and builds the e-mail", async ({ page, isMobile }) => {
   for (const dir of ["", "cs/", "en/"]) {
     await page.goto(dir);
     const form = page.locator("#order");
     await expect(form).toBeVisible();
     const box = await form.locator(".order-title").boundingBox();
     expect(box.y).toBeLessThan(page.viewportSize().height);
-    await expect(page.locator(".order-link")).toBeVisible();
+    // phone: the whole logo instead of the header order button (owner 2026-12-11)
+    await expect(page.locator(".order-link")).toBeVisible({ visible: !isMobile });
   }
   await page.goto("");
   const form = page.locator("#order");

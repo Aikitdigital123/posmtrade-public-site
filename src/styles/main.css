@@ -4674,26 +4674,26 @@ button.button:disabled {
 }
 
 
-/* logo from the brandbook-3 preview, recoloured to the blue P (owner 2026-12-11); a phone shows only the P */
-.brand img.brand-full {
-  width: auto;
-  height: 37px;
+/* logo from the brandbook-3 preview, recoloured to the blue P (owner 2026-12-11); a phone shows the whole
+   logo like the brandbook-3 preview, and the order button leaves the header (the form is in the hero) */
+.brand {
+  flex: none;
 }
 
+.brand img.brand-full,
 .brand:hover img.brand-full {
+  width: auto;
+  height: 37px;
   transform: none;
 }
 
-.brand-mark {
-  display: none;
-}
-
 @media (max-width: 640px) {
-  .brand img.brand-full {
-    display: none;
+  .brand img.brand-full,
+  .brand:hover img.brand-full {
+    height: 28px;
   }
 
-  .brand img.brand-mark {
-    display: block;
+  .header-tools .order-link {
+    display: none;
   }
 }

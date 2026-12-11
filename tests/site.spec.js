@@ -68,11 +68,13 @@ for (const L of LANGS) {
 }
 
 test.describe("header", () => {
-  test("logo always: the whole POSM TRADE logo on desktop, only the P on a phone", async ({ page, isMobile }) => {
+  test("logo always: the whole POSM TRADE logo, on a phone too (no order button there, owner 2026-12-11)", async ({ page }) => {
     await page.goto("");
     await page.waitForTimeout(1500);
-    await expect(page.locator(isMobile ? ".brand-mark" : ".brand-full")).toBeVisible();
-    await expect(page.locator(isMobile ? ".brand-full" : ".brand-mark")).toBeHidden();
+    const logo = page.locator(".brand-full");
+    await expect(logo).toBeVisible();
+    const b = await logo.boundingBox();
+    expect(b.x + b.width).toBeLessThanOrEqual(page.viewportSize().width);
   });
 });
 
