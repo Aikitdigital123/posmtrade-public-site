@@ -472,9 +472,13 @@
     "okTitle": "Děkujeme, poptávku máme!",
     "okText": "Ozveme se vám během pracovního dne.",
     "fromName": "Web POSMTRADE",
-    "hintService": "Poptávka přijde přímo do pošty POSMTRADE.",
+    "hintService": "Poptávku doručí do pošty POSMTRADE služba Web3Forms.",
     "badge": "Odpověď během pracovního dne",
     "more": "Přidat počet kusů a poznámku",
-    "choose": "Vyberte výrobek"
+    "choose": "Vyberte výrobek",
+    "errName": "Vyplňte jméno",
+    "errContact": "Vyplňte telefon nebo e-mail",
+    "errFormat": "Zkontrolujte telefon (např. +420 601 123 456) nebo e-mailovou adresu",
+    "hintPrivacy": "Zpracování údajů"
   }
 }

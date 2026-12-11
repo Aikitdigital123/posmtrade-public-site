@@ -362,30 +362,65 @@ const openMail = (body) => {
   order.dataset.mailto = href;
   order.dataset.text = `${order.dataset.subject}\n\n${body}`;
   showOrder(".order-done");
-  window.location.href = href;
+  // automated browsers (tests) never open the computer's mail app: on macOS Firefox/WebKit hand mailto: to Mail
+  if (!navigator.webdriver && !window.__noMailApp) window.location.href = href;
 };
+// contact: an e-mail, or a phone number with 7–15 digits (spaces, dots, dashes, brackets and a leading + allowed)
+const contactOk = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) || (/^\+?[\d\s().-]+$/.test(v) && /^\d{7,15}$/.test(v.replace(/\D/g, "")));
+const fieldError = (name, msg) => {
+  const input = order.querySelector(`[name="${name}"]`);
+  const line = order.querySelector(`#order-${name}-err`);
+  if (msg) input.setAttribute("aria-invalid", "true");
+  else input.removeAttribute("aria-invalid");
+  if (line) {
+    line.textContent = msg || "";
+    line.hidden = !msg;
+  }
+};
+// a field that was marked wrong is re-checked while the visitor corrects it
+order?.addEventListener("input", (e) => {
+  const n = e.target.name;
+  if (!["name", "contact"].includes(n) || !e.target.hasAttribute("aria-invalid")) return;
+  const v = e.target.value.trim();
+  if (n === "name" ? v.length >= 2 : contactOk(v)) fieldError(n, "");
+});
+let sending = false;
+let lastSent = { body: "", at: 0 };
 order?.addEventListener("submit", async (e) => {
   e.preventDefault();
+  if (sending) return; // a second click while the first request is on its way does nothing
   const f = new FormData(order);
-  const val = (k) => String(f.get(k) || "").trim();
+  const val = (k) => String(f.get(k) || "").replace(/\s+/g, " ").trim();
+  const note = String(f.get("note") || "").trim();
   const err = order.querySelector(".order-error");
-  const missing = ["name", "contact"].filter((k) => !val(k));
-  order.querySelectorAll("input[required]").forEach((i) => i.toggleAttribute("aria-invalid", missing.includes(i.name)));
-  if (missing.length) {
+  const problems = {};
+  if (val("name").length < 2) problems.name = order.dataset.errName;
+  if (!val("contact")) problems.contact = order.dataset.errContact;
+  else if (!contactOk(val("contact"))) problems.contact = order.dataset.errFormat;
+  ["name", "contact"].forEach((k) => fieldError(k, problems[k]));
+  const wrong = Object.keys(problems);
+  if (wrong.length) {
     err.textContent = order.dataset.required;
     err.hidden = false;
-    order.querySelector(`[name="${missing[0]}"]`).focus();
+    order.querySelector(`[name="${wrong[0]}"]`).focus();
     return;
   }
   err.hidden = true;
   if (f.get("botcheck")) return; // the hidden trap box is ticked only by bots
   const label = (k) => order.querySelector(`[name="${k}"]`).dataset.label.replace("*", "").trim();
-  const fields = ["name", "contact", "type", "qty", "note"].filter((k) => val(k)).map((k) => [label(k), val(k)]);
+  const value = (k) => (k === "note" ? note : val(k));
+  const fields = ["name", "contact", "type", "qty", "note"].filter((k) => value(k)).map((k) => [label(k), value(k)]);
   const body = fields.map(([k, v]) => `${k}: ${v}`).join("\n");
   if (!order.dataset.key) return openMail(body);
+  // the same request again within two minutes (double tap, back button) is not sent twice
+  if (body === lastSent.body && Date.now() - lastSent.at < 120000) return showOrder(".order-ok");
+  // offline: straight to the e-mail app (it sends the request once the connection is back)
+  if (!navigator.onLine) return openMail(body);
   const btn = order.querySelector(".order-send");
   const btnHtml = btn.innerHTML;
+  sending = true;
   btn.disabled = true;
+  btn.setAttribute("aria-busy", "true");
   btn.textContent = order.dataset.sending;
   const payload = { access_key: order.dataset.key, subject: order.dataset.subject, from_name: order.dataset.from, ...Object.fromEntries(fields) };
   if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val("contact"))) payload.replyto = val("contact");
@@ -404,9 +439,14 @@ order?.addEventListener("submit", async (e) => {
   } catch {
     ok = false;
   }
+  sending = false;
   btn.disabled = false;
+  btn.removeAttribute("aria-busy");
   btn.innerHTML = btnHtml;
-  if (!ok) return openMail(body); // the service is down: the e-mail app still gets the request through
+  // the service refused, is over its limit (429), timed out or the network failed: the e-mail app still gets the request
+  // through, and the typed fields stay filled for «fill in again»
+  if (!ok) return openMail(body);
+  lastSent = { body, at: Date.now() };
   order.reset();
   order.querySelector(".order-more").open = false;
   showOrder(".order-ok");

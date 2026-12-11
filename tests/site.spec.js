@@ -1,6 +1,11 @@
 // End-to-end checks of the built site, on desktop and on a phone (see playwright.config.js).
 import { expect, test } from "@playwright/test";
 
+// never open the computer's mail app from a test (Firefox/WebKit on macOS hand mailto: links to Mail)
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => (window.__noMailApp = true));
+});
+
 const LANGS = [
   { dir: "", lang: "uk", menu: "Проєкти", copied: "Скопійовано" },
   { dir: "cs/", lang: "cs", menu: "Projekty", copied: "Zkopírováno" },

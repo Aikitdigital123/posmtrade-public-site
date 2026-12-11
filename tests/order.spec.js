@@ -1,6 +1,11 @@
 // Marina 2026-12-10: order form visible at once in the hero; tabletop displays tab shows the same drawing/text as the service card.
 import { expect, test } from "@playwright/test";
 
+// never open the computer's mail app from a test (Firefox/WebKit on macOS hand mailto: links to Mail)
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => (window.__noMailApp = true));
+});
+
 // Tests never reach the real form service: every call is answered here or blocked.
 test.beforeEach(async ({ page }) => {
   await page.route("https://api.web3forms.com/**", (route) => route.abort());

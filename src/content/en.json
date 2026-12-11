@@ -472,9 +472,13 @@
     "okTitle": "Thank you, we have your request!",
     "okText": "We will get back to you within a working day.",
     "fromName": "POSMTRADE website",
-    "hintService": "The request goes straight to the POSMTRADE mailbox.",
+    "hintService": "Your request is delivered to POSMTRADE by the Web3Forms service.",
     "badge": "Reply within one working day",
     "more": "Add quantity and a comment",
-    "choose": "Choose a product"
+    "choose": "Choose a product",
+    "errName": "Please enter your name",
+    "errContact": "Please enter a phone number or e-mail",
+    "errFormat": "Please check the phone number (e.g. +44 20 7946 0123) or e-mail address",
+    "hintPrivacy": "How we handle data"
   }
 }

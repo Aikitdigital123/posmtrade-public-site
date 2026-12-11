@@ -85,8 +85,11 @@ a preview first and wait for «так / ano / ok».
   site; Макетчик has a drawn «3D» badge instead.
 - Removing or renaming `index.html`, `privacy.html`, `terms.html` (root and `uk/`, `cs/`, `en/`): Google OAuth
   and every agent e-mail depend on them. Changing the meaning of privacy/terms needs the owner.
-- Trackers, analytics, cookies, forms that send data, third-party scripts or fonts from CDNs (fonts are
-  bundled from `@fontsource`).
+- Trackers, analytics, cookies, third-party scripts or fonts from CDNs (fonts are bundled from `@fontsource`).
+  The only form that sends data is the order form (Marina 2026-12-10): it posts to Web3Forms (`site.orderFormKey`,
+  public by design) with the e-mail app as fallback. The form must keep its notice («… service Web3Forms» + link to
+  `privacy.html#form`) and the privacy section `#form` in all three languages (tested in `tests/audit.spec.js`);
+  any other recipient or service = owner decision and a privacy-text update first.
 - Images without a licence we can use. The current P logo (`public/logo.png`) is a downloaded stock icon –
   see `docs/LOGO.md`.
 
@@ -113,6 +116,27 @@ Live since 2026-12-11 (commit after tag `pred-variantou-d`). The rules live at t
   The design study (variants A–D, audit) is the local branch `design-varianty` only.
 - All material of this work (audit PDF, variants, final PDF, videos, screenshots, what was done and why) is in
   `~/Data/Posmtrade/Navrhy/web-redesign-D-2026-12-11/` (`README.md` first); Сайтік's history has the entry `owner_published`.
+
+## 5b. Audit 2026-12-11 (Codex AUD-001…012) – what the site now guarantees
+
+Branch `audit-opravy` (on top of `formular-responzivita`); report and evidence in
+`~/Data/Posmtrade/Navrhy/web-audit-opravy-2026-12-11/` (`README.md` first).
+
+- Form: own error line per field (`aria-invalid="true"` + `aria-describedby`), focus on the first wrong field,
+  contact = e-mail or phone with 7–15 digits (international formats), trimmed values, `maxlength`, one request per
+  click (double click / same request within 2 min not sent twice), offline/timeout(15 s)/429/500 → e-mail app with
+  the typed fields kept. Automated browsers never open the mail app (`navigator.webdriver` guard) – Firefox/WebKit
+  on macOS would otherwise open Mail windows.
+- Head of every page: Content-Security-Policy meta (only outside address `api.web3forms.com`; adding any other
+  service means changing `CSP` in `build/render.mjs`), referrer policy, Open Graph + X card with share images
+  `public/og/<lang>.jpg` (made by `build/og-image.mjs` from the hero), Organization JSON-LD on the home pages with
+  facts the site already shows. `sitemap.xml` (9 canonical URLs) is generated; robots.txt cannot work under
+  `/posmtrade-public-site/` (crawlers read it only at the host root) – needs a custom domain.
+- Tests: `npm test` (+ `tests/audit.spec.js` axe WCAG 2.2 AA, form states; `tests/budget.spec.js` size/DOM/LCP/CLS
+  lab budgets), `npm run test:cross` (Firefox, WebKit, iPhone), `npm run test:visual:baseline` on the old version then
+  `npm run test:visual` (21 full-page screenshots, baselines in the git-ignored `.visual-baseline/`).
+- Open decisions (owner/Marina): spam protection beyond the provider's own filter (domain lock = paid plan, hCaptcha =
+  third-party script), written client consent for Bob Snail / Jacobs / Alpro, legal name + EDRPOU in the footer.
 
 ## 6. Source of truth
 

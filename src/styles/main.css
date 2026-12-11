@@ -4931,7 +4931,7 @@ h1 { font-weight: 700; letter-spacing: -0.024em; line-height: 1.06; }
   color: var(--ink);
   opacity: 0.78;
 }
-.order-field:focus-within > span { color: var(--blue); opacity: 1; }
+.order-field:focus-within > span { color: var(--blue-text); opacity: 1; }
 .order input:not([type]),
 .order select,
 .order textarea {
@@ -5016,3 +5016,24 @@ h1 { font-weight: 700; letter-spacing: -0.024em; line-height: 1.06; }
 @media (min-width: 601px) and (max-width: 920px) {
   .bento-photo { aspect-ratio: 16 / 10; }
 }
+
+/* ---------- Order form: an error line under the field it belongs to (audit AUD-003/005, 2026-12-11) ---------- */
+.order-field-error { font-size: 0.8rem; font-weight: 600; line-height: 1.35; color: #c2410c; }
+.order-field-error[hidden] { display: none; }
+.order-hint a { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+
+/* ---------- WCAG 2.2 AA fixes from the axe check (audit 2026-12-11) – same blue family, nothing redesigned ---------- */
+/* small blue text on white: the site's own darker text blue (5.3:1 instead of 3.6:1) */
+.order-more summary,
+.step:not(.is-active) .step-num { color: var(--blue-text); }
+/* carousel dots: the drawn dot stays 10 px, the button around it is 24×24 px (target size 2.5.8) */
+.case-dots { gap: 0; }
+.case-dot { display: grid; place-items: center; width: 24px; height: 24px; background: none; border-radius: 0; }
+.case-dot::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: rgba(11, 37, 64, 0.25); transition: background 0.2s, width 0.3s var(--ease); }
+.case-dot.is-active { width: 34px; background: none; }
+.case-dot.is-active::before { width: 24px; border-radius: 5px; background: var(--blue-bright); }
+.case-dot:focus-visible { outline: 2px solid var(--blue-text); outline-offset: 0; border-radius: 6px; }
+/* phone: the number on the selected (navy) project tab is light blue, readable on navy */
+@media (max-width: 920px) { .proj-tab[aria-selected="true"] .proj-tab-count { color: var(--blue-bright); } }
+/* the phone's sideways showroom row can be reached and scrolled with the keyboard */
+.showroom-row:focus-visible { outline: 2px solid var(--blue-bright); outline-offset: 4px; border-radius: 12px; }

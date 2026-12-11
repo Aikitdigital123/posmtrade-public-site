@@ -23,6 +23,18 @@ když něco selže, web se nenasadí a zpráva testů je v artefaktu `playwright
 | Ilustrace v kartách | 3D kresba, celá uvnitř karty; každý typ projektu má vlastní kresbu |
 | Nálezy nezávislé kontroly 2026-11-23 | hlavička zůstává nahoře, otevřené menu zamkne stránku, menu funguje i na právních stránkách, stojan nezajede pod čísla, úvod se vejde na notebook 1280×720, aktivní záložka projektů je vidět, výkres 3D makety sedí v rámečku, jednopísmenná slova nekončí řádek, kontrast WCAG AA, jména agentů latinkou v CZ/EN, vlastní popis právních stránek + hreflang/canonical, ikony kontaktů na řádku s textem |
 
+| Audit 2026-12-11 (`audit.spec.js`) | chyby formuláře u pole (`aria-invalid="true"`, `aria-describedby`, fokus), telefon/e-mail i mezinárodní, mezery, `maxlength`, dvojklik = 1 požadavek, 429/500/`success:false`/výpadek sítě/offline/timeout → e-mailová aplikace a vyplněná pole zůstanou, upozornění na Web3Forms + sekce `#form` v zásadách, OG/X/JSON-LD, sitemap, CSP bez porušení, axe WCAG 2.2 AA ve 3 jazycích a v chybovém stavu, pořadí Tab |
+| Rozpočty (`budget.spec.js`) | HTML/CSS/JS (raw i gzip), počet prvků DOM, obrázky, bajty prvního načtení, LCP a CLS – laboratorní čísla z localhostu, ne data skutečných návštěvníků |
+
+## Další sady (spouští se ručně, ne v GitHub Actions)
+
+- `npm run test:cross` – stejné testy ve Firefoxu, WebKitu (jádro Safari) a na iPhonu 15. Skutečné Safari se kontroluje
+  ručně. Známé rozdíly nástroje, ne webu: schránka (Kopírovat) ve Firefoxu/WebKitu, kolečko myši v mobilním WebKitu,
+  `page.reload()` ve Firefoxu (skutečné obnovení stránky ověřeno ručně).
+- `npm run test:visual:baseline` na staré verzi, pak `npm run test:visual` na nové – 3 jazyky × 320/390/430/768/1024/
+  1440/1920 px, celé stránky, animace vypnuté, 3D stojan a fotky showroomu zamaskované. Základ je v `.visual-baseline/`
+  (mimo git, závisí na počítači).
+
 ## Ruční kontrola před větší změnou
 
 1. `npm run dev` – projít stránku na počítači i v úzkém okně (390 px) ve všech třech jazycích.

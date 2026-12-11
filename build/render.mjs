@@ -48,9 +48,10 @@ function orderForm(c) {
   // what the client needs: one choice in a select, nothing chosen = "not said" (owner 2026-12-11: a select instead of chips)
   const types = [...c.projects.types.map((t) => t.label), o.other].map((l) => `<option value="${esc(l)}">${esc(l)}</option>`).join("");
   // a clear label above every field
+  // each field has its own error line, tied to the input (aria-describedby) so a screen reader reads it with the field
   const field = (name, label, attrs, cls = "") =>
-    `<label class="order-field${cls}"><span>${esc(label)}</span><input name="${name}" placeholder=" " data-label="${esc(label)}" ${attrs}></label>`;
-  return `<form class="order hero-in" style="--i:4" id="order" data-order data-to="${esc(site.orderEmail)}" data-subject="${esc(o.subject)}" data-required="${esc(o.required)}" data-sending="${esc(o.sending)}" data-from="${esc(o.fromName)}"${site.orderFormKey ? ` data-key="${esc(site.orderFormKey)}"` : ""} novalidate>
+    `<label class="order-field${cls}"><span>${esc(label)}</span><input name="${name}" id="order-${name}" placeholder=" " data-label="${esc(label)}" aria-describedby="order-${name}-err" ${attrs}><small class="order-field-error" id="order-${name}-err" hidden></small></label>`;
+  return `<form class="order hero-in" style="--i:4" id="order" data-order data-to="${esc(site.orderEmail)}" data-subject="${esc(o.subject)}" data-required="${esc(o.required)}" data-err-name="${esc(o.errName)}" data-err-contact="${esc(o.errContact)}" data-err-format="${esc(o.errFormat)}" data-sending="${esc(o.sending)}" data-from="${esc(o.fromName)}"${site.orderFormKey ? ` data-key="${esc(site.orderFormKey)}"` : ""} novalidate>
           <div class="order-head">
             <h2 class="order-title">${esc(o.title)}</h2>
             <p class="order-badge"><span class="order-pulse" aria-hidden="true"></span>${esc(o.badge)}</p>
@@ -59,19 +60,19 @@ function orderForm(c) {
           <div class="order-body">
             <label class="order-field order-select"><span>${esc(o.type)}</span><select name="type" data-label="${esc(o.type)}"><option value="">${esc(o.choose)}</option>${types}</select></label>
             <div class="order-grid">
-              ${field("name", `${o.name} *`, 'autocomplete="name" required')}
-              ${field("contact", `${o.contact} *`, 'autocomplete="tel" required')}
+              ${field("name", `${o.name} *`, 'autocomplete="name" maxlength="100" required')}
+              ${field("contact", `${o.contact} *`, 'autocomplete="tel" maxlength="120" required')}
             </div>
             <details class="order-more">
               <summary><span class="order-plus" aria-hidden="true"></span>${esc(o.more)}</summary>
               <div class="order-grid order-grid-more">
-                ${field("qty", o.qty, 'inputmode="numeric"')}
-                <label class="order-field order-wide"><span>${esc(o.note)}</span><textarea name="note" rows="2" placeholder=" " data-label="${esc(o.note)}"></textarea></label>
+                ${field("qty", o.qty, 'inputmode="numeric" maxlength="12"')}
+                <label class="order-field order-wide"><span>${esc(o.note)}</span><textarea name="note" rows="2" maxlength="1000" placeholder=" " data-label="${esc(o.note)}"></textarea></label>
               </div>
             </details>
             <p class="order-error" role="alert" hidden></p>
             <button class="button magnetic order-send" type="submit">${esc(o.send)}<span class="arrow" aria-hidden="true">→</span></button>
-            <p class="order-hint"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2M3.5 7h9v7h-9z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>${esc(site.orderFormKey ? o.hintService : o.hint)}</p>
+            <p class="order-hint"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2M3.5 7h9v7h-9z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span>${site.orderFormKey ? `${esc(o.hintService)} <a href="privacy.html#form">${esc(o.hintPrivacy)}</a>` : esc(o.hint)}</span></p>
           </div>
           <input class="order-trap" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
           <div class="order-ok" role="status" hidden>
@@ -424,7 +425,7 @@ function home(c, lang) {
         <h2 class="split">${words(c.showroom.title)}</h2>
         <p>${esc(c.showroom.text)}</p>
       </div>
-      <div class="showroom-row">
+      <div class="showroom-row" tabindex="0" role="group" aria-label="${esc(c.showroom.title)}">
         ${c.projects.showcase.items
           .map(
             (p, i) => `<figure class="showroom-item" style="--i:${i}" data-speed="${[0.06, -0.05, 0.1][i % 3]}">
@@ -543,6 +544,34 @@ function legal(lang, page) {
 }
 
 const SITE = "https://aikitdigital123.github.io/posmtrade-public-site/";
+// GitHub Pages sends no security headers we can set, so the policy travels in the page (frame-ancestors cannot);
+// the only outside address is the order form service. style 'unsafe-inline': the SVG drawings carry style attributes.
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data:",
+  "font-src 'self' data:",
+  "connect-src 'self' https://api.web3forms.com",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self' https://api.web3forms.com mailto:",
+].join("; ");
+const OG_LOCALE = { uk: "uk_UA", cs: "cs_CZ", en: "en_GB" };
+// structured data: only facts the site already shows (name, address, phone, order e-mail, logo); no rich-result type promised
+const organization = (lang) =>
+  JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: "POSMTRADE",
+    alternateName: "POSM TRADE",
+    url: SITE,
+    logo: `${SITE}logo.png`,
+    email: site.orderEmail,
+    telephone: site.office.phone,
+    address: { "@type": "PostalAddress", streetAddress: "вул. С. Зулінського, 30", addressLocality: "Вінниця", postalCode: "21022", addressCountry: "UA" },
+    contactPoint: [{ "@type": "ContactPoint", contactType: "sales", telephone: site.office.phone, email: site.orderEmail, availableLanguage: ["uk", "cs", "en"] }],
+  }).replace(/</g, "\\u003c");
 const pathOf = (lang, page) => `${lang === "uk" ? "" : `${lang}/`}${page === "index" ? "" : `${page}.html`}`;
 
 function render({ lang, dir }, page) {
@@ -569,6 +598,21 @@ function render({ lang, dir }, page) {
   <meta name="theme-color" content="#0a8fd0">
   <meta property="og:title" content="${esc(title)}">
   <meta property="og:description" content="${esc(description)}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="POSMTRADE">
+  <meta property="og:locale" content="${OG_LOCALE[lang]}">
+  ${langs.filter((l) => l !== lang).map((l) => `<meta property="og:locale:alternate" content="${OG_LOCALE[l]}">`).join("\n  ")}
+  <meta property="og:image" content="${SITE}og/${lang}.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="${esc(c.meta.title)}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${esc(title)}">
+  <meta name="twitter:description" content="${esc(description)}">
+  <meta name="twitter:image" content="${SITE}og/${lang}.jpg">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="${CSP}">
+  ${page === "index" ? `<script type="application/ld+json">${organization(lang)}</script>` : ""}
   <title>${esc(title)}</title>
   <link rel="icon" type="image/png" href="${site.logo}">
   <link rel="apple-touch-icon" href="${site.logo}">
@@ -594,4 +638,11 @@ for (const v of variants) {
   }
 }
 writeFileSync(join(out, "inputs.json"), JSON.stringify(inputs, null, 2));
+// sitemap of the canonical addresses (the uk/ copies point their canonical at the root, so they are left out); a preview copy has none
+if (!process.env.SITE_PREVIEW) {
+  const urls = langs.flatMap((l) => pageNames.map((p) => [l, p]));
+  const entry = ([l, p]) =>
+    `  <url>\n    <loc>${SITE}${pathOf(l, p)}</loc>\n${langs.map((a) => `    <xhtml:link rel="alternate" hreflang="${a}" href="${SITE}${pathOf(a, p)}"/>`).join("\n")}\n    <xhtml:link rel="alternate" hreflang="x-default" href="${SITE}${pathOf("uk", p)}"/>\n  </url>`;
+  writeFileSync(join(out, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.map(entry).join("\n")}\n</urlset>\n`);
+}
 console.log(`render: ${inputs.length} pages → pages/`);

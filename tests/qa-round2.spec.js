@@ -1,6 +1,11 @@
 // Regressions found by the independent review (2026-11-23). Each test pins one finding.
 import { expect, test } from "@playwright/test";
 
+// never open the computer's mail app from a test (Firefox/WebKit on macOS hand mailto: links to Mail)
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => (window.__noMailApp = true));
+});
+
 const contrast = (a, b) => {
   const lum = (rgb) => {
     const c = rgb.map((v) => v / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
