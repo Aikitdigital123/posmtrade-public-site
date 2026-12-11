@@ -244,22 +244,48 @@ export function initStand3d(stage, { reduced }) {
     return (0.42 * (1 - Math.abs(x1 * LIGHT[0] + y2 * LIGHT[1] + z2 * LIGHT[2]))).toFixed(3);
   }
 
+  // What was written last into each face (stage 2 of the optimisation, 2026-12-11): a style is written only when its
+  // value really changed, so the browser restyles only the faces that move or change their light.
+  const written = faces.map(() => ({ tf: "", op: "", vis: null, sh: "" }));
+  const lastPose = new Map();
+  const matrix = (M) => `matrix3d(${M.map((v) => +v.toFixed(5)).join(",")})`;
+
   function render() {
     const yaw = yawOf();
     const pitch = pitchOf();
-    stand.style.transform = `translate(${(cam[6] ?? 0).toFixed(2)}px, ${(cam[7] ?? 0).toFixed(2)}px) rotateX(${pitch.toFixed(3)}deg) rotateY(${yaw.toFixed(3)}deg)`;
-    stand.style.opacity = shown;
+    // the camera (mm → px, zoom and focus) sits on the parent, after its turn: the product parent · face is the same
+    // matrix as before (view · pose · place), but a face of a part that does not move keeps its own transform
     const VIEW = viewMatrix(cam);
-    const poses = new Map(parts.map((part) => [part, poseAt(part, t)]));
+    stand.style.transform = `translate(${(cam[6] ?? 0).toFixed(2)}px, ${(cam[7] ?? 0).toFixed(2)}px) rotateX(${pitch.toFixed(3)}deg) rotateY(${yaw.toFixed(3)}deg) ${matrix(VIEW)}`;
+    stand.style.opacity = shown;
+    const moved = new Set();
+    for (const part of parts) {
+      const pose = poseAt(part, t);
+      const prev = lastPose.get(part);
+      if (!prev || pose.some((v, k) => v !== prev[k])) moved.add(part);
+      lastPose.set(part, pose);
+    }
     faces.forEach((q, i) => {
-      const PM = mul(poses.get(q.part), q.m);
-      const M = mul(VIEW, mul(PM, FACE));
       const el = els[i];
-      el.style.transform = `matrix3d(${M.map((v) => +v.toFixed(5)).join(",")})`;
+      const L = written[i];
+      const pm = moved.has(q.part) || !q.pm;
+      if (pm) {
+        q.pm = mul(lastPose.get(q.part), q.m);
+        const tf = matrix(mul(q.pm, FACE));
+        if (tf !== L.tf) el.style.transform = L.tf = tf;
+      }
+      const PM = q.pm;
       const strength = q.part.decal ? q.part.strength(t) : 1;
-      if (q.part.decal) el.style.opacity = strength.toFixed(3);
-      el.style.visibility = strength > 0.01 && !(q.part.away && q.part.away(t)) ? "" : "hidden";
-      if (!q.part.decal) el.style.setProperty("--shade", shade([PM[8], -PM[9], PM[10]], yaw, pitch));
+      if (q.part.decal) {
+        const op = strength.toFixed(3);
+        if (op !== L.op) el.style.opacity = L.op = op;
+      }
+      const vis = strength > 0.01 && !(q.part.away && q.part.away(t)) ? "" : "hidden";
+      if (vis !== L.vis) el.style.visibility = L.vis = vis;
+      if (!q.part.decal) {
+        const sh = shade([PM[8], -PM[9], PM[10]], yaw, pitch);
+        if (sh !== L.sh) el.style.setProperty("--shade", (L.sh = sh));
+      }
     });
     const step = stepAt(t);
     steps.forEach((li, i) => li.classList.toggle("is-on", i === step));
