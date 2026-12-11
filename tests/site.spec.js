@@ -68,12 +68,11 @@ for (const L of LANGS) {
 }
 
 test.describe("header", () => {
-  test("logo always; the POSMTRADE text next to it on desktop, hidden on a phone", async ({ page, isMobile }) => {
+  test("logo always: the whole POSM TRADE logo on desktop, only the P on a phone", async ({ page, isMobile }) => {
     await page.goto("");
     await page.waitForTimeout(1500);
-    await expect(page.locator(".brand img")).toBeVisible();
-    if (isMobile) await expect(page.locator(".brand span")).toBeHidden();
-    else await expect(page.locator(".brand span")).toBeVisible();
+    await expect(page.locator(isMobile ? ".brand-mark" : ".brand-full")).toBeVisible();
+    await expect(page.locator(isMobile ? ".brand-full" : ".brand-mark")).toBeHidden();
   });
 });
 

@@ -4596,21 +4596,21 @@ button.button:disabled {
 }
 
 /* ---------- 2026-12-11: hero in the brandbook-3 layout, in the site's own blue (owner liked the design) ----------
-   Navy sheet with a fine construction grid, white headline, the stand on its framed light sheet.
+   Light blue sheet (owner: the dark one was too dark) with a fine construction grid, white headline, the stand on its framed light sheet.
    The order form stays in the hero as a white card (Marina 2026-12-10: visible at once). */
-.hero.hero-dark {
+.hero.hero-light {
   max-width: none;
   margin: 0 clamp(0px, 1.2vw, 16px);
   padding: clamp(36px, 6vw, 84px) max(var(--gutter), calc((100% - var(--max)) / 2)) clamp(48px, 6vw, 88px);
   border-radius: 0 0 36px 36px;
-  color: #fff;
-  background: linear-gradient(160deg, #0d2c4c 0%, var(--navy) 55%, #071a2e 100%);
+  background: linear-gradient(160deg, #e3f5fd 0%, #eef9ff 55%, #f7fcff 100%);
+  box-shadow: inset 0 0 0 1px var(--line);
   isolation: isolate;
   overflow: hidden;
   min-height: min(84vh, 800px);
 }
 
-.hero-dark .hero-bg {
+.hero-light .hero-bg {
   inset: 0;
 }
 
@@ -4621,63 +4621,79 @@ button.button:disabled {
   right: -120px;
   top: -200px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(44, 196, 244, 0.22), transparent 62%);
+  background: radial-gradient(circle, rgba(44, 196, 244, 0.28), transparent 62%);
 }
 
 .hero-grid-lines {
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+    linear-gradient(rgba(10, 143, 208, 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(10, 143, 208, 0.08) 1px, transparent 1px);
   background-size: 48px 48px;
   mask-image: linear-gradient(90deg, transparent 10%, #000 70%);
 }
 
-.hero-dark .eyebrow {
-  color: var(--blue-bright);
-}
-
-.hero-dark h1 {
+.hero-light h1 {
   max-width: 13ch;
-  color: #fff;
 }
 
-.hero-dark .hero-copy .lead {
-  color: rgba(255, 255, 255, 0.78);
+.hero-light .stand-stage {
+  background:
+    radial-gradient(circle at 50% 45%, #ffffff 0, rgba(255, 255, 255, 0) 60%),
+    radial-gradient(rgba(10, 143, 208, 0.14) 1px, transparent 1.2px) 0 0 / 18px 18px,
+    #fbfeff;
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 30px 60px -40px rgba(11, 37, 64, 0.35);
 }
 
-.hero-dark .order {
+.hero-light .order {
   color: var(--ink);
 }
 
-.hero-dark .scroll-hint {
-  border-color: rgba(255, 255, 255, 0.4);
-}
 
 /* low laptop screens (1280×720): the same tight top as the light hero, form and stand stay on the first screen */
 @media (max-height: 820px) and (min-width: 921px) {
-  .hero.hero-dark {
+  .hero.hero-light {
     padding-top: 20px;
     padding-bottom: 32px;
     min-height: 0;
   }
 
-  .hero-dark .stand-stage {
+  .hero-light .stand-stage {
     height: min(600px, calc(100vh - 190px));
   }
 }
 
 @media (max-width: 920px) {
-  .hero.hero-dark {
+  .hero.hero-light {
     margin: 0;
     border-radius: 0 0 28px 28px;
   }
 }
 
+
+/* logo from the brandbook-3 preview, recoloured to the blue P (owner 2026-12-11); a phone shows only the P */
+.brand img.brand-full {
+  width: auto;
+  height: 37px;
+}
+
+.brand:hover img.brand-full {
+  transform: none;
+}
+
+.brand-mark {
+  display: none;
+}
+
 @media (max-width: 640px) {
-  .hero-dark .eb-seg {
-    color: #fff;
-    background: rgba(255, 255, 255, 0.12);
+  .brand img.brand-full {
+    display: none;
+  }
+
+  .brand img.brand-mark {
+    display: block;
   }
 }

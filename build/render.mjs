@@ -114,7 +114,8 @@ function header(c, lang, dir, page) {
   <div class="scroll-progress" aria-hidden="true"></div>
   <header class="site-header" data-header>
     <a class="brand" href="index.html" aria-label="POSMTRADE — ${esc(c.nav.home)}">
-      <img src="${site.logo}" alt="" width="40" height="40"><span>POSMTRADE</span>
+      <img class="brand-full" src="/brand/logo-blue.svg" alt="POSM TRADE" width="168" height="37">
+      <img class="brand-mark" src="/brand/mark-blue.svg" alt="" width="40" height="40">
     </a>
     <nav class="main-nav" id="main-nav" aria-label="${esc(c.nav.menu)}">${links}</nav>
     <div class="header-tools">
@@ -376,7 +377,7 @@ function home(c, lang) {
 
   return `
   <main id="content">
-    <section class="hero hero-dark">
+    <section class="hero hero-light">
       <div class="hero-bg" aria-hidden="true"><span class="hero-glow"></span><span class="hero-grid-lines"></span></div>
       <div class="hero-copy">
         <p class="eyebrow hero-in" style="--i:0">${c.hero.eyebrow
