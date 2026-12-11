@@ -2491,7 +2491,6 @@ a.person-line:hover {
 
   .person {
     flex-direction: column;
-    gap: 14px;
   }
 
   .years-chart {
@@ -3012,27 +3011,6 @@ li {
 }
 
 /* ---------- Recently delivered stands ---------- */
-.cases {
-  margin-top: 24px;
-}
-
-.cases-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 6px 18px;
-  margin-bottom: 14px;
-}
-
-.cases-head h3 {
-  font-size: 1.3rem;
-}
-
-.cases-head span {
-  font-size: 0.85rem;
-  color: var(--muted);
-}
 
 /* Delivered projects = case studies in the dark showroom band (2026-12-11): one row per project – the pictures
    (in-store render, then the 3D views) beside the brief and the facts; rows alternate sides; on a phone a swipe row. */
@@ -3453,10 +3431,6 @@ li {
   .why-grid {
     grid-template-columns: 1fr;
   }
-
-  .bento-photo {
-    aspect-ratio: 4 / 5;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -3571,83 +3545,11 @@ li {
   color: #7fdcff;
 }
 
-.showroom-row {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: clamp(14px, 2.4vw, 32px);
-  align-items: start;
-  max-width: var(--max);
-  margin: 0 auto;
-}
-
-.showroom-item {
-  position: relative;
-  margin: 0;
-  overflow: hidden;
-  border-radius: calc(var(--radius) * 1.2);
-  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45);
-  transform: translateY(var(--shift, 0px));
-  will-change: transform;
-  background: #0f2a47;
-}
-
-.showroom-item:nth-child(2) {
-  margin-top: 60px;
-}
-
-.showroom-item img {
-  display: block;
-  width: 100%;
-  height: auto;
-  transition: transform 1s var(--ease);
-}
-
-.showroom-item:hover img {
-  transform: scale(1.06);
-}
-
 /* the caption sits under the photo, so the whole stand stays visible */
-.showroom-item figcaption {
-  position: relative;
-  display: grid;
-  gap: 2px;
-  padding: 14px 20px 16px;
-  background: #0f2a47;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-}
-
-.showroom-item figcaption b {
-  font: 700 1.2rem/1.2 var(--display);
-}
-
-.showroom-item figcaption span {
-  font-size: 0.85rem;
-  color: rgba(255, 255, 255, 0.75);
-}
 
 @media (max-width: 920px) {
   .why-grid.bento {
     grid-template-columns: 1fr 1fr;
-  }
-}
-
-@media (max-width: 700px) {
-  .showroom-row {
-    grid-template-columns: none;
-    grid-auto-flow: column;
-    grid-auto-columns: 78%;
-    overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    padding-bottom: 8px;
-  }
-
-  .showroom-item {
-    scroll-snap-align: center;
-    transform: none;
-  }
-
-  .showroom-item:nth-child(2) {
-    margin-top: 0;
   }
 }
 
@@ -3665,7 +3567,6 @@ li {
 
 @media (prefers-reduced-motion: reduce) {
   .bento-photo img,
-  .showroom-item img,
   .bento-cta {
     transition: none;
   }
@@ -4339,7 +4240,7 @@ p { text-wrap: pretty; }
   font: 700 1.05rem/1.35 var(--font); letter-spacing: -0.01em;
 }
 /* 8. small headings that still used the wide display face */
-.agents-cta h3, .cases-head h3, .principles-title { font-family: var(--font); font-weight: 750; letter-spacing: -0.015em; }
+.agents-cta h3, .principles-title { font-family: var(--font); font-weight: 750; letter-spacing: -0.015em; }
 .principles-title { font-size: clamp(1.25rem, 2vw, 1.5rem); }
 
 /* ===== Variant D – «Professional Refinement» =====
@@ -4631,7 +4532,6 @@ h1 { font-weight: 700; letter-spacing: -0.024em; line-height: 1.06; }
 /* phone: the number on the selected (navy) project tab is light blue, readable on navy */
 @media (max-width: 920px) { .proj-tab[aria-selected="true"] .proj-tab-count { color: var(--blue-bright); } }
 /* the phone's sideways showroom row can be reached and scrolled with the keyboard */
-.showroom-row:focus-visible { outline: 2px solid var(--blue-bright); outline-offset: 4px; border-radius: 12px; }
 
 /* ---------- Delivered projects in the showroom band (optimisation 2026-12-11) ---------- */
 .showroom .case {
