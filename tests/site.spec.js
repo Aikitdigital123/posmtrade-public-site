@@ -400,7 +400,9 @@ test.describe("content rules", () => {
     const before = await first.locator(".case-img.is-active").getAttribute("src");
     await first.locator(".case-next").click();
     await expect.poll(() => first.locator(".case-img.is-active").getAttribute("src")).not.toBe(before);
-    await first.locator(".case-dot").nth(2).click();
+    // the in-store render first, then side / front / back (2026-12-11: showroom and 3D views are one case study)
+    await expect(first.locator(".case-img").first()).toHaveAttribute("src", /-store\.webp$/);
+    await first.locator(".case-dot").nth(3).click();
     await expect(first.locator(".case-img.is-active")).toHaveAttribute("src", /-back\.webp$/);
   });
 

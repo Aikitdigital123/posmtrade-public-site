@@ -135,16 +135,6 @@ h1 em {
 }
 
 /* ---------- Header ---------- */
-.scroll-progress {
-  position: fixed;
-  z-index: 60;
-  inset: 0 0 auto;
-  height: 3px;
-  transform-origin: 0 50%;
-  transform: scaleX(0);
-  background: linear-gradient(90deg, var(--blue-bright), var(--violet));
-}
-
 .site-header {
   position: sticky;
   top: 0;
@@ -3044,10 +3034,20 @@ li {
   color: var(--muted);
 }
 
+/* Delivered projects = case studies in the dark showroom band (2026-12-11): one row per project – the pictures
+   (in-store render, then the 3D views) beside the brief and the facts; rows alternate sides; on a phone a swipe row. */
+.cases-hint {
+  max-width: var(--max);
+  margin: -28px auto 22px;
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.62);
+}
+
 .cases-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 18px;
+  gap: 24px;
+  max-width: var(--max);
+  margin: 0 auto;
 }
 
 .case {
@@ -3173,10 +3173,6 @@ li {
   padding: 22px 24px;
 }
 
-.case-info h4 {
-  margin: 0;
-  font: 700 1.25rem/1.2 var(--display);
-}
 
 .case-info > p {
   margin: 4px 0 14px;
@@ -3210,10 +3206,6 @@ li {
 }
 
 @media (max-width: 920px) {
-  .cases-grid {
-    grid-template-columns: 1fr;
-  }
-
   .case {
     grid-template-columns: 1fr 1fr;
     grid-template-rows: none;
@@ -3414,32 +3406,41 @@ li {
   color: var(--muted);
 }
 
-/* ---------- Call to action band ---------- */
+/* ---------- Call to action: a glass panel inside the contact banner (one banner instead of two, 2026-12-11) ---------- */
+.contact-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 24px 48px;
+}
+
 .cta-band {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  padding: clamp(28px, 5vw, 52px);
-  border-radius: calc(var(--radius) * 1.4);
-  color: #fff;
-  background:
-    radial-gradient(circle at 85% 20%, rgba(44, 196, 244, 0.45), transparent 55%),
-    linear-gradient(135deg, #0b2540, #123c66);
-  box-shadow: var(--shadow);
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+  padding: 28px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(6px);
 }
 
-.cta-band h2 {
-  margin: 0 0 8px;
-  font-size: clamp(1.5rem, 3vw, 2.2rem);
-  color: #fff;
-}
-
-.cta-band p {
+.cta-band h3 {
   margin: 0;
-  max-width: 620px;
-  color: rgba(255, 255, 255, 0.82);
+  font-size: 1.25rem;
+  color: #fff;
+}
+
+.contact-card .cta-band p {
+  margin: 0 0 6px;
+  font-size: 0.98rem;
+}
+
+@media (max-width: 920px) {
+  .contact-card { grid-template-columns: 1fr; }
+  .cta-band { padding: 20px; }
 }
 
 @media (max-width: 920px) {
@@ -4446,7 +4447,7 @@ p { text-wrap: pretty; }
 /* big headings in Unbounded: a touch lighter, more air between lines (Cyrillic descenders), even tracking */
 h1 { font-weight: 700; letter-spacing: -0.024em; line-height: 1.06; }
 .section-heading h2 { font-weight: 640; letter-spacing: -0.022em; line-height: 1.08; }
-.automation h2, .contact-card h2, .cta-band h2 { letter-spacing: -0.022em; line-height: 1.08; }
+.automation h2, .contact-card h2 { letter-spacing: -0.022em; line-height: 1.08; }
 
 /* phone figures: no boxes, but large numbers with a readable label beside them */
 @media (max-width: 640px) {
@@ -4631,3 +4632,113 @@ h1 { font-weight: 700; letter-spacing: -0.024em; line-height: 1.06; }
 @media (max-width: 920px) { .proj-tab[aria-selected="true"] .proj-tab-count { color: var(--blue-bright); } }
 /* the phone's sideways showroom row can be reached and scrolled with the keyboard */
 .showroom-row:focus-visible { outline: 2px solid var(--blue-bright); outline-offset: 4px; border-radius: 12px; }
+
+/* ---------- Delivered projects in the showroom band (optimisation 2026-12-11) ---------- */
+.showroom .case {
+  grid-template-rows: none;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  color: #fff;
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  translate: 0 var(--shift, 0px);
+}
+.showroom .case:hover,
+.showroom .case:focus-within { box-shadow: inset 0 0 0 1px rgba(127, 220, 255, 0.55), 0 30px 60px -30px rgba(0, 0, 0, 0.6); }
+.showroom .case:nth-child(even) { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+.showroom .case:nth-child(even) .case-art { order: 2; }
+.showroom .case-art { aspect-ratio: 4 / 5; }
+.case-img.is-store { inset: 0; height: 100%; object-fit: cover; }
+.showroom .case-info { display: grid; align-content: center; gap: 0; padding: clamp(24px, 3vw, 44px); }
+.case-no { font: 700 0.85rem/1 var(--display); letter-spacing: 0.08em; color: #7fdcff; margin-bottom: 14px; }
+.showroom .case-info h3 { margin: 0; font: 700 clamp(1.5rem, 2.4vw, 2.1rem)/1.1 var(--display); color: #fff; }
+.showroom .case-type { margin: 6px 0 22px; font-weight: 700; color: #7fdcff; }
+.showroom .case-brief { grid-template-columns: 1fr 1fr; gap: 24px; margin: 0 0 24px; padding: 0; background: none; }
+.showroom .case-brief p { font-size: 0.98rem; color: rgba(255, 255, 255, 0.82); }
+.showroom .case-brief b { margin-bottom: 6px; color: #7fdcff; }
+.showroom .case-info dl { grid-template-columns: repeat(3, auto); justify-content: start; gap: 12px 40px; padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+.showroom .case-info dt { color: rgba(255, 255, 255, 0.55); }
+.showroom .case-info dd { color: #fff; font-size: 1.05rem; }
+.showroom .case-view { color: var(--ink); }
+.showroom .case-dot::before { background: rgba(11, 37, 64, 0.3); }
+.showroom .case-dot.is-active::before { background: var(--blue-bright); }
+.showroom .case-dot:focus-visible { outline-color: #7fdcff; }
+.cases-grid:focus-visible { outline: 2px solid var(--blue-bright); outline-offset: 6px; border-radius: 12px; }
+
+@media (max-width: 920px) {
+  .showroom .case { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); translate: none; }
+  .showroom .case:nth-child(even) { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  .showroom .case-info dl { grid-template-columns: auto auto; }
+  .showroom .case-info dl div:first-child { grid-column: 1 / -1; }
+  .showroom .case-brief { grid-template-columns: 1fr; gap: 12px; }
+}
+
+/* phone: one case per swipe, the next one peeks in */
+@media (max-width: 720px) {
+  .showroom .cases-grid {
+    grid-auto-flow: column;
+    grid-auto-columns: 86%;
+    gap: 14px;
+    margin-inline: calc(-1 * var(--gutter));
+    padding: 0 var(--gutter) 10px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: none;
+  }
+  .showroom .cases-grid::-webkit-scrollbar { display: none; }
+  .showroom .case,
+  .showroom .case:nth-child(even) { grid-template-columns: none; grid-template-rows: auto 1fr; scroll-snap-align: start; }
+  .showroom .case:nth-child(even) .case-art { order: 0; }
+  .showroom .case-art { aspect-ratio: 1; }
+  .case-img.is-store { object-position: 50% 30%; }
+  .showroom .case-info { align-content: start; padding: 20px; }
+  .showroom .case-type { margin-bottom: 14px; }
+  .showroom .case-brief { margin-bottom: 16px; }
+  .showroom .case-info dl { gap: 8px 24px; padding-top: 14px; }
+  .showroom .case-info dd { font-size: 0.95rem; }
+  .cases-hint { margin: -36px 0 16px; }
+}
+
+/* ---------- Phone contacts: shorter cards (2026-12-11) – the initials sit beside the name, the two departments
+   share one card; their address is the office address already shown above the list ---------- */
+@media (max-width: 640px) {
+  .contact-card { padding: 28px 22px; border-radius: 22px; gap: 20px; }
+  .person { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 0 14px; align-items: center; padding: 18px; }
+  .person-avatar, .contact-more .person-avatar { grid-row: 1 / span 2; width: 56px; height: 56px; margin: 0; font-size: 1.15rem; }
+  .person-avatar span { font-size: 1.15rem; }
+  .person-body { display: contents; }
+  .person-body h3 { grid-column: 2; align-self: end; margin: 0; }
+  .person-role { grid-column: 2; margin: 0; }
+  .person-line, .person-actions { grid-column: 1 / -1; }
+  .person-line:first-of-type { margin-top: 12px; }
+  .depts { gap: 0; overflow: hidden; border-radius: 22px; box-shadow: inset 0 0 0 1px var(--line); background: var(--surface); }
+  .depts .dept { border-radius: 0; box-shadow: none; padding: 16px 18px; }
+  .depts .dept + .dept { border-top: 1px solid var(--line); }
+  .dept-address { display: none; }
+}
+
+/* ---------- Phone «about»: the six reasons as a compact numbered list, photo in landscape, a slim link row ---------- */
+@media (max-width: 600px) {
+  .why-grid.bento { grid-auto-rows: auto; }
+  .why-card { display: grid; grid-template-columns: 34px minmax(0, 1fr); column-gap: 10px; padding: 16px 0 18px; }
+  .why-num { grid-row: 1 / span 2; margin: 3px 0 0; }
+  .why-card h3 { margin-bottom: 4px; }
+  .bento-photo { aspect-ratio: 16 / 10; }
+  .bento-cta { min-height: 0; align-items: center; padding: 20px 22px; font-size: 1.15rem; }
+}
+
+/* ---------- Orientation: reading progress under the header; a phone number right under the order form ---------- */
+.read-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, var(--blue-bright), var(--violet));
+  pointer-events: none;
+}
+.order-call { margin: -4px 0 0; text-align: center; font-size: 0.9rem; color: var(--muted); }
+.order-call a { font-weight: 700; color: var(--blue-text); text-decoration: none; white-space: nowrap; }
+.order-call a:hover { text-decoration: underline; }

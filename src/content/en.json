@@ -218,7 +218,8 @@
         "Back"
       ],
       "prev": "Previous view",
-      "next": "Next view"
+      "next": "Next view",
+      "store": "In store"
     }
   },
   "process": {
@@ -479,6 +480,7 @@
     "errName": "Please enter your name",
     "errContact": "Please enter a phone number or e-mail",
     "errFormat": "Please check the phone number (e.g. +44 20 7946 0123) or e-mail address",
-    "hintPrivacy": "How we handle data"
+    "hintPrivacy": "How we handle data",
+    "call": "Or call us:"
   }
 }

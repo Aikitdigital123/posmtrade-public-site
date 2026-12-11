@@ -30,6 +30,8 @@ const esc = (s) =>
 // Fields that allow a little inline markup (<em>) are marked with html(); everything else is escaped.
 const html = (s) => String(s).replace(/<(?!\/?em>)/g, "&lt;");
 
+// the served base path: Vite rewrites src="/…" itself, but not data-src
+const BASE = process.env.SITE_BASE ?? "/posmtrade-public-site/";
 function langSwitch(lang, dir, page) {
   const up = dir ? "../" : "";
   const target = { uk: `${up}${page}.html`, cs: `${up}cs/${page}.html`, en: `${up}en/${page}.html` };
@@ -73,6 +75,7 @@ function orderForm(c) {
             <p class="order-error" role="alert" hidden></p>
             <button class="button magnetic order-send" type="submit">${esc(o.send)}<span class="arrow" aria-hidden="true">→</span></button>
             <p class="order-hint"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2M3.5 7h9v7h-9z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span>${site.orderFormKey ? `${esc(o.hintService)} <a href="privacy.html#form">${esc(o.hintPrivacy)}</a>` : esc(o.hint)}</span></p>
+            <p class="order-call">${esc(o.call)} <a href="tel:${site.office.phone.replace(/[^+\d]/g, "")}">${esc(site.office.phone)}</a></p>
           </div>
           <input class="order-trap" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
           <div class="order-ok" role="status" hidden>
@@ -109,6 +112,7 @@ function header(c, lang, dir, page) {
   return `
   <a class="skip-link" href="#content">${esc(c.nav.skip)}</a>
   <header class="site-header" data-header>
+    <span class="read-progress" aria-hidden="true"></span>
     <a class="brand" href="index.html" aria-label="POSMTRADE — ${esc(c.nav.home)}">
       <img class="brand-full" src="/brand/logo-blue.svg" alt="POSM TRADE" width="168" height="37">
     </a>
@@ -263,28 +267,32 @@ function home(c, lang) {
     )
     .join("");
 
-  // Recently delivered stands: a carousel of the current 3D views (side 3/4, front, back) with arrows, dots and swipe.
+  // Delivered projects (optimisation 2026-12-11: the showroom photos and the 3D carousel were the same three stands
+  // twice – now one case study each): the in-store render first, then the 3D views (side 3/4, front, back),
+  // with arrows, dots and swipe, beside the brief and the facts.
   const sc = c.projects.showcase;
-  const VIEWS = ["right", "front", "back"];
+  const VIEWS = ["store", "right", "front", "back"];
+  const viewName = (k) => (k === 0 ? sc.store : sc.views[k - 1]);
   const showcase = sc.items
     .map(
-      (p, i) => `<article class="case reveal" style="--i:${i}" data-carousel aria-roledescription="carousel" aria-label="${esc(p.name)} — ${esc(p.type)}">
+      (p, i) => `<article class="case reveal" style="--i:${i}" data-carousel data-speed="${[0.03, -0.025, 0.03][i % 3]}" aria-roledescription="carousel" aria-label="${esc(p.name)} — ${esc(p.type)}">
         <div class="case-art">
           ${VIEWS.map(
             (v, k) =>
-              `<img class="case-img${k === 0 ? " is-active" : ""}" src="/projects/${p.key}-${v}.webp" alt="${esc(p.name)} — ${esc(sc.views[k])}" width="640" height="800" loading="lazy"${k === 0 ? "" : ' aria-hidden="true"'}>`,
+              `<img class="case-img${k === 0 ? " is-active is-store" : ""}" ${k === 0 ? 'src="' : `data-src="${BASE}`}${k === 0 ? "/" : ""}projects/${p.key}-${v}.webp" alt="${esc(p.name)} — ${esc(viewName(k))}" width="${k === 0 ? 800 : 640}" height="${k === 0 ? 1000 : 800}" loading="lazy"${k === 0 ? "" : ' aria-hidden="true"'}>`,
           ).join("")}
           <button class="case-nav case-prev" type="button" aria-label="${esc(sc.prev)}">‹</button>
           <button class="case-nav case-next" type="button" aria-label="${esc(sc.next)}">›</button>
           <div class="case-dots">${VIEWS.map(
             (_v, k) =>
-              `<button type="button" class="case-dot${k === 0 ? " is-active" : ""}" aria-label="${esc(sc.views[k])}" aria-current="${k === 0}"></button>`,
+              `<button type="button" class="case-dot${k === 0 ? " is-active" : ""}" aria-label="${esc(viewName(k))}" aria-current="${k === 0}"></button>`,
           ).join("")}</div>
-          <span class="case-view" aria-live="polite">${esc(sc.views[0])}</span>
+          <span class="case-view" aria-live="polite">${esc(viewName(0))}</span>
         </div>
         <div class="case-info">
-          <h4>${esc(p.name)}</h4>
-          <p>${esc(p.type)}</p>
+          <span class="case-no" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span>
+          <h3>${esc(p.name)}</h3>
+          <p class="case-type">${esc(p.type)}</p>
           <div class="case-brief">
             <p><b>${esc(sc.labels.task)}</b>${esc(p.task)}</p>
             <p><b>${esc(sc.labels.solution)}</b>${esc(p.solution)}</p>
@@ -425,16 +433,8 @@ function home(c, lang) {
         <h2 class="split">${words(c.showroom.title)}</h2>
         <p>${esc(c.showroom.text)}</p>
       </div>
-      <div class="showroom-row" tabindex="0" role="group" aria-label="${esc(c.showroom.title)}">
-        ${c.projects.showcase.items
-          .map(
-            (p, i) => `<figure class="showroom-item" style="--i:${i}" data-speed="${[0.06, -0.05, 0.1][i % 3]}">
-          <img src="/projects/${p.key}-store.webp" alt="${esc(p.name)} — ${esc(p.type)}" width="800" height="1000" loading="lazy">
-          <figcaption><b>${esc(p.name)}</b><span>${esc(p.type)}</span></figcaption>
-        </figure>`,
-          )
-          .join("")}
-      </div>
+      <p class="cases-hint reveal">${esc(sc.title)} · ${esc(sc.hint)}</p>
+      <div class="cases-grid" tabindex="0" role="group" aria-label="${esc(sc.title)}">${showcase}</div>
     </section>
 
     <section class="section" id="services">
@@ -458,10 +458,6 @@ function home(c, lang) {
       <div class="proj reveal" data-projects>
         <div class="proj-tabs" role="tablist">${tabs}</div>
         <div class="proj-stage">${panels}</div>
-      </div>
-      <div class="cases">
-        <div class="cases-head reveal"><h3>${esc(sc.title)}</h3><span>${esc(sc.hint)}</span></div>
-        <div class="cases-grid">${showcase}</div>
       </div>
       <div class="years reveal">
         <div class="years-head"><h3>${esc(c.projects.yearsTitle)}</h3><span>${esc(c.projects.yearsNote)}</span></div>
@@ -518,18 +514,19 @@ function home(c, lang) {
       <div class="faq-list">${faq}</div>
     </section>
 
-    <section class="section cta-band-wrap">
-      <div class="cta-band reveal">
-        <div><h2>${esc(c.cta.title)}</h2><p>${esc(c.cta.text)}</p></div>
-        <a class="button magnetic" href="#order">${esc(c.cta.button)}<span class="arrow" aria-hidden="true">→</span></a>
-      </div>
-    </section>
-
     <section class="section contact" id="contact">
+      <!-- one banner instead of two (2026-12-11): «have a product to show?» + the order button sit in the contact head -->
       <div class="contact-card reveal">
-        <p class="eyebrow">${esc(c.contact.eyebrow)}</p>
-        <h2 class="split">${words(c.contact.title)}</h2>
-        <p>${esc(c.contact.text)}</p>
+        <div class="contact-card-text">
+          <p class="eyebrow">${esc(c.contact.eyebrow)}</p>
+          <h2 class="split">${words(c.contact.title)}</h2>
+          <p>${esc(c.contact.text)}</p>
+        </div>
+        <div class="cta-band">
+          <h3>${esc(c.cta.title)}</h3>
+          <p>${esc(c.cta.text)}</p>
+          <a class="button magnetic" href="#order">${esc(c.cta.button)}<span class="arrow" aria-hidden="true">→</span></a>
+        </div>
       </div>
       ${contacts}
     </section>

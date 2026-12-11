@@ -218,7 +218,8 @@
         "Zezadu"
       ],
       "prev": "Předchozí pohled",
-      "next": "Další pohled"
+      "next": "Další pohled",
+      "store": "V prodejně"
     }
   },
   "process": {
@@ -479,6 +480,7 @@
     "errName": "Vyplňte jméno",
     "errContact": "Vyplňte telefon nebo e-mail",
     "errFormat": "Zkontrolujte telefon (např. +420 601 123 456) nebo e-mailovou adresu",
-    "hintPrivacy": "Zpracování údajů"
+    "hintPrivacy": "Zpracování údajů",
+    "call": "Nebo zavolejte:"
   }
 }

@@ -30,7 +30,10 @@ document.querySelectorAll("[data-more]").forEach((btn) => {
 
 // ---------- Header: shadow, mobile menu ----------
 const header = document.querySelector("[data-header]");
-const progress = document.querySelector(".scroll-progress");
+const readProgress = header?.querySelector(".read-progress");
+// the scrollable height is measured when the page changes size, not in every scroll event
+let maxScroll = 1;
+new ResizeObserver(() => (maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight))).observe(document.body);
 const toggle = document.querySelector(".menu-toggle");
 const nav = document.getElementById("main-nav");
 const setMenu = (open) => {
@@ -233,6 +236,16 @@ document.querySelectorAll("[data-carousel]").forEach((c) => {
   });
   c.addEventListener("mouseenter", stop);
   new IntersectionObserver(([en]) => (en.isIntersecting ? start() : stop()), { threshold: 0.4 }).observe(c);
+  // the 3D views behind the first picture are fetched only when the case comes near the screen
+  const later = imgs.filter((im) => im.dataset.src);
+  if (later.length) {
+    const load = new IntersectionObserver(([en]) => {
+      if (!en.isIntersecting) return;
+      later.forEach((im) => (im.src = im.dataset.src));
+      load.disconnect();
+    }, { rootMargin: "300px 0px" });
+    load.observe(c);
+  }
 });
 
 // ---------- Copy e-mail ----------
@@ -264,10 +277,10 @@ let velocity = 0;
 
 function onScroll() {
   const y = window.scrollY;
+  // how far down the page the visitor is: a thin line under the header (orientation on a long page)
+  if (readProgress) readProgress.style.transform = `scaleX(${Math.min(1, y / maxScroll).toFixed(3)})`;
   // hysteresis: the compact header is 12 px lower, so one threshold made the page bounce around it (scroll anchoring)
   if (header) header.classList.toggle("is-scrolled", header.classList.contains("is-scrolled") ? y > 2 : y > 32);
-  const max = document.documentElement.scrollHeight - window.innerHeight;
-  if (progress) progress.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
   if (!reduced && heroVisual && window.innerWidth > 920 && y < window.innerHeight * 1.2) heroVisual.style.translate = `0 ${y * 0.1}px`;
   else if (heroVisual) heroVisual.style.translate = "";
   // at the very top no menu item is "current"
