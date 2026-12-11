@@ -10,7 +10,7 @@
 
 import { cameraAt, FRONT, PRESENT } from "./stand/camera.js";
 import { mul, sc, tr } from "./stand/kit.js";
-import { buildModel, DUR, poseAt, stepAt, TL } from "./stand/model.js";
+import { buildModel, DUR, poseAt, STEP_T, stepAt, TL } from "./stand/model.js";
 
 export { cameraAt } from "./stand/camera.js";
 export * from "./stand/model.js";
@@ -30,6 +30,9 @@ export function initStand3d(stage, { reduced }) {
   const stand = stage.querySelector(".stand3d");
   const steps = [...stage.querySelectorAll(".stand-steps li")];
   const stepsBox = stage.querySelector(".stand-steps");
+  const dots = [...stage.querySelectorAll(".stand-dot")];
+  const playBtn = stage.querySelector(".stand-play");
+  const controls = stage.querySelector(".stand-controls");
   const parts = buildModel();
   const faces = parts.flatMap((p) => p.faces.map((q) => ({ ...q, part: p })));
   stand.innerHTML = faces
@@ -58,6 +61,20 @@ export function initStand3d(stage, { reduced }) {
   let introDone = reduced;
   let since = 0; // s packed in the box
   let shown = reduced ? 1 : 0;
+  let paused = false; // the visitor's pause
+  let introWait = 0.9; // s: the closed box is seen for a moment before it opens
+  // Slow device: flat colours (CSS .is-lite) and, if still slow, every second frame only. Decided up front for
+  // very weak hardware, otherwise measured over the first seconds of the film.
+  let lite = !!((navigator.deviceMemory && navigator.deviceMemory <= 2) || navigator.hardwareConcurrency <= 2);
+  let half = false;
+  let owed = 0; // s of film time not drawn yet
+  const frameTimes = [];
+  let frameNo = 0;
+  const setLite = (on) => {
+    lite = on;
+    stage.classList.toggle("is-lite", on);
+  };
+  if (lite) setLite(true);
 
   // Framing. The camera's angle follows its keys (src/stand/camera.js); what it looks at and how close is planned
   // once for the whole film on this screen: for every quarter second, the union of everything drawn in the
@@ -73,7 +90,7 @@ export function initStand3d(stage, { reduced }) {
       k: parseFloat(cs.scale) || 1,
       persp: parseFloat(getComputedStyle(stage).perspective) || 1200,
       top: (stepsBox?.offsetTop ?? 0) + 58,
-      bottom: stage.clientHeight - (stage.querySelector(".stand-toggle")?.offsetHeight ?? 40) - 10,
+      bottom: (controls?.offsetTop ?? stage.clientHeight - 40) - 10,
     };
   };
   const laidOut = () => box.w > 40 && box.bottom - box.top > 40;
@@ -237,6 +254,10 @@ export function initStand3d(stage, { reduced }) {
     });
     const step = stepAt(t);
     steps.forEach((li, i) => li.classList.toggle("is-on", i === step));
+    dots.forEach((d, i) => {
+      d.classList.toggle("is-on", i === step);
+      d.classList.toggle("is-done", i < step);
+    });
     stepsBox?.classList.toggle("is-shown", !reduced && started && (t < DUR || p < PRESENT));
   }
 
@@ -258,7 +279,37 @@ export function initStand3d(stage, { reduced }) {
     step: stepAt(t),
     t,
     dur: DUR,
+    paused,
+    lite,
   });
+
+  // Steps: a click jumps to the start of that step and plays on from there; pause/play.
+  const setPaused = (on) => {
+    paused = on;
+    if (!playBtn) return;
+    playBtn.setAttribute("aria-pressed", String(on));
+    playBtn.setAttribute("aria-label", on ? playBtn.dataset.play : playBtn.dataset.pause);
+  };
+  const jump = (i) => {
+    manual = manual === null ? null : false;
+    setTarget(DUR);
+    t = i >= STEP_T.length - 1 ? DUR : STEP_T[i];
+    p = 0;
+    spin = 0;
+    fixed = null;
+    started = true;
+    shown = 1;
+    if (reduced) {
+      cam = t < DUR ? planned(t) : fitted(cameraAt(t, p), t);
+      render();
+    } else {
+      introWait = 0;
+      setPaused(false);
+    }
+  };
+  dots.forEach((d, i) => d.addEventListener("click", () => jump(i)));
+  playBtn?.addEventListener("click", () => setPaused(!paused));
+  if (reduced && playBtn) playBtn.hidden = true; // nothing plays by itself
 
   if (reduced) {
     render();
@@ -307,13 +358,27 @@ export function initStand3d(stage, { reduced }) {
     if (visible) started = true;
   }).observe(stage);
 
-  let introWait = 0.9; // s: the closed box is seen for a moment before it opens
   let last = performance.now();
   render();
   const tick = (now) => {
-    const dt = (Math.min(64, now - last) / 1000) * speed;
+    const raw = now - last;
+    owed += (Math.min(64, raw) / 1000) * (paused ? 0 : speed);
     last = now;
-    if (visible && started) {
+    if (visible && started && !document.hidden) {
+      // the first ~2 s after the warm-up tell how fast this device draws the stand
+      frameNo++;
+      if (frameNo > 40 && frameTimes.length < 90 && raw < 200) {
+        frameTimes.push(raw);
+        if (frameTimes.length === 90) {
+          const median = [...frameTimes].sort((a, b) => a - b)[45];
+          if (median > 26) setLite(true); // under ~38 fps
+          if (median > 40) half = true; // under 25 fps: draw every second frame
+        }
+      }
+    }
+    if (visible && started && !(half && frameNo % 2)) {
+      const dt = Math.min(0.128, owed); // the time of a skipped frame is not lost
+      owed = 0;
       shown = Math.min(1, shown + dt / 0.45);
       const facing = Math.cos(((yawOf() - FRONT[0]) * Math.PI) / 180); // 1 = front towards the visitor
       if (manual !== null) setTarget(manual ? 0 : DUR);
@@ -348,6 +413,7 @@ export function initStand3d(stage, { reduced }) {
       cam = cam.map((v, i) => v + (want[i] + (i === 0 ? wrap : 0) - v) * k);
       render();
     }
+    if (!visible) owed = 0;
     requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
@@ -377,6 +443,10 @@ export function initStand3d(stage, { reduced }) {
     // Test hook: play faster.
     speed(k) {
       speed = k;
+    },
+    // Test hook: the light version for slow devices.
+    lite(on) {
+      setLite(on);
     },
     // Test hook: freeze the film at second `sec` with its own camera (`present` = seconds of the final turn).
     at(sec, present = 0) {

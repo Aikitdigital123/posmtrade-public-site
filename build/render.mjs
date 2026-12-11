@@ -393,7 +393,13 @@ function home(c, lang) {
           <span class="chip chip-1" aria-hidden="true">3D</span>
           <span class="chip chip-2" aria-hidden="true">CMYK</span>
           <span class="chip chip-3" aria-hidden="true">✓</span>
-          <button class="stand-toggle" type="button" data-apart="${esc(c.hero.apart)}" data-together="${esc(c.hero.together)}">${esc(c.hero.apart)}</button>
+          <div class="stand-controls">
+            <div class="stand-dots" role="group" aria-label="${esc(c.hero.stepsLabel)}">${c.hero.steps.map((t, i) => `<button class="stand-dot" type="button" data-step="${i}" aria-label="${i + 1}/${c.hero.steps.length}: ${esc(t)}">${i + 1}</button>`).join("")}</div>
+            <div class="stand-row">
+              <button class="stand-play" type="button" aria-pressed="false" aria-label="${esc(c.hero.pause)}" data-pause="${esc(c.hero.pause)}" data-play="${esc(c.hero.play)}"></button>
+              <button class="stand-toggle" type="button" data-apart="${esc(c.hero.apart)}" data-together="${esc(c.hero.together)}">${esc(c.hero.apart)}</button>
+            </div>
+          </div>
         </div>
       </div>
       <a class="scroll-hint" href="#services" aria-label="${esc(c.hero.ctaPrimary)}"><span></span></a>

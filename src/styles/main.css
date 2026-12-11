@@ -1682,12 +1682,103 @@ main {
   }
 }
 
-.stand-toggle {
+/* under the stand: the seven steps (a click jumps to one), pause/play and take apart/assemble */
+.stand-controls {
   position: absolute;
   z-index: 2;
   left: 50%;
   bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
   translate: -50% 0;
+}
+
+.stand-dots {
+  display: flex;
+  gap: 6px;
+}
+
+.stand-dot {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  font: 800 0.75rem/1 var(--display);
+  color: var(--muted, #5b6b7b);
+  background: #fff;
+  box-shadow: inset 0 0 0 1.5px var(--line);
+  cursor: pointer;
+  transition:
+    background 0.25s,
+    color 0.25s,
+    box-shadow 0.25s;
+}
+
+.stand-dot:hover {
+  box-shadow: inset 0 0 0 1.5px var(--blue);
+}
+
+.stand-dot.is-done {
+  color: var(--blue-text, #0070a6);
+  background: #e3f4fc;
+  box-shadow: inset 0 0 0 1.5px #bfe6f7;
+}
+
+.stand-dot.is-on {
+  color: #fff;
+  background: var(--blue-text, #0070a6);
+  box-shadow: none;
+}
+
+.stand-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stand-play {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    inset 0 0 0 1.5px var(--line),
+    0 10px 24px -14px rgba(11, 37, 64, 0.4);
+  cursor: pointer;
+}
+
+.stand-play:hover {
+  box-shadow:
+    inset 0 0 0 1.5px var(--blue),
+    0 10px 24px -14px rgba(11, 37, 64, 0.4);
+}
+
+/* pause: two bars; play (when paused): a triangle */
+.stand-play::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 12px;
+  height: 14px;
+  translate: -50% -50%;
+  background: linear-gradient(90deg, var(--ink) 0 4px, transparent 4px 8px, var(--ink) 8px);
+}
+
+.stand-play[aria-pressed="true"]::before {
+  width: 12px;
+  margin-left: 2px;
+  background: var(--ink);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.stand-toggle {
   padding: 10px 20px;
   border: 0;
   border-radius: 999px;
@@ -1982,7 +2073,7 @@ main {
 
 @media (max-width: 640px) {
   .stand-stage {
-    height: 470px;
+    height: 520px;
   }
 
   .stand-stage .stand3d {
@@ -4397,4 +4488,44 @@ button.button {
 button.button:disabled {
   opacity: 0.7;
   cursor: progress;
+}
+
+/* slow device (measured by the stand itself): flat colours, no inner shadows or floor shadows */
+.stand-stage.is-lite .stand3d > div {
+  box-shadow: none !important;
+  background-blend-mode: normal;
+}
+
+.stand-stage.is-lite .p-shadow {
+  display: none;
+}
+
+.stand-stage.is-lite .p-carton {
+  background: #c9a06a;
+}
+
+.stand-stage.is-lite .p-carton-in {
+  background: #dcc29a;
+}
+
+.stand-stage.is-lite .p-carton-cut,
+.stand-stage.is-lite .p-cut {
+  background: #cfb48a;
+}
+
+.stand-stage.is-lite .p-under,
+.stand-stage.is-lite .p-lip-in {
+  background: #e7eef2;
+}
+
+.stand-stage.is-lite .p-back {
+  background: #e6f6fd;
+}
+
+.stand-stage.is-lite .p-rear {
+  background: #dbe8ef;
+}
+
+.stand-stage.is-lite .p-shelf {
+  background: #f2fafd;
 }

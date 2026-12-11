@@ -28,6 +28,9 @@
     "ctaSecondary": "How we work",
     "apart": "Take apart",
     "together": "Assemble",
+    "pause": "Pause",
+    "play": "Play",
+    "stepsLabel": "Assembly steps",
     "steps": ["Shipping box", "Taking the stand out of the box", "Raising the shelves and lips", "Unfolding the sides and the base", "Fitting the header", "Putting the products on the shelves", "The stand is ready"]
   },
   "stats": [

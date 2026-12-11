@@ -193,6 +193,43 @@ test.describe("3D stand", () => {
     }
   });
 
+  test("a click on a step jumps to it and plays on; pause stops the film and play goes on", async ({ page }) => {
+    const errors = watchErrors(page);
+    await page.goto("");
+    const stage = page.locator("[data-stand3d]");
+    await stage.scrollIntoViewIfNeeded();
+    const dots = stage.locator(".stand-dot");
+    await expect(dots).toHaveCount(7);
+    await dots.nth(3).click();
+    await expect.poll(() => stage.evaluate((s) => s.standState().step)).toBe(3);
+    await expect(dots.nth(3)).toHaveClass(/is-on/);
+    await expect(dots.nth(2)).toHaveClass(/is-done/);
+    const play = stage.locator(".stand-play");
+    await play.click();
+    await expect(play).toHaveAttribute("aria-pressed", "true");
+    const t1 = await stage.evaluate((s) => s.standState().t);
+    await page.waitForTimeout(700);
+    expect(await stage.evaluate((s) => s.standState().t)).toBe(t1);
+    await play.click();
+    await expect(play).toHaveAttribute("aria-pressed", "false");
+    await expect.poll(() => stage.evaluate((s) => s.standState().t)).toBeGreaterThan(t1 + 0.2);
+    await dots.nth(6).click(); // the finished stand
+    await expect.poll(() => stage.evaluate((s) => s.standState().apart)).toBe(0);
+    expect(errors).toEqual([]);
+  });
+
+  test("slow device: the light version keeps every part, only plainer", async ({ page }) => {
+    await page.goto("");
+    const stage = page.locator("[data-stand3d]");
+    await stage.scrollIntoViewIfNeeded();
+    await stage.evaluate((s) => s.stand.lite(true));
+    await expect(stage).toHaveClass(/is-lite/);
+    expect(await stage.evaluate((s) => s.standState().lite)).toBe(true);
+    const shadow = await stage.locator(".stand3d > .p-back").first().evaluate((e) => getComputedStyle(e).boxShadow);
+    expect(shadow).toBe("none");
+    await expect(stage.locator(".stand3d > div")).toHaveCount(await stage.evaluate((s) => s.standState().parts));
+  });
+
   for (const angle of [0, -40, -90, 180]) {
     test(`packed box at ${angle}° every part stays in the frame`, async ({ page }) => {
       await page.goto("");
@@ -390,5 +427,15 @@ test.describe("reduced motion", () => {
       expect(Number(await el.evaluate((e) => getComputedStyle(e).opacity))).toBe(1);
     }
     expect(Number(await page.locator("h1 .w > span").first().evaluate((e) => getComputedStyle(e).opacity))).toBe(1);
+  });
+
+  test("the stand is shown finished; a step button shows that step at once, no play button", async ({ page }) => {
+    await page.goto("");
+    const stage = page.locator("[data-stand3d]");
+    await stage.scrollIntoViewIfNeeded();
+    expect(await stage.evaluate((s) => s.standState().apart)).toBe(0);
+    await expect(stage.locator(".stand-play")).toBeHidden();
+    await stage.locator(".stand-dot").nth(2).click();
+    expect(await stage.evaluate((s) => s.standState().step)).toBe(2);
   });
 });

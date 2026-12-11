@@ -28,6 +28,9 @@
     "ctaSecondary": "Jak pracujeme",
     "apart": "Rozložit",
     "together": "Složit",
+    "pause": "Pozastavit",
+    "play": "Přehrát",
+    "stepsLabel": "Kroky skládání",
     "steps": ["Přepravní krabice", "Vyjímáme stojan z krabice", "Zvedáme police a lišty", "Rozkládáme bočnice a sokl", "Nasazujeme hlavičku", "Rozkládáme zboží na police", "Stojan je hotový"]
   },
   "stats": [
