@@ -377,7 +377,7 @@ export function initStand3d(stage, { reduced }) {
       }
     }
     if (visible && started && !(half && frameNo % 2)) {
-      const dt = Math.min(0.128, owed); // the time of a skipped frame is not lost
+      const dt = owed; // the time of a skipped frame is not lost (each frame already capped at 64 ms)
       owed = 0;
       shown = Math.min(1, shown + dt / 0.45);
       const facing = Math.cos(((yawOf() - FRONT[0]) * Math.PI) / 180); // 1 = front towards the visitor
