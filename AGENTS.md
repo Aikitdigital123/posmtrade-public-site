@@ -111,6 +111,8 @@ Live since 2026-12-11 (commit after tag `pred-variantou-d`). The rules live at t
 - Colours, gradients, animations, 3D stand, product drawings, logo and content were not changed by variant D.
 - Instant rollback: `git revert <variant D commit>` or redeploy the tag `pred-variantou-d` (previous live version).
   The design study (variants A–D, audit) is the local branch `design-varianty` only.
+- All material of this work (audit PDF, variants, final PDF, videos, screenshots, what was done and why) is in
+  `~/Data/Posmtrade/Navrhy/web-redesign-D-2026-12-11/` (`README.md` first); Сайтік's history has the entry `owner_published`.
 
 ## 6. Source of truth
 
