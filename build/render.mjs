@@ -376,8 +376,8 @@ function home(c, lang) {
 
   return `
   <main id="content">
-    <section class="hero">
-      <div class="hero-bg" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="dieline"></span><span class="spot"></span></div>
+    <section class="hero hero-dark">
+      <div class="hero-bg" aria-hidden="true"><span class="hero-glow"></span><span class="hero-grid-lines"></span></div>
       <div class="hero-copy">
         <p class="eyebrow hero-in" style="--i:0">${c.hero.eyebrow
           .split(" · ")

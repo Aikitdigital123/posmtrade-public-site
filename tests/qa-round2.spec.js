@@ -51,10 +51,16 @@ test("phone: the stand never slides under the numbers", async ({ page, isMobile 
   test.skip(!isMobile, "phone only");
   await page.goto("");
   for (const y of [0, 300, 600, 900]) {
-    await page.evaluate((y) => window.scrollTo(0, y), y);
+    // instant scroll and one measurement of both boxes: the page scrolls smoothly, two separate reads
+    // under load caught two different moments of the scroll (flaky)
+    await page.evaluate((y) => window.scrollTo({ top: y, behavior: "instant" }), y);
     await page.waitForTimeout(150);
-    const btn = await page.locator(".stand-toggle").boundingBox();
-    const stats = await page.locator(".stats").boundingBox();
+    const [btn, stats] = await page.evaluate(() =>
+      [".stand-toggle", ".stats"].map((s) => {
+        const r = document.querySelector(s).getBoundingClientRect();
+        return { y: r.y, height: r.height };
+      }),
+    );
     expect(btn.y + btn.height).toBeLessThanOrEqual(stats.y + 1);
   }
 });
