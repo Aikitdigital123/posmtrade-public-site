@@ -2714,12 +2714,6 @@ body.menu-open .site-header {
     border-bottom: 1px solid var(--line);
   }
 
-  .main-nav a::before {
-    content: counter(nav, decimal-leading-zero);
-    font: 700 0.8rem var(--display);
-    color: var(--blue);
-  }
-
   .main-nav.is-open a {
     animation: menu-item 0.55s var(--ease) backwards;
   }
@@ -4406,7 +4400,7 @@ h1 { font-weight: 700; letter-spacing: -0.024em; line-height: 1.06; }
   transition: opacity 0.3s, transform 0.3s, visibility 0s linear 0.3s, background 0.2s;
 }
 .to-top.is-shown { opacity: 1; visibility: visible; transform: none; transition: opacity 0.3s, transform 0.3s, background 0.2s; }
-.to-top:hover { background: var(--blue); }
+@media (hover: hover) { .to-top:hover { background: var(--blue); } }
 .to-top:focus-visible { outline: 3px solid var(--blue-bright); outline-offset: 3px; }
 @media (min-width: 1081px) { .to-top { right: 28px; bottom: 28px; width: 52px; height: 52px; } }
 @media (prefers-reduced-motion: reduce) { .to-top { transition: none; } }

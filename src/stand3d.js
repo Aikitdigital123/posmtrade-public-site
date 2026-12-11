@@ -275,8 +275,8 @@ export function initStand3d(stage, { reduced }) {
         if (tf !== L.tf) el.style.transform = L.tf = tf;
       }
       const PM = q.pm;
-      const strength = q.part.decal ? q.part.strength(t) : 1;
-      if (q.part.decal) {
+      const strength = q.part.decal ? q.part.strength(t) : q.part.fade ? q.part.fade(t) : 1;
+      if (q.part.decal || q.part.fade) {
         const op = strength.toFixed(3);
         if (op !== L.op) el.style.opacity = L.op = op;
       }

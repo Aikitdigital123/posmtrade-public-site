@@ -70,6 +70,8 @@ const at = (t, [a, b]) => e(t, a, b);
 // held high over the box; once the box is gone, lowered to just clear the floor with the hanging shelves
 export const liftAt = (t) => (LIFT - (LIFT - LOW) * e(t, 9.8, 10.8)) * (1 - at(t, TL.down));
 export const boxDx = (t) => BOX.away * at(t, TL.slide);
+// the box fades out over the first part of its slide (s of the film)
+export const BOX_FADE = [TL.slide[0] + 0.1, TL.slide[0] + 0.55];
 
 // A list of moves applied one after the other: {rx|ry|rz: angle} turns about the origin, {t: [x,y,z]} moves.
 export function ops(list) {
@@ -118,9 +120,12 @@ export function buildModel() {
 
   // ----- the shipping box: bottom, four walls, two lids opening outwards; slid away when empty -----
   const B = BOX;
-  const away = (t) => boxDx(t) < BOX.away + 300; // far out of the picture: not drawn
+  // owner 2026-12-11: the empty box fades out as soon as it starts to slide and is gone before it leaves the stage card
+  // (it crosses the card's edge at 8.5–8.9 s depending on the screen; measured on 1920 … phone)
+  const fade = (t) => 1 - at(t, BOX_FADE);
+  const away = (t) => boxDx(t) < BOX.away + 300 || fade(t) < 0.01; // gone: not drawn
   const box = (name, faces, pose = () => []) =>
-    add(name, faces, (t) => [...pose(t), { t: [boxDx(t), 0, 0] }], { group: "box", away });
+    add(name, faces, (t) => [...pose(t), { t: [boxDx(t), 0, 0] }], { group: "box", away, fade });
   box("box-bottom", slab(B.w - 2 * B.t, B.t, B.l - 2 * B.t, [0, B.t / 2, B.z], { t: "p-carton-in", edge: "p-carton" }));
   for (const s of [1, -1]) {
     box(
@@ -273,7 +278,7 @@ export function buildModel() {
       ...extra,
     });
   floor("shadow-stand", 980, 820, 0.4, () => [], (t) => at(t, TL.stand) * (1 - (0.6 * liftAt(t)) / LIFT));
-  floor("shadow-box", B.w + 160, B.l + 160, 3, (t) => [{ t: [boxDx(t), 0, B.z] }], () => 1, { away });
+  floor("shadow-box", B.w + 160, B.l + 160, 3, (t) => [{ t: [boxDx(t), 0, B.z] }], fade, { away });
   return parts;
 }
 

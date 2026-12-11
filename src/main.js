@@ -588,12 +588,25 @@ if (toTop) {
   const update = () => toTop.classList.toggle("is-shown", window.scrollY > window.innerHeight * 0.9);
   window.addEventListener("scroll", update, { passive: true });
   update();
-  toTop.addEventListener("click", () => {
+  // owner 2026-12-11: on a phone the first tap must already go up. A tap while the page still glides from a swipe only
+  // stops that glide (no click follows) and the glide can cancel a smooth scroll – so a touch acts on press, and if the
+  // page has not started to move up shortly after, it is sent up once more.
+  let lastGo = 0;
+  const go = () => {
+    const now = performance.now();
+    if (now - lastGo < 500) return; // the press and the click of the same tap
+    lastGo = now;
+    const from = window.scrollY;
     window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
     toTop.blur();
+    setTimeout(() => {
+      if (window.scrollY > 60 && window.scrollY > from * 0.9) window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+    }, 350);
     // layout still settling while the page scrolls (reveals, the sticky stand) can stop the glide a few px short: finish at the very top
     const settle = () => window.scrollY > 0 && window.scrollY < 60 && window.scrollTo({ top: 0, behavior: "instant" });
     window.addEventListener("scrollend", settle, { once: true });
     setTimeout(settle, 1600);
-  });
+  };
+  toTop.addEventListener("pointerdown", (e) => e.pointerType !== "mouse" && go());
+  toTop.addEventListener("click", go);
 }

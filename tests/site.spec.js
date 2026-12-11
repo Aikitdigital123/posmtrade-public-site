@@ -480,4 +480,24 @@ test.describe("back to top", () => {
     await expect.poll(() => page.evaluate(() => window.scrollY), { timeout: 12000 }).toBeLessThan(5);
     await expect(btn).toBeHidden();
   });
+
+  test("phone: one tap goes up even while the page still glides from a swipe (owner 2026-12-11)", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "touch only");
+    await page.goto("");
+    const btn = page.locator("[data-to-top]");
+    await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight / 2, behavior: "instant" }));
+    await expect(btn).toBeVisible();
+    // the page is still moving down (as after a swipe) when the button is tapped once
+    await page.evaluate(() => window.scrollBy({ top: 2500, behavior: "smooth" }));
+    await btn.tap();
+    await expect.poll(() => page.evaluate(() => window.scrollY), { timeout: 12000 }).toBeLessThan(5);
+  });
+
+  test("phone menu: plain section names, no numbers in front (owner 2026-12-11)", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "phone menu");
+    await page.goto("");
+    await page.locator(".menu-toggle").click();
+    const before = await page.locator(".main-nav a").first().evaluate((a) => getComputedStyle(a, "::before").content);
+    expect(["none", "normal"]).toContain(before);
+  });
 });

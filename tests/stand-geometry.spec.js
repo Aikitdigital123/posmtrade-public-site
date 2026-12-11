@@ -6,7 +6,7 @@
 import { expect, test } from "@playwright/test";
 import { cameraAt, PRESENT } from "../src/stand/camera.js";
 import { apply, invRigid, mul } from "../src/stand/kit.js";
-import { BOX, buildModel, D, DUR, facesAt, HEADER, poseAt, PRODUCT, STEP_T, stepAt, TL, ZP } from "../src/stand/model.js";
+import { BOX, BOX_FADE, boxDx, buildModel, D, DUR, facesAt, HEADER, poseAt, PRODUCT, STEP_T, stepAt, TL, ZP } from "../src/stand/model.js";
 import { audit } from "../src/stand/qa.js";
 import { S, viewMatrix } from "../src/stand3d.js";
 
@@ -125,8 +125,15 @@ test.describe("stand model", () => {
     expect(problems.slice(0, 5)).toEqual([]);
   });
 
-  test("nothing fades: every part is drawn whole all the time; the box is hidden only far out of the picture", () => {
+  test("nothing fades but the empty box: it fades out as it starts to slide and is gone before it leaves the stage (owner 2026-12-11)", () => {
     expect(parts.every((p) => !("opacity" in p))).toBe(true);
+    const faded = parts.filter((p) => p.fade).map((p) => p.name);
+    expect(faded.length).toBeGreaterThan(0);
+    expect(faded.every((n) => n.startsWith("box") || n === "shadow-box")).toBe(true);
+    const boxPart = parts.find((p) => p.name === "box-bottom");
+    expect(boxPart.fade(BOX_FADE[0] - 0.01)).toBe(1);
+    expect(boxPart.fade(BOX_FADE[1])).toBeLessThan(0.01);
+    expect(-boxDx(BOX_FADE[1])).toBeLessThan(400); // gone while it has moved less than 40 cm
     for (let n = 0; n <= 400; n++) {
       const t = (DUR * n) / 400;
       for (const f of at(t))
@@ -135,7 +142,7 @@ test.describe("stand model", () => {
           if (f.part.startsWith("product")) expect(bounds([f]).x[0], `t=${t}`).toBeGreaterThan(1500);
           else {
             expect(f.part.startsWith("box") || f.part === "shadow-box").toBe(true);
-            expect(bounds([f]).x[1], `t=${t}`).toBeLessThan(-2200);
+            expect(t, `t=${t}`).toBeGreaterThanOrEqual(BOX_FADE[1] - 0.05);
           }
         }
     }
