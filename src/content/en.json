@@ -31,7 +31,15 @@
     "pause": "Pause",
     "play": "Play",
     "stepsLabel": "Assembly steps",
-    "steps": ["Shipping box", "Taking the stand out of the box", "Raising the shelves and lips", "Unfolding the sides and the base", "Fitting the header", "Putting the products on the shelves", "The stand is ready"]
+    "steps": [
+      "Shipping box",
+      "Taking the stand out of the box",
+      "Raising the shelves and lips",
+      "Unfolding the sides and the base",
+      "Fitting the header",
+      "Putting the products on the shelves",
+      "The stand is ready"
+    ]
   },
   "stats": [
     {
@@ -362,7 +370,8 @@
   },
   "footer": {
     "rights": "© 2026 POSMTRADE",
-    "tagline": "POS materials, displays and automation for retail."
+    "tagline": "POS materials, displays and automation for retail.",
+    "toTop": "Back to top"
   },
   "about": {
     "eyebrow": "About us",

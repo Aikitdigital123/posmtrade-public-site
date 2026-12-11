@@ -31,7 +31,15 @@
     "pause": "Pozastavit",
     "play": "Přehrát",
     "stepsLabel": "Kroky skládání",
-    "steps": ["Přepravní krabice", "Vyjímáme stojan z krabice", "Zvedáme police a lišty", "Rozkládáme bočnice a sokl", "Nasazujeme hlavičku", "Rozkládáme zboží na police", "Stojan je hotový"]
+    "steps": [
+      "Přepravní krabice",
+      "Vyjímáme stojan z krabice",
+      "Zvedáme police a lišty",
+      "Rozkládáme bočnice a sokl",
+      "Nasazujeme hlavičku",
+      "Rozkládáme zboží na police",
+      "Stojan je hotový"
+    ]
   },
   "stats": [
     {
@@ -362,7 +370,8 @@
   },
   "footer": {
     "rights": "© 2026 POSMTRADE",
-    "tagline": "POS materiály, displeje a automatizace pro maloobchod."
+    "tagline": "POS materiály, displeje a automatizace pro maloobchod.",
+    "toTop": "Nahoru"
   },
   "about": {
     "eyebrow": "O firmě",

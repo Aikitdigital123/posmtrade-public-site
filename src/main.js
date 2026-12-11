@@ -434,3 +434,16 @@ order?.querySelectorAll("[data-order-again]").forEach((b) => b.addEventListener(
   order.querySelectorAll(".order-done, .order-ok").forEach((el) => (el.hidden = true));
   order.querySelector('[name="name"]').focus();
 }));
+
+// back to top: appears after one screen of scrolling, on phone and desktop
+const toTop = document.querySelector("[data-to-top]");
+if (toTop) {
+  toTop.hidden = false;
+  const update = () => toTop.classList.toggle("is-shown", window.scrollY > window.innerHeight * 0.9);
+  window.addEventListener("scroll", update, { passive: true });
+  update();
+  toTop.addEventListener("click", () => {
+    window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+    toTop.blur();
+  });
+}

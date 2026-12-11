@@ -452,3 +452,17 @@ test.describe("reduced motion", () => {
     expect(await stage.evaluate((s) => s.standState().step)).toBe(2);
   });
 });
+
+test.describe("back to top", () => {
+  test("hidden at the top, appears after scrolling and brings the page back up (phone and desktop)", async ({ page }) => {
+    await page.goto("");
+    const btn = page.locator("[data-to-top]");
+    await expect(btn).toBeHidden();
+    await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight / 2, behavior: "instant" }));
+    await expect(btn).toBeVisible();
+    await expect(btn).toHaveAccessibleName(/.+/);
+    await btn.click();
+    await expect.poll(() => page.evaluate(() => window.scrollY), { timeout: 12000 }).toBeLessThan(5);
+    await expect(btn).toBeHidden();
+  });
+});

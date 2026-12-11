@@ -138,7 +138,8 @@ function footer(c) {
       <a href="terms.html">${esc(c.nav.terms)}</a>
     </nav>
     <span class="footer-rights">${esc(c.footer.rights)}</span>
-  </footer>`;
+  </footer>
+  <button class="to-top" type="button" aria-label="${esc(c.footer.toTop)}" title="${esc(c.footer.toTop)}" data-to-top hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
 }
 
 // Headings appear word by word: every word sits in a mask and slides up. <em> keeps its gradient.
