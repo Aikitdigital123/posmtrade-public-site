@@ -166,20 +166,28 @@ if (proj) {
   });
   proj.addEventListener("pointerenter", () => proj.classList.add("is-paused"));
   proj.addEventListener("pointerleave", () => proj.classList.remove("is-paused"));
-  new IntersectionObserver(([e]) => (inView = e.isIntersecting)).observe(proj);
+  // the timer runs only while the section is on screen: off screen no frame is drawn at all
   let prev = performance.now();
+  let running = false;
   const loop = (now) => {
+    if (!auto || !inView) return void (running = false);
     const dt = now - prev;
     prev = now;
-    if (auto && inView && !proj.classList.contains("is-paused")) {
+    if (!proj.classList.contains("is-paused")) {
       timer += dt;
       proj.style.setProperty("--run", (timer / DURATION).toFixed(3));
       if (timer >= DURATION) show(current + 1);
     }
     requestAnimationFrame(loop);
   };
+  const kick = () => {
+    if (running || !auto || !inView) return;
+    running = true;
+    prev = performance.now();
+    requestAnimationFrame(loop);
+  };
+  new IntersectionObserver(([e]) => ((inView = e.isIntersecting), kick())).observe(proj);
   show(0);
-  if (auto) requestAnimationFrame(loop);
 }
 
 // ---------- Delivered stands: carousel of the 3D views (arrows, dots, swipe, auto-advance while visible) ----------
@@ -276,21 +284,31 @@ function onScroll() {
 }
 
 // Marquee runs on its own and speeds up / leans with the scroll speed.
-let marqueeVisible = true;
-if (marquee) new IntersectionObserver(([e]) => (marqueeVisible = e.isIntersecting)).observe(marquee);
+// Off screen the loop stops (no frames at all) and starts again when the band comes back into view.
+let marqueeVisible = false;
+let marqueeRunning = false;
+let marqueeHalf = 0;
 function marqueeLoop() {
+  if (!marqueeVisible) return void (marqueeRunning = false);
   const y = window.scrollY;
   velocity += (y - lastScroll - velocity) * 0.12;
   lastScroll = y;
-  if (marquee && marqueeVisible) {
-    const half = marquee.scrollWidth / 2;
-    marqueeX -= 0.6 + Math.min(14, Math.abs(velocity) * 0.35);
-    if (marqueeX <= -half) marqueeX += half;
-    marquee.style.transform = `translateX(${marqueeX}px) skewX(${Math.max(-4, Math.min(4, -velocity * 0.25))}deg)`;
-  }
+  marqueeX -= 0.6 + Math.min(14, Math.abs(velocity) * 0.35);
+  if (marqueeX <= -marqueeHalf) marqueeX += marqueeHalf;
+  marquee.style.transform = `translateX(${marqueeX}px) skewX(${Math.max(-4, Math.min(4, -velocity * 0.25))}deg)`;
   requestAnimationFrame(marqueeLoop);
 }
-if (!reduced) requestAnimationFrame(marqueeLoop);
+if (marquee && !reduced) {
+  new IntersectionObserver(([e]) => {
+    marqueeVisible = e.isIntersecting;
+    if (!marqueeVisible || marqueeRunning) return;
+    marqueeHalf = marquee.scrollWidth / 2; // measured once per entry, not in every frame
+    lastScroll = window.scrollY;
+    velocity = 0;
+    marqueeRunning = true;
+    requestAnimationFrame(marqueeLoop);
+  }).observe(marquee);
+}
 
 // ---------- Pointer effects (desktop only) ----------
 if (!reduced && finePointer) {

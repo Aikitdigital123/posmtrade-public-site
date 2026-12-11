@@ -353,9 +353,15 @@ export function initStand3d(stage, { reduced }) {
   stage.addEventListener("pointerup", stop);
   stage.addEventListener("pointercancel", stop);
 
+  let ticking = false; // off screen no frame is scheduled at all; it starts again when the stand comes back
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     if (visible) started = true;
+    if (visible && !ticking) {
+      ticking = true;
+      last = performance.now();
+      requestAnimationFrame(tick);
+    }
   }).observe(stage);
 
   let last = performance.now();
@@ -413,10 +419,13 @@ export function initStand3d(stage, { reduced }) {
       cam = cam.map((v, i) => v + (want[i] + (i === 0 ? wrap : 0) - v) * k);
       render();
     }
-    if (!visible) owed = 0;
+    if (!visible) {
+      owed = 0;
+      ticking = false;
+      return;
+    }
     requestAnimationFrame(tick);
   };
-  requestAnimationFrame(tick);
 
   return {
     toggle() {
