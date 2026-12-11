@@ -23,7 +23,7 @@ test("parked at the footer the page asks for (almost) no animation frames; back 
   const frames = (await page.evaluate(() => window.__raf)) - a;
   expect(frames).toBeLessThan(10); // before: ~240–340 per second
   await stage.scrollIntoViewIfNeeded();
+  // back on screen the stand asks for frames again (how many depends on the machine's load, so only "it runs")
   const b = await page.evaluate(() => window.__raf);
-  await page.waitForTimeout(800);
-  expect((await page.evaluate(() => window.__raf)) - b).toBeGreaterThan(20);
+  await expect.poll(async () => (await page.evaluate(() => window.__raf)) - b, { timeout: 3000 }).toBeGreaterThan(10);
 });

@@ -29,6 +29,12 @@ document.querySelectorAll("[data-more]").forEach((btn) => {
 });
 
 // ---------- Header: shadow, mobile menu ----------
+// a safety net for the loops that stop off screen: Firefox under load sometimes misses the "left the screen"
+// notice of an IntersectionObserver, so a running loop also checks its element itself about twice a second
+const offScreen = (el) => {
+  const r = el.getBoundingClientRect();
+  return r.bottom < 0 || r.top > window.innerHeight;
+};
 const header = document.querySelector("[data-header]");
 const readProgress = header?.querySelector(".read-progress");
 // the scrollable height is measured when the page changes size, not in every scroll event
@@ -172,7 +178,9 @@ if (proj) {
   // the timer runs only while the section is on screen: off screen no frame is drawn at all
   let prev = performance.now();
   let running = false;
+  let checks = 0;
   const loop = (now) => {
+    if (++checks % 30 === 0 && offScreen(proj)) inView = false;
     if (!auto || !inView) return void (running = false);
     const dt = now - prev;
     prev = now;
@@ -301,7 +309,9 @@ function onScroll() {
 let marqueeVisible = false;
 let marqueeRunning = false;
 let marqueeHalf = 0;
+let marqueeChecks = 0;
 function marqueeLoop() {
+  if (++marqueeChecks % 30 === 0 && offScreen(marquee)) marqueeVisible = false;
   if (!marqueeVisible) return void (marqueeRunning = false);
   const y = window.scrollY;
   velocity += (y - lastScroll - velocity) * 0.12;
