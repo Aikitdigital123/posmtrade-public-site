@@ -45,12 +45,11 @@ function langSwitch(lang, dir, page) {
 // visitor's e-mail app with a ready message to the POSMTRADE mailbox (agents' inbox, owner 2026-12-10) (main.js builds the mailto link).
 function orderForm(c) {
   const o = c.order;
-  // what the client needs: one tap on a chip (radio buttons), nothing chosen = "not said"
-  const chip = (label) => `<label class="order-chip"><input type="radio" name="type" value="${esc(label)}"><span>${esc(label)}</span></label>`;
-  const types = [...c.projects.types.map((t) => t.label), o.other].map(chip).join("");
-  // floating label: the label sits in the field and moves up when the field has text (placeholder=" ")
+  // what the client needs: one choice in a select, nothing chosen = "not said" (owner 2026-12-11: a select instead of chips)
+  const types = [...c.projects.types.map((t) => t.label), o.other].map((l) => `<option value="${esc(l)}">${esc(l)}</option>`).join("");
+  // a clear label above every field
   const field = (name, label, attrs, cls = "") =>
-    `<label class="order-field${cls}"><input name="${name}" placeholder=" " data-label="${esc(label)}" ${attrs}><span>${esc(label)}</span></label>`;
+    `<label class="order-field${cls}"><span>${esc(label)}</span><input name="${name}" placeholder=" " data-label="${esc(label)}" ${attrs}></label>`;
   return `<form class="order hero-in" style="--i:4" id="order" data-order data-to="${esc(site.orderEmail)}" data-subject="${esc(o.subject)}" data-required="${esc(o.required)}" data-sending="${esc(o.sending)}" data-from="${esc(o.fromName)}"${site.orderFormKey ? ` data-key="${esc(site.orderFormKey)}"` : ""} novalidate>
           <div class="order-head">
             <h2 class="order-title">${esc(o.title)}</h2>
@@ -58,10 +57,7 @@ function orderForm(c) {
           </div>
           <p class="order-text">${esc(o.text)}</p>
           <div class="order-body">
-            <fieldset class="order-types" data-label="${esc(o.type)}">
-              <legend>${esc(o.type)}</legend>
-              <div class="order-chips">${types}</div>
-            </fieldset>
+            <label class="order-field order-select"><span>${esc(o.type)}</span><select name="type" data-label="${esc(o.type)}"><option value="">${esc(o.choose)}</option>${types}</select></label>
             <div class="order-grid">
               ${field("name", `${o.name} *`, 'autocomplete="name" required')}
               ${field("contact", `${o.contact} *`, 'autocomplete="tel" required')}
@@ -70,7 +66,7 @@ function orderForm(c) {
               <summary><span class="order-plus" aria-hidden="true"></span>${esc(o.more)}</summary>
               <div class="order-grid order-grid-more">
                 ${field("qty", o.qty, 'inputmode="numeric"')}
-                <label class="order-field order-wide"><textarea name="note" rows="2" placeholder=" " data-label="${esc(o.note)}"></textarea><span>${esc(o.note)}</span></label>
+                <label class="order-field order-wide"><span>${esc(o.note)}</span><textarea name="note" rows="2" placeholder=" " data-label="${esc(o.note)}"></textarea></label>
               </div>
             </details>
             <p class="order-error" role="alert" hidden></p>

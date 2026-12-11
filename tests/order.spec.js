@@ -24,9 +24,9 @@ test("order form is visible on the first screen and builds the e-mail", async ({
   await expect(form.locator('[name="name"]')).toBeFocused();
   await form.locator('[name="name"]').fill("Тест");
   await form.locator('[name="contact"]').fill("+380 00 000 00 00");
-  // what is needed: one tap on a chip; quantity and comment are behind "add quantity and comment"
-  await form.locator(".order-chip", { hasText: "Настільні дисплеї" }).click();
-  await expect(form.locator('[name="type"]:checked')).toHaveValue("Настільні дисплеї");
+  // what is needed: one choice in the select (owner 2026-12-11); quantity and comment are behind "add quantity and comment"
+  await form.locator('select[name="type"]').selectOption("Настільні дисплеї");
+  await expect(form.locator('select[name="type"]')).toHaveValue("Настільні дисплеї");
   await expect(form.locator('[name="qty"]')).toBeHidden();
   await form.locator(".order-more summary").click();
   await form.locator('[name="qty"]').fill("50");
@@ -47,10 +47,17 @@ test("order form is visible on the first screen and builds the e-mail", async ({
   await expect(form.locator(".order-done")).toBeHidden();
 });
 
-test("order form: chips fit the phone without a sideways page scroll, nothing chosen = no type in the e-mail", async ({ page }) => {
+test("order form: a select with every product, labels above the fields, no sideways scroll, nothing chosen = no type in the e-mail", async ({ page }) => {
   await page.goto("");
   const form = page.locator("#order");
-  await expect(form.locator(".order-chip")).toHaveCount(9);
+  const select = form.locator('select[name="type"]');
+  await expect(select.locator("option")).toHaveCount(10); // the prompt + 8 product types + "other / don't know"
+  await expect(select).toHaveValue("");
+  await expect(form.getByLabel("Що потрібно")).toBeVisible();
+  await expect(form.getByLabel("Ім’я *")).toBeVisible();
+  // one field height for the select and the inputs
+  const heights = await form.locator('select, input[name="name"], input[name="contact"]').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().height)));
+  expect(new Set(heights).size).toBe(1);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);
   const box = await form.boundingBox();
@@ -113,4 +120,25 @@ test("the banner «have a product to show?» leads to the order form", async ({ 
   await expect(page.locator("#order .order-title")).toBeInViewport();
   const border = await page.locator(".order-send").evaluate((b) => getComputedStyle(b).borderTopWidth);
   expect(border).toBe("0px");
+});
+
+test("hero across widths: the form uses the width, on a tablet the stand stands beside it, on a narrow phone the contact fields stack", async ({ page, isMobile }) => {
+  test.skip(isMobile, "sizes the window itself");
+  for (const [w, beside] of [[1280, true], [820, true], [700, false], [380, false]]) {
+    await page.setViewportSize({ width: w, height: 900 });
+    await page.goto("");
+    const form = await page.locator("#order").boundingBox();
+    const stand = await page.locator(".hero-visual").boundingBox();
+    expect(stand.x > form.x + form.width - 1, `${w}: stand beside the form`).toBe(beside);
+    if (!beside) {
+      expect(stand.y, `${w}: the form before the stand (Marina)`).toBeGreaterThan(form.y + form.height - 1);
+      expect(form.width, `${w}: the form uses the width`).toBeGreaterThan(w - 2 * 48);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${w}: no sideways scroll`).toBeLessThanOrEqual(0);
+  }
+  await page.setViewportSize({ width: 340, height: 800 });
+  await page.goto("");
+  const n = await page.locator('#order input[name="name"]').boundingBox();
+  const c = await page.locator('#order input[name="contact"]').boundingBox();
+  expect(c.y).toBeGreaterThan(n.y + n.height - 1);
 });

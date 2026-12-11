@@ -4914,3 +4914,105 @@ h1 { font-weight: 700; letter-spacing: -0.024em; line-height: 1.06; }
 .to-top:focus-visible { outline: 3px solid var(--blue-bright); outline-offset: 3px; }
 @media (min-width: 1081px) { .to-top { right: 28px; bottom: 28px; width: 52px; height: 52px; } }
 @media (prefers-reduced-motion: reduce) { .to-top { transition: none; } }
+
+/* ---------- Order form: one select, labels above, one field height (owner 2026-12-11) ---------- */
+.order { max-width: none; }
+.order-body { display: grid; gap: 14px; }
+.order-body > .order-more, .order-body > .order-send, .order-body > .order-error { margin-top: 0; }
+.order-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr)); gap: 14px; }
+.order-grid-more { grid-template-columns: minmax(7rem, 9rem) minmax(0, 1fr); margin-top: 12px; }
+.order-field { display: grid; gap: 6px; }
+.order-field > span {
+  position: static;
+  transform: none;
+  font-size: 0.84rem;
+  font-weight: 650;
+  line-height: 1.2;
+  color: var(--ink);
+  opacity: 0.78;
+}
+.order-field:focus-within > span { color: var(--blue); opacity: 1; }
+.order input:not([type]),
+.order select,
+.order textarea {
+  display: block;
+  width: 100%;
+  height: 50px;
+  min-height: 0;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--ink);
+  box-sizing: border-box;
+  transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+}
+.order textarea { height: auto; min-height: 50px; padding: 13px 14px; line-height: 1.45; resize: vertical; }
+.order select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 44px;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%230a8fd0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 16px;
+  text-overflow: ellipsis;
+}
+.order select:invalid, .order select:has(option[value=""]:checked) { color: var(--muted); }
+.order select option { color: var(--ink); }
+.order select:hover { border-color: #b9dcec; }
+.order select:focus { outline: none; border-color: var(--blue); background-color: var(--surface); box-shadow: 0 0 0 4px rgba(10, 143, 208, 0.14); }
+.order-more summary { padding: 2px 0; }
+@media (max-width: 640px) {
+  .order-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); }
+  .order-grid-more { grid-template-columns: 1fr; }
+}
+@media (max-width: 400px) {
+  .order-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- Hero across widths: no empty side areas (owner 2026-12-11) ---------- */
+/* tablet: the headline over the full width, the form and the 3D stand side by side (form first) */
+@media (min-width: 720px) and (max-width: 920px) {
+  .hero { grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); column-gap: 24px; row-gap: 0; align-items: stretch; }
+  .hero-copy { display: contents; }
+  .hero-copy > * { grid-column: 1 / -1; }
+  .hero-copy > .order { grid-column: 1; grid-row: 4; margin-top: 28px; }
+  .hero-visual { grid-column: 2; grid-row: 4; margin-top: 28px; position: relative; }
+  .hero .stand-stage, .hero-light .stand-stage { height: 100%; min-height: 440px; }
+}
+/* phones and narrow windows: the form uses the whole width, the stand follows it (Marina 2026-12-10) */
+@media (max-width: 719px) {
+  .hero-copy > .order { width: 100%; }
+}
+
+/* ---------- One side gutter for every section (owner 2026-12-11) ---------- */
+/* the light hero sheet sits a few px inside the window; its text starts on the same line as every section heading */
+.hero.hero-light {
+  --sheet: clamp(0px, 1.2vw, 16px);
+  padding-left: calc(max(0px, (100% - var(--max)) / 2) + var(--gutter) - var(--sheet));
+  padding-right: calc(max(0px, (100% - var(--max)) / 2) + var(--gutter) - var(--sheet));
+}
+@media (max-width: 920px) { .hero.hero-light { --sheet: 0px; } }
+
+/* narrow laptops (921–1040 px): the menu, the order button and the languages stay inside the window */
+@media (min-width: 921px) and (max-width: 1040px) {
+  .main-nav a { padding: 8px 5px; font-size: 0.82rem; }
+  .site-header { column-gap: 12px; }
+}
+
+/* the smallest phones (≤ 360 px): logo, languages and the menu button fit on one line */
+@media (max-width: 360px) {
+  .site-header .brand-full { height: 24px; width: auto; }
+  .language-switch a { padding: 4px 7px; }
+  .header-tools { gap: 6px; }
+}
+
+/* tablets: the about photo spans the width, so a landscape crop instead of a tall portrait */
+@media (min-width: 601px) and (max-width: 920px) {
+  .bento-photo { aspect-ratio: 16 / 10; }
+}

@@ -474,6 +474,7 @@
     "fromName": "POSMTRADE website",
     "hintService": "The request goes straight to the POSMTRADE mailbox.",
     "badge": "Reply within one working day",
-    "more": "Add quantity and a comment"
+    "more": "Add quantity and a comment",
+    "choose": "Choose a product"
   }
 }

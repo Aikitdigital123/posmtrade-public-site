@@ -474,6 +474,7 @@
     "fromName": "Web POSMTRADE",
     "hintService": "Poptávka přijde přímo do pošty POSMTRADE.",
     "badge": "Odpověď během pracovního dne",
-    "more": "Přidat počet kusů a poznámku"
+    "more": "Přidat počet kusů a poznámku",
+    "choose": "Vyberte výrobek"
   }
 }

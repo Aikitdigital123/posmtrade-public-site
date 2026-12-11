@@ -256,7 +256,8 @@ let velocity = 0;
 
 function onScroll() {
   const y = window.scrollY;
-  header?.classList.toggle("is-scrolled", y > 12);
+  // hysteresis: the compact header is 12 px lower, so one threshold made the page bounce around it (scroll anchoring)
+  if (header) header.classList.toggle("is-scrolled", header.classList.contains("is-scrolled") ? y > 2 : y > 32);
   const max = document.documentElement.scrollHeight - window.innerHeight;
   if (progress) progress.style.transform = `scaleX(${max > 0 ? y / max : 0})`;
   if (!reduced && heroVisual && window.innerWidth > 920 && y < window.innerHeight * 1.2) heroVisual.style.translate = `0 ${y * 0.1}px`;
@@ -378,7 +379,7 @@ order?.addEventListener("submit", async (e) => {
   }
   err.hidden = true;
   if (f.get("botcheck")) return; // the hidden trap box is ticked only by bots
-  const label = (k) => (k === "type" ? order.querySelector(".order-types") : order.querySelector(`[name="${k}"]`)).dataset.label.replace("*", "").trim();
+  const label = (k) => order.querySelector(`[name="${k}"]`).dataset.label.replace("*", "").trim();
   const fields = ["name", "contact", "type", "qty", "note"].filter((k) => val(k)).map((k) => [label(k), val(k)]);
   const body = fields.map(([k, v]) => `${k}: ${v}`).join("\n");
   if (!order.dataset.key) return openMail(body);
@@ -445,5 +446,9 @@ if (toTop) {
   toTop.addEventListener("click", () => {
     window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
     toTop.blur();
+    // layout still settling while the page scrolls (reveals, the sticky stand) can stop the glide a few px short: finish at the very top
+    const settle = () => window.scrollY > 0 && window.scrollY < 60 && window.scrollTo({ top: 0, behavior: "instant" });
+    window.addEventListener("scrollend", settle, { once: true });
+    setTimeout(settle, 1600);
   });
 }
