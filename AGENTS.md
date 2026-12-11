@@ -138,6 +138,23 @@ Branch `audit-opravy` (on top of `formular-responzivita`); report and evidence i
 - Open decisions (owner/Marina): spam protection beyond the provider's own filter (domain lock = paid plan, hCaptcha =
   third-party script), written client consent for Bob Snail / Jacobs / Alpro, legal name + EDRPOU in the footer.
 
+## 5c. Optimisation 2026-12-11 (branch `optimalizace-webu`, on top of `audit-opravy`) – what to keep
+
+Report, measurements, screenshots and videos: `~/Data/Posmtrade/Navrhy/codex-optimalizace-webu-2026-12-11/` (`README.md` first).
+
+- Delivered projects are shown **once**: case studies in the dark showroom band (`#showroom .cases-grid`), in-store
+  render first (`public/projects/<key>-store.webp`), then the 3D views (`-right/-front/-back`, loaded only near the
+  screen via `data-src` with the base path), brief and facts; desktop alternating rows, phone a swipe gallery. `#projects`
+  keeps the type tabs and the years chart only. New project = one item in `projects.showcase` + its 4 images.
+- The «have a product to show?» banner lives inside `#contact .contact-card` (`.cta-band`), not as its own section.
+- Under the order form a direct phone line (`order.call` + `site.office.phone`); a thin reading-progress line under the header.
+- Nothing animates off screen: the 3D stand, projects timer and materials band stop when they leave the screen (IntersectionObserver
+  plus a self-check twice a second for Firefox) – keep this for any new animation loop (`tests/perf.spec.js`). The stand's camera
+  plan is computed in an idle moment, scroll work runs at most once per frame.
+- CSS was cleaned with `build/audit/css-report.mjs [--fix]` (dead rules, overridden declarations) – run it after layout changes
+  and check `npm run test:visual` (baseline from the previous version first).
+- Phone page must stay ≥ 15 % shorter than 17 592 px (`tests/layout.spec.js`).
+
 ## 6. Source of truth
 
 - Owner's decisions in this file; public-content rules in `SECURITY.md`; OAuth steps in
