@@ -1,6 +1,6 @@
 # POSMTRADE public site – Agent Guide (Sajtik / Сайтік)
 
-Last verified: 2026-11-23
+Last verified: 2026-12-11
 
 ## 1. Purpose
 
@@ -15,6 +15,23 @@ e-mail him, he changes a separate git worktree of this repo (branch `sajtik/<thr
 Playwright suite, sends screenshots (`npm run shots`, `build/shots.mjs`) and publishes only after an exact «Так»
 (push to `main` → GitHub Actions). Photos from e-mails go through `build/image.py`. The same rules below apply to him
 and to anyone working here by hand.
+
+## 1a. Two versions of the site – never mix them (owner 2026-12-11)
+
+| | **Blue = the live site** | **Dark = brandbook 3.0 preview – PAUSED** |
+|---|---|---|
+| What | current site, light blue, the one Marina prefers | redesign after brandbook 3.0 (graphite + lime) |
+| Repository | `Aikitdigital123/posmtrade-public-site`, branch `main` | `Aikitdigital123/posmtrade-public-site-preview`, branch `main` |
+| Address | <https://aikitdigital123.github.io/posmtrade-public-site/> | <https://aikitdigital123.github.io/posmtrade-public-site-preview/> (noindex) |
+| Local copy | `~/Projects/posmtrade-stack/public-site` (`main`) | worktree `public-site/.worktrees/brandbook3`, branch `redesign-brandbook-3`, remote `preview` |
+| Status | every requested change goes here | **paused by Marina (2026-12-11: «Поки нічого не запускаємо»)** – no changes, no deploy, never merged into the blue site |
+
+- Every change somebody asks for (Marina, Gergel, owner, Sajtik's e-mails) goes to the **blue** site only.
+- Never push the dark branch to `origin`, never push the blue site to `preview`, never cherry-pick between them
+  unless the owner names the exact thing to take over (as on 2026-12-11: logo shape recoloured blue, numbered
+  product cards, the stand's «POSM TRADE» topper).
+- The dark version is touched again only when the owner says it is un-paused.
+- There are no other copies: no third preview address, no `weby` clone.
 
 ## 2. Where to change what
 
