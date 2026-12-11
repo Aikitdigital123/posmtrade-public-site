@@ -96,9 +96,25 @@ Professional and modern: animations are smooth and purposeful, respect `prefers-
 phone (no horizontal scroll, 16 px side gutter) and keep the page light (no heavy libraries without reason).
 Texts are short, concrete and correct in all three languages.
 
+## 5a. Visual system «variant D» (owner approved 2026-12-11) – finished, no redesign
+
+Live since 2026-12-11 (commit after tag `pred-variantou-d`). The rules live at the end of `src/styles/main.css`
+(block «Variant D – Professional Refinement» + «Final polish»); keep to them in every change:
+
+- Unbounded only for big headings (h1, section h2) and big numbers; small headings (cards, steps, FAQ, assistants)
+  are Manrope, never shrunk below the body size; buttons inherit the site font.
+- One radius/spacing scale: radius 22 / 12 px, gaps 16 / 24 / 48 px, inner padding 28 px; no box inside a box,
+  no outline numerals, no glow under buttons.
+- Figures: an open row with hairlines (phone: one per row, number left, label right). About, FAQ and contacts are
+  ruled lists, not cards. Products 2 (phone) / 3 (desktop) visible, assistants 2 / 5, the rest behind «show all».
+- Phone hero: order form first, the 3D stand after it (Marina 2026-12-10, tested in `order.spec.js`).
+- Colours, gradients, animations, 3D stand, product drawings, logo and content were not changed by variant D.
+- Instant rollback: `git revert <variant D commit>` or redeploy the tag `pred-variantou-d` (previous live version).
+  The design study (variants A–D, audit) is the local branch `design-varianty` only.
+
 ## 6. Source of truth
 
 - Owner's decisions in this file; public-content rules in `SECURITY.md`; OAuth steps in
   `GOOGLE_OAUTH_NEXT_STEPS.md`; plan in `ROADMAP.md`.
 - Company facts (what we make, numbers) come from the owner or Marina. Numbers on the site:
-  «1 700+ projects since 2021» is from the project archive count on 2026-11-23 – update when they say so.
+  «1 800+ projects since 2021» (owner 2026-12-11; per-year numbers in `site.json`) – update when they say so.
