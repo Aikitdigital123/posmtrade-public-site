@@ -6,7 +6,8 @@ const inputs = JSON.parse(readFileSync(new URL("./pages/inputs.json", import.met
 
 export default defineConfig({
   root: "pages",
-  base: "/posmtrade-public-site/",
+  // SITE_BASE: preview copies are served from /<repo name>/ (see .github/workflows)
+  base: process.env.SITE_BASE ?? "/posmtrade-public-site/",
   publicDir: "../public",
   build: {
     outDir: "../dist",

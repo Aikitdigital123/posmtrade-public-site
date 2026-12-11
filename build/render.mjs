@@ -562,7 +562,7 @@ function render({ lang, dir }, page) {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="${esc(description)}">
+  ${process.env.SITE_PREVIEW ? '<meta name="robots" content="noindex, nofollow">\n  ' : ""}<meta name="description" content="${esc(description)}">
   <link rel="canonical" href="${SITE}${pathOf(lang, page)}">
   ${alternates}
   <link rel="alternate" hreflang="x-default" href="${SITE}${pathOf("uk", page)}">
