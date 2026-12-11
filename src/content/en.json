@@ -84,6 +84,21 @@
         "icon": "box",
         "title": "Shipping packaging",
         "text": "Boxes that get the display safely to the store and make set-up quick on site."
+      },
+      {
+        "icon": "gift",
+        "title": "Gift boxes",
+        "text": "Boxes with shaped windows and handles for striking gift sets."
+      },
+      {
+        "icon": "barketa",
+        "title": "Pallet wraps",
+        "text": "Bold branded pallet surrounds that make your product stand out in store."
+      },
+      {
+        "icon": "figure",
+        "title": "Standees and hard posters",
+        "text": "Life-size figures and rigid posters that draw attention to the brand."
       }
     ]
   },

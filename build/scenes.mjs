@@ -272,6 +272,35 @@ export function shippingBox() {
   return svg("box", [shadow(0, 0, 34, 26, 6, "box"), g("i-pop", main)], [[0, 0, 0, 34, 26, 26]]);
 }
 
+// ---------- Gift box: printed box with a shaped window (goods inside) and a carry handle ----------
+export function giftBox() {
+  const W = 30, H = 24, D = 18;
+  const win = (cx, v0, v1, r) => {
+    const pts = [[cx - r, v0], [cx + r, v0], [cx + r, v1 - r]];
+    for (let i = 0; i <= 12; i++) {
+      const a = (i / 12) * Math.PI;
+      pts.push([cx + r * Math.cos(a), v1 - r + r * Math.sin(a)]);
+    }
+    pts.push([cx - r, v1 - r]);
+    return pts;
+  };
+  const body = box(0, 0, 0, W, H, D, BLUE2, {
+    decals: [
+      { face: "front", path: win(W / 2, 4, 19, 7.5), color: INNER },
+      { face: "front", rect: [9.2, 4, 13.4, 13], color: CORAL },
+      { face: "front", rect: [13.6, 4, 17.2, 14.5], color: AMBER },
+      { face: "front", rect: [17.4, 4, 20.8, 12.5], color: MINT },
+      { face: "front", rect: [0, 21, W, 22.2], color: BLUE },
+      { face: "right", rect: [0, 21, D, 22.2], color: BLUE },
+      ...logo("right", D / 2, 12, 4),
+    ],
+  });
+  const postL = box(W / 2 - 7, H, D / 2 - 0.6, 1.2, 7, 1.2, BLUE);
+  const postR = box(W / 2 + 5.8, H, D / 2 - 0.6, 1.2, 7, 1.2, BLUE);
+  const bar = box(W / 2 - 7, H + 7, D / 2 - 0.6, 14, 1.2, 1.2, BLUE);
+  return svg("gift", [shadow(0, 0, W, D, 6, "gift"), g("i-pop", body + postL + postR + bar)], [[0, 0, 0, W, H + 8.2, D]]);
+}
+
 // ---------- Projects ----------
 const WOOD = "#c99a62";
 

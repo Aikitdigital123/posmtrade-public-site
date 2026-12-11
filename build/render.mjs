@@ -210,7 +210,8 @@ function home(c, lang) {
     .join("");
   const services = c.services.items
     .map(
-      (s, i) => `<article class="service-card reveal" style="--i:${i}">
+      (s, i) => `<article class="service-card reveal" style="--i:${i % 3}">
+        <span class="service-num">${String(i + 1).padStart(2, "0")}</span>
         <div class="service-icon">${icons[s.icon] ?? ""}</div>
         <h3>${esc(s.title)}</h3>
         <p>${esc(s.text)}</p>

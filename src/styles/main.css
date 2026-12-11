@@ -4529,3 +4529,68 @@ button.button:disabled {
 .stand-stage.is-lite .p-shelf {
   background: #f2fafd;
 }
+
+/* ---------- 2026-12-11: from the brandbook-3 preview, in the site's own light blue ----------
+   The assembling stand on a light sheet framed by two corner brackets (the owner liked it),
+   numbered product cards (3 × 3). */
+.hero .stand-stage {
+  border-radius: 28px;
+  background:
+    radial-gradient(circle at 50% 45%, #ffffff 0, rgba(255, 255, 255, 0) 60%),
+    radial-gradient(rgba(10, 143, 208, 0.16) 1px, transparent 1.2px) 0 0 / 18px 18px,
+    var(--blue-soft);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.hero .stand-stage::before,
+.hero .stand-stage::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  width: 64px;
+  height: 64px;
+  pointer-events: none;
+  border: 0 solid var(--blue-bright);
+}
+
+.hero .stand-stage::before {
+  left: -14px;
+  top: -14px;
+  border-width: 3px 0 0 3px;
+  border-top-left-radius: 6px;
+}
+
+.hero .stand-stage::after {
+  right: -14px;
+  bottom: -14px;
+  border-width: 0 3px 3px 0;
+  border-bottom-right-radius: 6px;
+}
+
+.service-num {
+  position: absolute;
+  z-index: 2;
+  top: 42px;
+  left: 44px;
+  font: 700 0.8rem var(--display);
+  letter-spacing: 0.04em;
+  color: var(--blue);
+}
+
+@media (max-width: 640px) {
+  .hero .stand-stage::before,
+  .hero .stand-stage::after {
+    width: 40px;
+    height: 40px;
+  }
+
+  .hero .stand-stage::before {
+    left: -6px;
+    top: -6px;
+  }
+
+  .hero .stand-stage::after {
+    right: -6px;
+    bottom: -6px;
+  }
+}

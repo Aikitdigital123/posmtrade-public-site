@@ -84,6 +84,21 @@
         "icon": "box",
         "title": "Přepravní obaly",
         "text": "Krabice, ve kterých displej bezpečně dojede do prodejny a rychle se na místě sestaví."
+      },
+      {
+        "icon": "gift",
+        "title": "Dárkové krabice",
+        "text": "Krabice s tvarovanými okénky a uchy pro efektní dárková balení."
+      },
+      {
+        "icon": "barketa",
+        "title": "Paletové obaly",
+        "text": "Výrazný značkový obal palety, který vaše zboží v prodejně odliší."
+      },
+      {
+        "icon": "figure",
+        "title": "Postavy a hardpostery",
+        "text": "Výrazné postavy v životní velikosti a pevné postery, které přitahují pozornost ke značce."
       }
     ]
   },

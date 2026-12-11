@@ -2,7 +2,7 @@
 // exactly as GitHub Pages serves it.
 import { defineConfig, devices } from "@playwright/test";
 
-const PORT = 4790;
+const PORT = Number(process.env.TEST_PORT ?? 4790);
 
 export default defineConfig({
   testDir: "tests",

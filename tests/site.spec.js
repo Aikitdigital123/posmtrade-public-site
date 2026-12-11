@@ -327,12 +327,12 @@ test.describe("contacts", () => {
 });
 
 test.describe("illustrations", () => {
-  test("services: six detailed 3D drawings, each fully inside its card", async ({ page }) => {
+  test("services: nine detailed 3D drawings, each fully inside its card", async ({ page }) => {
     await page.goto("");
     await page.locator("#services").scrollIntoViewIfNeeded();
     await page.waitForTimeout(1500);
     const cards = page.locator(".service-card");
-    await expect(cards).toHaveCount(6);
+    await expect(cards).toHaveCount(9);
     for (const card of await cards.all()) {
       const stage = await card.locator(".service-icon").boundingBox();
       const art = await card.locator(".service-icon svg").boundingBox();
