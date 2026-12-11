@@ -371,11 +371,17 @@ test.describe("content rules", () => {
       await expect(page.locator(".agent-card")).toHaveCount(10);
       await expect(page.locator(".agent-card img")).toHaveCount(0);
       await expect(page.locator(".agent-card svg")).toHaveCount(10);
-      // one row only (two on a phone), the rest behind «show all» (owner 2026-12-11)
-      await expect(page.locator(".agent-card:visible")).toHaveCount(isMobile ? 2 : 5);
-      await page.locator(".agents-toggle").click();
-      await expect(page.locator(".agents-toggle")).toHaveAttribute("aria-expanded", "true");
-      await expect(page.locator(".agent-card:visible")).toHaveCount(10);
+      if (isMobile) {
+        // phone (2026-12-11, stage 2): all ten at once as a compact list, texts open with a tap (tests/layout.spec.js)
+        await expect(page.locator(".agent-card:visible")).toHaveCount(10);
+        await expect(page.locator(".agents-toggle")).toBeHidden();
+      } else {
+        // desktop: one row only, the rest behind «show all» (owner 2026-12-11)
+        await expect(page.locator(".agent-card:visible")).toHaveCount(5);
+        await page.locator(".agents-toggle").click();
+        await expect(page.locator(".agents-toggle")).toHaveAttribute("aria-expanded", "true");
+        await expect(page.locator(".agent-card:visible")).toHaveCount(10);
+      }
       const text = await page.locator("#agents").innerText();
       expect(text).not.toMatch(/Галочк|Звітник|Наліпк|Halo[cč]k|Zvitnyk|Nalipk|Maket/u);
       await expect(page.locator(".agents-cta a[href='#contact']")).toBeVisible();
@@ -434,7 +440,9 @@ test.describe("content rules", () => {
     await page.goto("");
     const missingAlt = await page.locator("img:not([alt])").count();
     expect(missingAlt).toBe(0);
-    for (const b of await page.locator("button").all()) expect((await b.textContent()).trim() || (await b.getAttribute("aria-label"))).toBeTruthy();
+    // a name from its text, aria-label or the element aria-labelledby points to (the phone assistant rows)
+    for (const b of await page.locator("button").all())
+      expect(await b.evaluate((e) => e.textContent.trim() || e.getAttribute("aria-label") || document.getElementById(e.getAttribute("aria-labelledby"))?.textContent.trim())).toBeTruthy();
   });
 });
 

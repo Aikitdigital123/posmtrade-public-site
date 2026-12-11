@@ -16,6 +16,15 @@ if (performance.getEntriesByType("navigation")[0]?.type === "reload") {
 }
 requestAnimationFrame(() => document.documentElement.classList.add("is-loaded"));
 
+// ---------- Assistants on a phone: a tap on the row opens / closes its text ----------
+document.querySelectorAll(".agent-open").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const open = btn.getAttribute("aria-expanded") !== "true";
+    btn.setAttribute("aria-expanded", String(open));
+    btn.closest(".agent-card").classList.toggle("is-open", open);
+  });
+});
+
 // ---------- Products and assistants: show all / show less ----------
 document.querySelectorAll("[data-more]").forEach((btn) => {
   btn.addEventListener("click", () => {
@@ -36,7 +45,9 @@ const offScreen = (el) => {
   return r.bottom < 0 || r.top > window.innerHeight;
 };
 const header = document.querySelector("[data-header]");
-const readProgress = header?.querySelector(".read-progress");
+// browsers with scroll-driven animations move it in CSS; elsewhere the script writes it, only when it moves visibly
+const readProgress = CSS.supports?.("animation-timeline: scroll()") ? null : header?.querySelector(".read-progress");
+let progressShown = -1;
 // the scrollable height is measured when the page changes size, not in every scroll event
 let maxScroll = 1;
 new ResizeObserver(() => (maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight))).observe(document.body);
@@ -286,7 +297,10 @@ let velocity = 0;
 function onScroll() {
   const y = window.scrollY;
   // how far down the page the visitor is: a thin line under the header (orientation on a long page)
-  if (readProgress) readProgress.style.transform = `scaleX(${Math.min(1, y / maxScroll).toFixed(3)})`;
+  if (readProgress) {
+    const k = Math.round(Math.min(1, y / maxScroll) * 400) / 400; // 400 steps: under 1 px on a phone, ~5 px on 2560
+    if (k !== progressShown) readProgress.style.transform = `scaleX(${(progressShown = k)})`;
+  }
   // hysteresis: the compact header is 12 px lower, so one threshold made the page bounce around it (scroll anchoring)
   if (header) header.classList.toggle("is-scrolled", header.classList.contains("is-scrolled") ? y > 2 : y > 32);
   if (!reduced && heroVisual && window.innerWidth > 920 && y < window.innerHeight * 1.2) heroVisual.style.translate = `0 ${y * 0.1}px`;
@@ -384,14 +398,54 @@ window.addEventListener("scroll", queueScroll, { passive: true });
 window.addEventListener("resize", queueScroll);
 onScroll();
 
+// ---------- Showroom on a phone: the cases are a sideways gallery – arrows, «1 / 3» and dots under it ----------
+{
+  const grid = document.getElementById("cases-grid");
+  const nav = document.querySelector("[data-cases-nav]");
+  if (grid && nav) {
+    const cases = [...grid.querySelectorAll(".case")];
+    const back = nav.querySelector(".cases-back");
+    const fwd = nav.querySelector(".cases-fwd");
+    const count = nav.querySelector(".cases-count b");
+    const dots = [...nav.querySelectorAll(".cases-dots i")];
+    let at = -1;
+    // distance between two cases (measured from their boxes; never 0, so the index is always a number)
+    const step = () => (cases[1] ? cases[1].getBoundingClientRect().left - cases[0].getBoundingClientRect().left : 0) || grid.clientWidth || 1;
+    const show = () => {
+      const k = Math.max(0, Math.min(cases.length - 1, Math.round(grid.scrollLeft / step()) || 0));
+      if (k === at) return;
+      at = k;
+      count.textContent = String(k + 1);
+      dots.forEach((d, j) => d.classList.toggle("is-on", j === k));
+      back.disabled = k === 0;
+      fwd.disabled = k === cases.length - 1;
+    };
+    const goTo = (k) => grid.scrollTo({ left: Math.max(0, Math.min(cases.length - 1, k)) * step(), behavior: still ? "auto" : "smooth" });
+    back.addEventListener("click", () => goTo(at - 1));
+    fwd.addEventListener("click", () => goTo(at + 1));
+    // keyboard on the focused gallery (not inside a case – there the arrows turn the 3D views)
+    grid.addEventListener("keydown", (e) => {
+      if (e.target !== grid || (e.key !== "ArrowRight" && e.key !== "ArrowLeft")) return;
+      e.preventDefault();
+      goTo(at + (e.key === "ArrowRight" ? 1 : -1));
+    });
+    let queued = false;
+    grid.addEventListener("scroll", () => queued || ((queued = true), requestAnimationFrame(() => ((queued = false), show()))), { passive: true });
+    show();
+  }
+}
+
 // ---------- Showroom: columns drift at different speeds while scrolling (parallax), none with reduced motion ----------
 {
   const room = document.querySelector("[data-showroom]");
   const items = room ? [...room.querySelectorAll("[data-speed]")] : [];
   if (items.length && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     let ticking = false;
+    // phone: the cases are a sideways gallery and do not drift (CSS translate: none) – nothing is written there
+    const wide = window.matchMedia("(min-width: 721px)");
     const update = () => {
       ticking = false;
+      if (!wide.matches) return;
       const r = room.getBoundingClientRect();
       const t = (window.innerHeight - r.top) / (window.innerHeight + r.height); // 0 -> 1 through the viewport
       if (t < -0.2 || t > 1.2) return;

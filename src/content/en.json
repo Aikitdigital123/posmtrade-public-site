@@ -219,7 +219,9 @@
       ],
       "prev": "Previous view",
       "next": "Next view",
-      "store": "In store"
+      "store": "In store",
+      "prevCase": "Previous project",
+      "nextCase": "Next project"
     }
   },
   "process": {

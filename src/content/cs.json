@@ -219,7 +219,9 @@
       ],
       "prev": "Předchozí pohled",
       "next": "Další pohled",
-      "store": "V prodejně"
+      "store": "V prodejně",
+      "prevCase": "Předchozí projekt",
+      "nextCase": "Další projekt"
     }
   },
   "process": {

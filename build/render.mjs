@@ -259,10 +259,12 @@ function home(c, lang) {
   // What the digital assistants do – by task, never by (internal) name.
   const agents = c.agents.items
     .map(
+      // phone (≤ 640 px): all ten as a compact list, the text opens with a tap on the row (.agent-open is hidden on wider screens)
       (a, i) => `<article class="agent-card reveal" style="--i:${i % 5}">
         <div class="agent-face">${agentIcons[a.icon] ?? ""}</div>
-        <h3>${esc(a.title)}</h3>
-        <p>${esc(a.text)}</p>
+        <h3 id="agent-title-${i}">${esc(a.title)}</h3>
+        <button class="agent-open" type="button" aria-expanded="false" aria-controls="agent-text-${i}" aria-labelledby="agent-title-${i}"></button>
+        <p id="agent-text-${i}">${esc(a.text)}</p>
       </article>`,
     )
     .join("");
@@ -434,7 +436,13 @@ function home(c, lang) {
         <p>${esc(c.showroom.text)}</p>
       </div>
       <p class="cases-hint reveal">${esc(sc.title)} · ${esc(sc.hint)}</p>
-      <div class="cases-grid" tabindex="0" role="group" aria-label="${esc(sc.title)}">${showcase}</div>
+      <div class="cases-grid" id="cases-grid" tabindex="0" role="group" aria-label="${esc(sc.title)}">${showcase}</div>
+        <div class="cases-nav" data-cases-nav>
+          <button class="cases-step cases-back" type="button" aria-label="${esc(sc.prevCase)}" aria-controls="cases-grid"><span aria-hidden="true">←</span></button>
+          <p class="cases-count" aria-live="polite"><b>1</b> / ${sc.items.length}</p>
+          <span class="cases-dots" aria-hidden="true">${sc.items.map((_p, k) => `<i${k === 0 ? ' class="is-on"' : ""}></i>`).join("")}</span>
+          <button class="cases-step cases-fwd" type="button" aria-label="${esc(sc.nextCase)}" aria-controls="cases-grid"><span aria-hidden="true">→</span></button>
+        </div>
     </section>
 
     <section class="section" id="services">
