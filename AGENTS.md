@@ -109,7 +109,7 @@ Live since 2026-12-11 (commit after tag `pred-variantou-d`). The rules live at t
 - One radius/spacing scale: radius 22 / 12 px, gaps 16 / 24 / 48 px, inner padding 28 px; no box inside a box,
   no outline numerals, no glow under buttons.
 - Figures: an open row with hairlines (phone: one per row, number left, label right). About, FAQ and contacts are
-  ruled lists, not cards. Products 2 (phone) / 3 (desktop) visible, assistants 2 / 5, the rest behind «show all».
+  ruled lists, not cards. Products 2 (phone) / 3 (desktop) visible, assistants 5 on desktop, the rest behind «show all»; on a phone all ten assistants are a compact list whose rows open their text (owner 2026-12-11, §5c).
 - Phone hero: order form first, the 3D stand after it (Marina 2026-12-10, tested in `order.spec.js`).
 - Colours, gradients, animations, 3D stand, product drawings, logo and content were not changed by variant D.
 - Instant rollback: `git revert <variant D commit>` or redeploy the tag `pred-variantou-d` (previous live version).
@@ -154,6 +154,18 @@ Report, measurements, screenshots and videos: `~/Data/Posmtrade/Navrhy/codex-opt
 - CSS was cleaned with `build/audit/css-report.mjs [--fix]` (dead rules, overridden declarations) – run it after layout changes
   and check `npm run test:visual` (baseline from the previous version first).
 - Phone page must stay ≥ 15 % shorter than 17 592 px (`tests/layout.spec.js`).
+- Stage 2 (same day, `stage-2` report in the same folder, `etapa-2/README.md`):
+  - Phone assistants: all ten as rows (icon, name, chevron); `.agent-open` (a button over the row, `aria-labelledby` the
+    title) opens the text; it does not exist on tablet/desktop (`display: none`), where nothing changed.
+  - Phone showroom: `[data-cases-nav]` under the gallery (back / «1 / 3» + dots / next, keyboard arrows on the focused
+    gallery); the gallery keeps sideways swipes to itself (`overscroll-behavior-x: contain`).
+  - Phone projects card: drawing beside the number and text (`.proj-stage` 370 px fits the longest type at 320 px in 3 languages).
+  - 3D stand: the camera matrix is on the parent `.stand3d` and a face's style is written only when it changes
+    (`written[]` in `src/stand3d.js`). Never write per-frame styles that did not change; check with
+    `node build/audit/stand-bench.mjs <port>` (CPU ×4, active/inactive) after any change to the stand.
+  - Anything moved on every scroll frame must not force a page re-layerize: the reading progress is a scroll-driven
+    CSS animation (`animation-timeline: scroll()`, JS fallback writes only visible steps); per-frame custom properties
+    are registered non-inherited (`@property --shift`).
 
 ## 6. Source of truth
 
