@@ -4686,3 +4686,14 @@ button.button:disabled {
   height: 32px;
   margin-bottom: 8px;
 }
+
+/* assistants: one row only, the rest behind «show all» (owner 2026-12-11: two are enough on a phone) */
+.agent-grid:not(.is-open) .agent-card:nth-child(n + 6) {
+  display: none;
+}
+
+@media (max-width: 1080px) {
+  .agent-grid:not(.is-open) .agent-card:nth-child(n + 3) {
+    display: none;
+  }
+}

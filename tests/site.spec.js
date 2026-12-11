@@ -360,12 +360,17 @@ test.describe("illustrations", () => {
 });
 
 test.describe("content rules", () => {
-  test("assistants: ten drawn task cards, no photos, no internal names, a call to action", async ({ page }) => {
+  test("assistants: ten drawn task cards, no photos, no internal names, a call to action", async ({ page, isMobile }) => {
     for (const dir of ["", "cs/", "en/"]) {
       await page.goto(dir);
       await expect(page.locator(".agent-card")).toHaveCount(10);
       await expect(page.locator(".agent-card img")).toHaveCount(0);
       await expect(page.locator(".agent-card svg")).toHaveCount(10);
+      // one row only (two on a phone), the rest behind «show all» (owner 2026-12-11)
+      await expect(page.locator(".agent-card:visible")).toHaveCount(isMobile ? 2 : 5);
+      await page.locator(".agents-toggle").click();
+      await expect(page.locator(".agents-toggle")).toHaveAttribute("aria-expanded", "true");
+      await expect(page.locator(".agent-card:visible")).toHaveCount(10);
       const text = await page.locator("#agents").innerText();
       expect(text).not.toMatch(/Галочк|Звітник|Наліпк|Halo[cč]k|Zvitnyk|Nalipk|Maket/u);
       await expect(page.locator(".agents-cta a[href='#contact']")).toBeVisible();

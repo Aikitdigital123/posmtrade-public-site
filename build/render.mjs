@@ -498,7 +498,10 @@ function home(c, lang) {
         <p class="section-intro">${esc(c.agents.intro)}</p>
         <p class="proven-badge"><span aria-hidden="true">✓</span>${esc(c.agents.proven)}</p>
       </div>
-      <div class="agent-grid">${agents}</div>
+      <div class="agent-grid" id="agent-grid">${agents}</div>
+      <div class="services-more agents-more">
+        <button class="button ghost agents-toggle" type="button" aria-controls="agent-grid" aria-expanded="false" data-more="${esc(c.agents.more)}" data-less="${esc(c.agents.less)}">${esc(c.agents.more)}</button>
+      </div>
       <div class="agents-cta reveal">
         <div><h3>${esc(c.agents.cta.title)}</h3><p>${esc(c.agents.cta.text)}</p></div>
         <a class="button" href="#contact">${esc(c.agents.cta.button)}<span class="arrow" aria-hidden="true">→</span></a>

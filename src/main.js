@@ -16,15 +16,16 @@ if (performance.getEntriesByType("navigation")[0]?.type === "reload") {
 }
 requestAnimationFrame(() => document.documentElement.classList.add("is-loaded"));
 
-// ---------- Products: show all / show less ----------
-const servicesToggle = document.querySelector(".services-toggle");
-servicesToggle?.addEventListener("click", () => {
-  const grid = document.querySelector("[data-services]");
-  const open = !grid.classList.contains("is-open");
-  grid.classList.toggle("is-open", open);
-  servicesToggle.setAttribute("aria-expanded", String(open));
-  servicesToggle.textContent = open ? servicesToggle.dataset.less : servicesToggle.dataset.more;
-  if (!open) document.getElementById("services").scrollIntoView({ block: "start" });
+// ---------- Products and assistants: show all / show less ----------
+document.querySelectorAll("[data-more]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const grid = document.getElementById(btn.getAttribute("aria-controls"));
+    const open = !grid.classList.contains("is-open");
+    grid.classList.toggle("is-open", open);
+    btn.setAttribute("aria-expanded", String(open));
+    btn.textContent = open ? btn.dataset.less : btn.dataset.more;
+    if (!open) grid.closest("section").scrollIntoView({ block: "start" });
+  });
 });
 
 // ---------- Header: shadow, mobile menu ----------

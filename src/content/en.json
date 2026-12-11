@@ -268,6 +268,8 @@
     "title": "Automation proven in our own work",
     "intro": "At POSMTRADE our own digital assistants work every day: they process corporate email and documents — only within the access the company has approved. We have proven them in our own production and supply such solutions to other companies.",
     "proven": "Proven in daily work",
+    "more": "Show all assistants",
+    "less": "Show less",
     "items": [
       {
         "icon": "galochka",
