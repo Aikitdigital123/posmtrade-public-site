@@ -54,6 +54,8 @@
     "eyebrow": "Co děláme",
     "title": "Vše, co pomáhá prodávat v místě prodeje",
     "intro": "Každý výrobek konstruujeme pro konkrétní zboží, regál a prodejnu: pevný, snadno sestavitelný a vzhledný.",
+    "more": "Zobrazit všechny výrobky",
+    "less": "Sbalit",
     "items": [
       {
         "icon": "floor",

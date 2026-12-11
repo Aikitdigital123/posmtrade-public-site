@@ -111,7 +111,6 @@ function header(c, lang, dir, page) {
     .join("");
   return `
   <a class="skip-link" href="#content">${esc(c.nav.skip)}</a>
-  <div class="scroll-progress" aria-hidden="true"></div>
   <header class="site-header" data-header>
     <a class="brand" href="index.html" aria-label="POSMTRADE — ${esc(c.nav.home)}">
       <img class="brand-full" src="/brand/logo-blue.svg" alt="POSM TRADE" width="168" height="37">
@@ -131,8 +130,7 @@ function footer(c) {
   return `
   <footer class="site-footer">
     <div class="footer-brand">
-      <img src="${site.logo}" alt="" width="32" height="32">
-      <div><strong>POSMTRADE</strong><p>${esc(c.footer.tagline)}</p></div>
+      <div><img class="footer-logo" src="/brand/logo-blue.svg" alt="POSM TRADE" width="146" height="32"><p>${esc(c.footer.tagline)}</p></div>
     </div>
     <nav aria-label="Footer">
       <a href="index.html">${esc(c.nav.home)}</a>
@@ -403,7 +401,6 @@ function home(c, lang) {
           </div>
         </div>
       </div>
-      <a class="scroll-hint" href="#services" aria-label="${esc(c.hero.ctaPrimary)}"><span></span></a>
     </section>
 
     <section class="stats" aria-label="POSMTRADE">${stats}</section>
@@ -448,7 +445,10 @@ function home(c, lang) {
         <h2 class="split">${words(c.services.title)}</h2>
         <p class="section-intro">${esc(c.services.intro)}</p>
       </div>
-      <div class="service-grid">${services}</div>
+      <div class="service-grid" id="service-grid" data-services>${services}</div>
+      <div class="services-more">
+        <button class="button ghost services-toggle" type="button" aria-controls="service-grid" aria-expanded="false" data-more="${esc(c.services.more)}" data-less="${esc(c.services.less)}">${esc(c.services.more)}</button>
+      </div>
     </section>
 
     <section class="section" id="projects">

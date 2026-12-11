@@ -16,7 +16,18 @@ if (performance.getEntriesByType("navigation")[0]?.type === "reload") {
 }
 requestAnimationFrame(() => document.documentElement.classList.add("is-loaded"));
 
-// ---------- Header: shadow, progress bar, mobile menu ----------
+// ---------- Products: show all / show less ----------
+const servicesToggle = document.querySelector(".services-toggle");
+servicesToggle?.addEventListener("click", () => {
+  const grid = document.querySelector("[data-services]");
+  const open = !grid.classList.contains("is-open");
+  grid.classList.toggle("is-open", open);
+  servicesToggle.setAttribute("aria-expanded", String(open));
+  servicesToggle.textContent = open ? servicesToggle.dataset.less : servicesToggle.dataset.more;
+  if (!open) document.getElementById("services").scrollIntoView({ block: "start" });
+});
+
+// ---------- Header: shadow, mobile menu ----------
 const header = document.querySelector("[data-header]");
 const progress = document.querySelector(".scroll-progress");
 const toggle = document.querySelector(".menu-toggle");

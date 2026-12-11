@@ -54,6 +54,8 @@
     "eyebrow": "What we do",
     "title": "Everything that helps sell at the point of sale",
     "intro": "Every piece is engineered for a specific product, shelf and store — sturdy, quick to assemble and good-looking.",
+    "more": "Show all products",
+    "less": "Show less",
     "items": [
       {
         "icon": "floor",

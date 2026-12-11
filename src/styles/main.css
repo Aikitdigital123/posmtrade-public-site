@@ -4542,31 +4542,6 @@ button.button:disabled {
   box-shadow: inset 0 0 0 1px var(--line);
 }
 
-.hero .stand-stage::before,
-.hero .stand-stage::after {
-  content: "";
-  position: absolute;
-  z-index: 3;
-  width: 64px;
-  height: 64px;
-  pointer-events: none;
-  border: 0 solid var(--blue-bright);
-}
-
-.hero .stand-stage::before {
-  left: -14px;
-  top: -14px;
-  border-width: 3px 0 0 3px;
-  border-top-left-radius: 6px;
-}
-
-.hero .stand-stage::after {
-  right: -14px;
-  bottom: -14px;
-  border-width: 0 3px 3px 0;
-  border-bottom-right-radius: 6px;
-}
-
 .service-num {
   position: absolute;
   z-index: 2;
@@ -4575,24 +4550,6 @@ button.button:disabled {
   font: 700 0.8rem var(--display);
   letter-spacing: 0.04em;
   color: var(--blue);
-}
-
-@media (max-width: 640px) {
-  .hero .stand-stage::before,
-  .hero .stand-stage::after {
-    width: 40px;
-    height: 40px;
-  }
-
-  .hero .stand-stage::before {
-    left: -6px;
-    top: -6px;
-  }
-
-  .hero .stand-stage::after {
-    right: -6px;
-    bottom: -6px;
-  }
 }
 
 /* ---------- 2026-12-11: hero in the brandbook-3 layout, in the site's own blue (owner liked the design) ----------
@@ -4696,4 +4653,36 @@ button.button:disabled {
   .header-tools .order-link {
     display: none;
   }
+}
+
+/* products: the first row only, the rest behind «show all» (owner 2026-12-11: phone shows two cards) */
+.service-grid:not(.is-open) .service-card:nth-child(n + 4) {
+  display: none;
+}
+
+.services-more {
+  display: flex;
+  justify-content: center;
+  margin-top: 28px;
+}
+
+@media (max-width: 640px) {
+  .service-grid:not(.is-open) .service-card:nth-child(n + 3) {
+    display: none;
+  }
+}
+
+/* clean-up (owner 2026-12-11: no small decorations that do nothing) — no stripe on top of the order card,
+   no short line on top of the «why» cards, no spinning dashed circle in the contact banner; footer: the logo */
+.order::before,
+.why-card::after,
+.contact-card::after {
+  content: none;
+}
+
+.footer-brand .footer-logo {
+  display: block;
+  width: auto;
+  height: 32px;
+  margin-bottom: 8px;
 }

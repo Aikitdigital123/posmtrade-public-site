@@ -328,12 +328,19 @@ test.describe("contacts", () => {
 });
 
 test.describe("illustrations", () => {
-  test("services: nine detailed 3D drawings, each fully inside its card", async ({ page }) => {
+  test("services: first row only (two cards on a phone), «show all» opens nine detailed 3D drawings, each inside its card", async ({ page, isMobile }) => {
     await page.goto("");
     await page.locator("#services").scrollIntoViewIfNeeded();
-    await page.waitForTimeout(1500);
     const cards = page.locator(".service-card");
     await expect(cards).toHaveCount(9);
+    await expect(page.locator(".service-card:visible")).toHaveCount(isMobile ? 2 : 3);
+    const more = page.locator(".services-toggle");
+    await expect(more).toHaveAttribute("aria-expanded", "false");
+    await more.click();
+    await expect(more).toHaveAttribute("aria-expanded", "true");
+    await expect(page.locator(".service-card:visible")).toHaveCount(9);
+    await page.locator(".service-card").last().scrollIntoViewIfNeeded();
+    await page.waitForTimeout(1500);
     for (const card of await cards.all()) {
       const stage = await card.locator(".service-icon").boundingBox();
       const art = await card.locator(".service-icon svg").boundingBox();
