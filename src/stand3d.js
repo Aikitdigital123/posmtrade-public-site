@@ -216,9 +216,18 @@ export function initStand3d(stage, { reduced }) {
     const [zoom, ox, oy] = solve(pointsAt(at), cc, base[2] * 1.1);
     return [c[0], c[1], zoom, cc[3], cc[4], cc[5], ox, oy];
   };
+  // the camera plan (~50 ms of maths, ~200 ms on a slow phone) is made in an idle moment ahead of time,
+  // not in the first frame the stand is seen – on a phone that frame falls in the middle of scrolling
+  const idle = window.requestIdleCallback || ((f) => setTimeout(f, 200));
+  const warm = () => {
+    if (plan) return;
+    if (!box) measure();
+    if (laidOut()) buildPlan();
+  };
   new ResizeObserver(() => {
     box = null;
     plan = null;
+    idle(warm, { timeout: 1500 });
   }).observe(stage);
   cam = t < DUR ? planned(t) : fitted(cameraAt(t, p), t);
 

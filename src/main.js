@@ -360,8 +360,18 @@ if (!reduced && finePointer) {
   });
 }
 
-window.addEventListener("scroll", onScroll, { passive: true });
-window.addEventListener("resize", onScroll);
+// at most one pass per frame: scroll events can come several times a frame, each pass measures the process steps
+let scrollQueued = false;
+const queueScroll = () => {
+  if (scrollQueued) return;
+  scrollQueued = true;
+  requestAnimationFrame(() => {
+    scrollQueued = false;
+    onScroll();
+  });
+};
+window.addEventListener("scroll", queueScroll, { passive: true });
+window.addEventListener("resize", queueScroll);
 onScroll();
 
 // ---------- Showroom: columns drift at different speeds while scrolling (parallax), none with reduced motion ----------
