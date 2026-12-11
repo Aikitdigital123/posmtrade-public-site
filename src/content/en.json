@@ -35,7 +35,7 @@
   },
   "stats": [
     {
-      "value": 1700,
+      "value": 1800,
       "suffix": "+",
       "label": "projects delivered"
     },
@@ -106,7 +106,7 @@
   },
   "projects": {
     "eyebrow": "Our projects",
-    "title": "Over 1,700 projects since 2021",
+    "title": "Over 1,800 projects since 2021",
     "intro": "Every project is its own design for a specific product and store. Pick a type to see what we make most often.",
     "unit": "projects",
     "yearsTitle": "Projects per year",
@@ -393,7 +393,7 @@
       }
     ],
     "more": "See projects",
-    "card": "1,700+ projects for brands and retail chains"
+    "card": "1,800+ projects for brands and retail chains"
   },
   "cta": {
     "title": "Got a product that needs to stand out?",

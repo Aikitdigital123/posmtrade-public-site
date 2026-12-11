@@ -35,7 +35,7 @@
   },
   "stats": [
     {
-      "value": 1700,
+      "value": 1800,
       "suffix": "+",
       "label": "realizovaných projektů"
     },
@@ -106,7 +106,7 @@
   },
   "projects": {
     "eyebrow": "Naše projekty",
-    "title": "Přes 1 700 projektů od roku 2021",
+    "title": "Přes 1 800 projektů od roku 2021",
     "intro": "Každý projekt je vlastní konstrukce pro konkrétní zboží a prodejnu. Vyberte typ a podívejte se, co děláme nejčastěji.",
     "unit": "projektů",
     "yearsTitle": "Projekty podle let",
@@ -393,7 +393,7 @@
       }
     ],
     "more": "Prohlédnout projekty",
-    "card": "Více než 1 700 projektů pro značky a řetězce"
+    "card": "Více než 1 800 projektů pro značky a řetězce"
   },
   "cta": {
     "title": "Máte výrobek, který potřebuje vyniknout?",
