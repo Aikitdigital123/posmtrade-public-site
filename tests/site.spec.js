@@ -305,7 +305,7 @@ test.describe("contacts", () => {
     // the sales group comes before everyone else on the page
     const director = page.locator(".contact-more .person");
     await expect(director).toContainText("Марина Гиндрюк");
-    await expect(director.locator(".person-role")).toHaveText("Директор");
+    await expect(director.locator(".person-role")).toHaveText("Директриса");
     await expect(director.locator("a[href='tel:+380674300121']").first()).toBeVisible();
     const before = await page.evaluate(() => {
       const g = document.querySelector(".contact-group");
