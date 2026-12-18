@@ -108,7 +108,7 @@ function header(c, lang, dir, page) {
     ["contact", c.nav.contact],
   ]
     .map(([id, label]) => `<a href="${home}#${id}">${esc(label)}</a>`)
-    .toSpliced(4, 0, `<a class="nav-3d" href="3d.html"${pages3d.includes(page) ? ' aria-current="page"' : ""}>${esc(c.nav.stand3d)}</a>`)
+    .toSpliced(4, 0, `<a href="3d.html"${pages3d.includes(page) ? ' aria-current="page"' : ""}>${esc(c.nav.stand3d)}</a>`)
     .join("");
   return `
   <a class="skip-link" href="#content">${esc(c.nav.skip)}</a>
@@ -392,7 +392,7 @@ function home(c, lang) {
           .join("")}</p>
         <h1 class="split">${words(c.hero.title)}</h1>
         <p class="lead hero-in" style="--i:3">${esc(c.hero.lead)}</p>
-        <a class="button button-3d hero-3d-phone" href="3d.html">${ICON_AR}${esc(c.stand3d.cta)}</a>
+        <a class="button button-3d hero-3d-phone" href="3d.html">${ICON_AR}${esc(c.stand3d.place)}</a>
         ${orderForm(c)}
       </div>
       <div class="hero-visual">

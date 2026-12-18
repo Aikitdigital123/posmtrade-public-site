@@ -3,7 +3,7 @@
 // preview in messengers. Files: public/3d/<key>.{glb,usdz,jpg} and <key>-plain.*; texts: `stand3d` in src/content/<lang>.json.
 import QRCode from "qrcode";
 
-// a phone camera frame with a box in it: the sign of the 3D page on every yellow button
+// a phone camera frame with a box in it: the sign of the 3D page on every button that leads to the camera
 export const ICON_AR =
   '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 7.5l4.5 2.5v4.6L12 17l-4.5-2.4V10zM7.5 10l4.5 2.4 4.5-2.4M12 12.4V17M3 8V4.5A1.5 1.5 0 0 1 4.5 3H8M16 3h3.5A1.5 1.5 0 0 1 21 4.5V8M21 16v3.5a1.5 1.5 0 0 1-1.5 1.5H16M8 21H4.5A1.5 1.5 0 0 1 3 19.5V16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 export const STANDS = ["bobsnail", "jacobs", "alpro"]; // keys of projects.showcase: only stands already public on the site

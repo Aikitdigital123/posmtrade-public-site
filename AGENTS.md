@@ -177,6 +177,7 @@ Report, measurements, screenshots and videos: `~/Data/Posmtrade/Navrhy/codex-opt
   `mail-orchestrator/tools/ar_stojan.py`; plain ones from `build/plain-stand.py` and then `ar_stojan.py` (`<key>-plain`). Add the key to
   `STANDS` in `build/page3d.mjs`, run `node build/og-3d.mjs` (share pictures; also after a text change), then `npm run check` and `npm test`.
 - The yellow «!» tip before the camera and the close button in the iPhone banner are the owner's decisions – keep them.
+- Buttons to the camera are calm green and small, no pulse; the menu item looks like the others (owner 2026-12-18: yellow was too much).
 - These pages alone allow `blob:` in the security policy (three.js reads pictures inside a 3D file that way).
 
 ## 6. Source of truth

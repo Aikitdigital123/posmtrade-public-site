@@ -46,7 +46,7 @@ for (const dir of ["", "cs/", "en/"]) {
 test("the menu and the 3D section of the home page lead here", async ({ page, isMobile }) => {
   await page.goto("");
   await expect(page.locator(".hero a.button-3d:visible")).toHaveAttribute("href", "3d.html");
-  await expect(page.locator(".hero a.button-3d:visible")).toHaveCSS("background-color", "rgb(255, 200, 26)");
+  await expect(page.locator(".hero a.button-3d:visible")).toHaveCSS("background-color", "rgb(15, 122, 85)");
   await expect(page.locator("#mockup a.button")).toHaveAttribute("href", "3d.html");
   if (isMobile) await page.locator(".menu-toggle").click();
   await page.locator(".main-nav a[href='3d.html']").click();
@@ -145,7 +145,7 @@ test("the link says what it is and leads to the public address", async ({ page, 
   }
 });
 
-test("the camera button is in sight at once on a phone, the yellow button of the home page on a computer", async ({ page, isMobile, browserName }) => {
+test("the camera button is in sight at once on a phone, the green button of the home page on a computer", async ({ page, isMobile, browserName }) => {
   if (isMobile && browserName === "webkit") await iphone(page); // the simulated iPhone has no camera viewer
   await page.goto(isMobile ? "3d-bobsnail.html" : "");
   const b = page.locator(isMobile ? "[data-place]" : ".hero-3d");
@@ -153,7 +153,7 @@ test("the camera button is in sight at once on a phone, the yellow button of the
   if (isMobile) await b.click().then(() => expect(page.locator("[data-hint]")).toBeVisible());
 });
 
-test("phone: the yellow button of the home page comes before the order form", async ({ page, isMobile }) => {
+test("phone: the green button of the home page comes before the order form", async ({ page, isMobile }) => {
   test.skip(!isMobile, "phone only");
   await page.goto("");
   const [b, form] = await Promise.all([page.locator(".hero-3d-phone").boundingBox(), page.locator("#order").boundingBox()]);
