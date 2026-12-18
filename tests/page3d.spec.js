@@ -1,4 +1,4 @@
-// «3D до друку» (owner 2026-12-18): stages, 3D, the camera link of iPhone and Android, the link to send, what a messenger shows.
+// «3D до друку» (owner 2026-12-18): only the printed stand, 3D, the camera link of iPhone and Android, the link to send, what a messenger shows.
 import { existsSync, readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
@@ -16,7 +16,7 @@ const iphone = (page) =>
 
 test("every page has its files, its share picture and its own address", async ({}, info) => {
   test.skip(info.project.name !== "desktop", "files are the same for every profile");
-  for (const s of STANDS) for (const v of ["", "-plain"]) for (const e of ["glb", "usdz", "jpg"]) expect(existsSync(`${DIST}/3d/${s}${v}.${e}`), `${s}${v}.${e}`).toBe(true);
+  for (const s of STANDS) for (const e of ["glb", "usdz", "jpg"]) expect(existsSync(`${DIST}/3d/${s}.${e}`), `${s}.${e}`).toBe(true);
   for (const [lang, dir] of [["uk", ""], ["cs", "cs/"], ["en", "en/"]]) {
     for (const p of PAGES) {
       const html = readFileSync(`${DIST}/${dir}${p}.html`, "utf8");
@@ -57,25 +57,34 @@ test("the menu and the 3D section of the home page lead here", async ({ page, is
   await expect(page.locator("h1")).toBeVisible();
 });
 
-test("the stage switch changes the stand, 3D loads both", async ({ page, isMobile }) => {
+test("only the printed stand: no stage switch, 3D loads it", async ({ page, isMobile }) => {
+  const glb = page.waitForResponse((r) => r.url().endsWith("/3d/jacobs.glb"));
   await page.goto("3d-jacobs.html");
+  await expect(page.locator("[data-stage]")).toHaveCount(0);
+  await expect(page.locator(".sp-about")).toContainText("до друку");
   if (isMobile) await page.locator("[data-turn]").click();
-  const canvas = page.locator("[data-view] canvas");
-  await expect(canvas).toBeVisible({ timeout: 20_000 });
-  const plain = page.waitForResponse((r) => r.url().endsWith("/3d/jacobs-plain.glb"));
-  await page.locator("[data-stage='0']").click();
-  expect((await plain).status()).toBe(200);
-  await expect(page.locator("[data-stage='0']")).toHaveAttribute("aria-pressed", "true");
-  await expect(canvas).toHaveCount(1);
+  expect((await glb).status()).toBe(200);
+  await expect(page.locator("[data-view] canvas")).toHaveCount(1, { timeout: 20_000 });
   await expect(page.locator("[data-view] img")).toBeHidden({ timeout: 20_000 });
 });
 
-test("quick changes of the stage end with one 3D view", async ({ page, isMobile }) => {
-  await page.goto("3d.html");
-  if (isMobile) await page.locator("[data-turn]").click();
-  for (const i of [0, 1, 0, 1, 0]) await page.locator(`[data-stage='${i}']`).click();
-  await expect(page.locator("[data-view] img")).toBeHidden({ timeout: 20_000 });
-  await expect(page.locator("[data-view] canvas")).toHaveCount(1);
+test("phone: «turn in 3D» brings the 3D into sight and says how to turn it", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "phone only");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("cs/3d-bobsnail.html");
+  const turn = page.locator("[data-turn]");
+  await turn.scrollIntoViewIfNeeded();
+  await turn.click();
+  const view = page.locator("[data-view]");
+  await expect(view.locator("canvas")).toBeVisible({ timeout: 20_000 });
+  await expect(view).toBeInViewport({ ratio: 0.6 });
+  await expect(page.locator(".sp-state")).toHaveText("↔ Táhněte prstem do strany");
+  const box = await view.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + 80, box.y + box.height / 2, { steps: 5 });
+  await page.mouse.up();
+  await expect(page.locator(".sp-state")).toBeHidden();
 });
 
 test("3D that does not load leaves the picture and says so", async ({ page, isMobile }) => {
@@ -90,8 +99,7 @@ test("iPhone: the tip pops up first, its button opens the camera file of the cho
   test.skip(!isMobile, "phone only");
   await iphone(page);
   await page.goto("cs/3d-alpro.html");
-  for (const [i, name] of [[1, "alpro"], [0, "alpro-plain"]]) {
-    await page.locator(`[data-stage='${i}']`).click();
+  for (const name of ["alpro"]) {
     await page.locator("[data-place]").click();
     await expect(page.locator("[data-hint]")).toBeVisible();
     const go = page.locator("[data-go]");
@@ -162,4 +170,6 @@ test("phone: the green button of the home page comes before the order form", asy
   const [b, form] = await Promise.all([page.locator(".hero-3d-phone").boundingBox(), page.locator("#order").boundingBox()]);
   expect(b.y + b.height).toBeLessThanOrEqual(form.y);
   await expect(page.locator(".hero-3d-phone")).toBeInViewport({ ratio: 0.99 });
+  await expect(page.locator(".hero-3d-phone")).toContainText("через камеру телефона");
+  await expect(page.locator("#mockup .mockup-3d-note")).toContainText("у справжньому розмірі");
 });

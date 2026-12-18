@@ -399,7 +399,7 @@ function home(c, lang) {
           .join("")}</p>
         <h1 class="split">${words(c.hero.title)}</h1>
         <p class="lead hero-in" style="--i:3">${esc(c.hero.lead)}</p>
-        <a class="button button-3d hero-3d-phone" href="3d.html">${ICON_AR}${esc(c.stand3d.place)}</a>
+        <a class="button button-3d hero-3d-phone" href="3d.html">${ICON_AR}<span>${esc(c.stand3d.phoneCta)}<small>${esc(c.stand3d.phoneSub)}</small></span></a>
         ${orderForm(c)}
       </div>
       <div class="hero-visual">
@@ -500,6 +500,7 @@ function home(c, lang) {
         <p>${esc(c.mockup.text)}</p>
         <ul class="check-list">${points}</ul>
         <a class="button button-3d" href="3d.html">${ICON_AR}${esc(c.stand3d.cta)}</a>
+        <p class="mockup-3d-note">${esc(c.stand3d.mockupNote)}</p>
       </div>
       <div class="mockup-stage reveal">${dieline}</div>
     </section>

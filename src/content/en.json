@@ -490,21 +490,12 @@
     "cta": "Place a stand in your store",
     "title": "See the stand <em>before it is printed</em>",
     "lead": "This is a POSMTRADE demo. Choose a stand, turn it around and place it in your store through your phone camera — in real size.",
-    "stages": [
-      [
-        "At the start",
-        "The plain cardboard structure: shape, shelves and dimensions."
-      ],
-      [
-        "Before print",
-        "The same stand with the brand artwork. This is what you approve before print."
-      ]
-    ],
-    "stagesLabel": "Stage of the stand",
+    "about": "The stand with the brand artwork — the version you approve for print.",
     "choose": "Choose a stand",
     "size": "Dimensions",
     "place": "Place in the store",
     "turn": "Turn in 3D",
+    "drag": "↔ Drag sideways to turn",
     "loading": "Loading 3D…",
     "failed": "3D did not load, this is a picture of the stand.",
     "other": "This browser cannot open the camera. Copy the link and open it in Safari.",
@@ -556,6 +547,9 @@
     "safeCall": "Not sure? Call us:",
     "order": "I want a stand like this",
     "heroPhone": "Open the page on your phone — or send the link",
+    "phoneCta": "Place the stand in your store with your phone camera",
+    "phoneSub": "Real size. No login, no sign-up.",
+    "mockupNote": "Open it on your phone and put the stand where it will stand — at real size.",
     "pcTitle": "Open it on your phone and the stand is in your store",
     "pcSteps": [
       "Scan the code with your phone or send the link.",

@@ -15,7 +15,7 @@ for (const lang of ["uk", "cs", "en"]) {
   const c = JSON.parse(file(`src/content/${lang}.json`));
   for (const page of pages3d) {
     const stand = standOf(c, page);
-    const shown = stand ? [[`${stand.key}-plain`, c.stand3d.stages[0][0]], [stand.key, c.stand3d.stages[1][0]]] : STANDS.map((k) => [k, ""]);
+    const shown = stand ? [[stand.key, ""]] : STANDS.map((k) => [k, ""]);
     await p.setContent(`<style>${faces}*{box-sizing:border-box;margin:0}body{width:1200px;height:630px;display:grid;grid-template-columns:500px 1fr;gap:24px;align-items:center;padding:44px 48px;background:linear-gradient(135deg,#f4fbff,#dff4fd);font-family:M;color:#0b2540}
       .logo{height:44px;margin-bottom:38px}h1{font-size:${stand ? 62 : 54}px;line-height:1.1;font-weight:800}p{font-size:29px;line-height:1.35;margin-top:24px;color:#31506a}
       .r{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:14px;height:100%;background:#fff;border-radius:28px;padding:20px 14px}figure{display:flex;flex-direction:column;min-width:0;min-height:0}figure img{flex:1;min-height:0;width:100%;object-fit:cover}figcaption{text-align:center;font-size:24px;font-weight:700}</style>

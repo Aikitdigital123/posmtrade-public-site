@@ -490,21 +490,12 @@
     "cta": "Postavit stojan ve své prodejně",
     "title": "Stojan uvidíte <em>ještě před tiskem</em>",
     "lead": "Toto je ukázka POSMTRADE. Vyberte stojan, otočte si ho a postavte ve své prodejně přes kameru telefonu — ve skutečné velikosti.",
-    "stages": [
-      [
-        "Na začátku",
-        "Čistá konstrukce z kartonu: tvar, police a rozměry."
-      ],
-      [
-        "Před tiskem",
-        "Stejný stojan s grafikou značky. Ten schvalujete před tiskem."
-      ]
-    ],
-    "stagesLabel": "Fáze stojanu",
+    "about": "Stojan s grafikou značky — takový, jaký schvalujete před tiskem.",
     "choose": "Vyberte stojan",
     "size": "Rozměry",
     "place": "Postavit v prodejně",
     "turn": "Otočit ve 3D",
+    "drag": "↔ Táhněte prstem do strany",
     "loading": "Načítání 3D…",
     "failed": "3D se nenačetlo, toto je obrázek stojanu.",
     "other": "Tento prohlížeč neumí otevřít kameru. Zkopírujte odkaz a otevřete ho v Safari.",
@@ -556,6 +547,9 @@
     "safeCall": "Nejste si jistí? Zavolejte nám:",
     "order": "Chci takový stojan",
     "heroPhone": "Otevřete stránku na telefonu — nebo pošlete odkaz",
+    "phoneCta": "Postavte si stojan ve své prodejně přes kameru telefonu",
+    "phoneSub": "Ve skutečné velikosti. Bez přihlášení a registrace.",
+    "mockupNote": "Otevřete na telefonu a postavte stojan tam, kde bude stát — ve skutečné velikosti.",
     "pcTitle": "Otevřete na telefonu a stojan bude ve vaší prodejně",
     "pcSteps": [
       "Naskenujte kód telefonem nebo pošlete odkaz.",

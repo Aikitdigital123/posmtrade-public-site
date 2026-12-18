@@ -4772,8 +4772,9 @@ h1 { font-weight: 700; letter-spacing: -0.024em; line-height: 1.06; }
 .button-3d svg { flex: none; width: 22px; height: 22px; }
 /* computer: says that it works on a phone; phone: one button above the order form */
 .button.hero-3d { display: none; }
-.hero-3d small { display: block; margin-top: 1px; font-size: 0.78rem; font-weight: 500; }
-.button.hero-3d-phone { display: flex; width: fit-content; max-width: 100%; margin: 18px 0; font-size: 0.95rem; }
+.hero-3d small, .hero-3d-phone small { display: block; margin-top: 1px; font-size: 0.78rem; font-weight: 500; }
+.button.hero-3d-phone { display: flex; justify-content: flex-start; width: 100%; margin: 18px 0; padding-block: 10px; font-size: 1rem; line-height: 1.25; text-align: left; }
+.mockup-3d-note { margin: 10px 0 0; max-width: 46ch; color: var(--muted); font-size: 0.92rem; }
 /* computer: in the free space above the stand, so the stand and its controls stay where they were */
 @media (min-width: 921px) {
   .button.hero-3d { display: flex; width: max-content; max-width: 100%; position: absolute; bottom: calc(100% + 12px); left: 50%; transform: translateX(-50%); margin: 0; line-height: 1.25; font-size: 0.95rem; }

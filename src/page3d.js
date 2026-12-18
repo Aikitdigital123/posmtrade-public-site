@@ -1,4 +1,4 @@
-// «3D до друку»: the stage switch, turning in 3D, the phone camera (Quick Look on iPhone, Scene Viewer on Android), the link.
+// «3D до друку»: turning in 3D, the phone camera (Quick Look on iPhone, Scene Viewer on Android), the link.
 import "./styles/page3d.css";
 
 const root = document.querySelector("[data-stand-page]");
@@ -9,7 +9,7 @@ const picture = view.querySelector("img");
 const state = view.querySelector(".sp-state");
 const hint = $("[data-hint]");
 const go = $("[data-go]");
-const file = (ext) => `${import.meta.env.BASE_URL}3d/${d.key}${stage ? "" : "-plain"}.${ext}`;
+const file = (ext) => `${import.meta.env.BASE_URL}3d/${d.key}.${ext}`;
 
 // "other" = an iPhone or iPad browser that cannot open AR (an app's built-in browser)
 function phoneKind() {
@@ -25,7 +25,6 @@ function phoneKind() {
 const phone = phoneKind();
 const camera = phone === "iphone" || phone === "android";
 
-let stage = 1;
 let viewer = null; // { stop } of the running 3D
 let turn = 0; // the latest request wins when somebody taps quickly
 
@@ -62,6 +61,13 @@ async function spin() {
   picture.hidden = false;
   $("[data-turn]").hidden = true;
   say(d.loading);
+  // on a phone the 3D window sits above the button: bring it into sight, or the tap looks like it did nothing (owner 2026-12-18)
+  if (phone !== "computer") {
+    const r = view.getBoundingClientRect();
+    if (r.top < 0 || r.bottom > innerHeight) {
+      view.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    }
+  }
   let next = null;
   try {
     const { startViewer } = await import("./viewer3d.js");
@@ -77,18 +83,11 @@ async function spin() {
   if (mine !== turn) return next.stop();
   viewer = next;
   picture.hidden = true;
-  say("");
+  if (phone === "computer") return say("");
+  say(d.drag); // the tip goes away with the first touch
+  view.addEventListener("pointerdown", () => mine === turn && say(""), { once: true });
 }
 
-document.querySelectorAll("[data-stage]").forEach((b, _i, all) =>
-  b.addEventListener("click", () => {
-    stage = Number(b.dataset.stage);
-    all.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-    $("[data-about]").textContent = d.stages[stage];
-    if (viewer || $("[data-turn]").hidden) spin();
-    else still();
-  }),
-);
 $("[data-turn]").addEventListener("click", spin);
 
 if (camera) {

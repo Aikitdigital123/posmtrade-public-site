@@ -1,6 +1,6 @@
-// The page «3D до друку» (owner 2026-12-18): the stand at the start (plain board) and before print (with artwork), turned in 3D
-// and placed in the shop through the phone camera. 3d.html is the choice, 3d-<key>.html the link for one stand with its own
-// preview in messengers. Files: public/3d/<key>.{glb,usdz,jpg} and <key>-plain.*; texts: `stand3d` in src/content/<lang>.json.
+// The page «3D до друку» (owner 2026-12-18): the stand with its artwork, turned in 3D and placed in the shop through the phone
+// camera (the plain-board stage was dropped by the owner the same day; <key>-plain.* stay in public/3d, unused). 3d.html is the choice, 3d-<key>.html the link for one stand with its own
+// preview in messengers. Files: public/3d/<key>.{glb,usdz,jpg}; texts: `stand3d` in src/content/<lang>.json.
 import QRCode from "qrcode";
 
 // a phone camera frame with a box in it: the sign of the 3D page on every button that leads to the camera
@@ -27,7 +27,7 @@ export function stand3dPage({ c, page, url, host, phone, esc, words }) {
     .map((p) => `<a href="3d-${p.key}.html"${p.key === stand.key ? ' aria-current="true"' : ""}><img src="/3d/${p.key}.jpg" alt="" width="480" height="640"><span>${esc(p.name)}</span></a>`)
     .join("");
   // texts the script needs
-  const data = { key: stand.key, name: stand.name, url, shareText, hintTitle: t.hintTitle, bannerSub: t.bannerSub, bannerClose: t.bannerClose, loading: t.loading, failed: t.failed, copied: t.copied, stages: t.stages.map((s) => s[1]) };
+  const data = { key: stand.key, name: stand.name, url, shareText, hintTitle: t.hintTitle, bannerSub: t.bannerSub, bannerClose: t.bannerClose, loading: t.loading, failed: t.failed, copied: t.copied, drag: t.drag };
   return `
   <main class="stand-page" id="content">
     <div class="stand-head reveal">
@@ -43,8 +43,7 @@ export function stand3dPage({ c, page, url, host, phone, esc, words }) {
           <h2>${esc(stand.name)}</h2>
           <p class="sp-size">${esc(t.size)}: ${esc(stand.size)}</p>
         </div>
-        <div class="sp-stages" role="group" aria-label="${esc(t.stagesLabel)}">${t.stages.map(([name], i) => `<button type="button" data-stage="${i}" aria-pressed="${i === 1}"><b aria-hidden="true">${i + 1}</b>${esc(name)}</button>`).join("")}</div>
-        <p class="sp-about" data-about aria-live="polite">${esc(t.stages[1][1])}</p>
+        <p class="sp-about">${esc(t.about)}</p>
         <button class="button button-3d sp-place" type="button" data-place hidden>${ICON_AR}${esc(t.place)}</button>
         <p class="sp-other" data-no-ar role="status" hidden>${esc(t.noAr)}</p>
         <button class="button ghost sp-turn" type="button" data-turn hidden>${esc(t.turn)}</button>
