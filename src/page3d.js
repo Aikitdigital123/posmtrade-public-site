@@ -30,8 +30,9 @@ let turn = 0; // the latest request wins when somebody taps quickly
 
 function cameraLink() {
   if (phone === "iphone") {
-    // the banner button stays on the screen and leaves the camera; the tip is the only text we can show inside it
-    const banner = { callToAction: d.bannerClose, checkoutTitle: `⚠️ ${d.hintTitle}`, checkoutSubtitle: d.bannerSub };
+    // the banner button stays on the screen and leaves the camera; the tip is the only text we can show inside it.
+    // Quick Look banners take text only: a calm 👆 instead of the yellow warning sign (owner 2026-12-18)
+    const banner = { callToAction: d.bannerClose, checkoutTitle: `👆 ${d.hintTitle}`, checkoutSubtitle: d.bannerSub };
     return `${file("usdz")}#${Object.entries(banner).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join("&")}`;
   }
   const query = new URLSearchParams({ file: new URL(file("glb"), location.href).href, mode: "ar_preferred", title: d.name });

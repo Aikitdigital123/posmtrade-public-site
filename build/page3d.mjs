@@ -68,7 +68,7 @@ export function stand3dPage({ c, page, url, host, phone, esc, words }) {
     </section>
     <dialog class="sp-hint" data-hint aria-labelledby="sp-hint-title">
       <button class="sp-hint-close" type="button" data-hint-close aria-label="${esc(t.hintClose)}">×</button>
-      <span class="sp-hint-mark" aria-hidden="true">!</span>
+      <svg class="sp-hint-icon" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="#e3f4fd"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M9 15h13M9 15l4-4M9 15l4 4M55 15H42M55 15l-4-4M55 15l-4 4" stroke="#0f7a55" stroke-width="3"/><path transform="translate(15.5 21) scale(1.4)" d="M22 14a8 8 0 0 1-8 8M18 11v-1a2 2 0 0 0-4 0M14 10V9a2 2 0 0 0-4 0v1M10 9.5V4a2 2 0 0 0-4 0v10M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" stroke="#0a6fb0" stroke-width="1.9"/></g></svg>
       <h2 id="sp-hint-title">${esc(t.hintTitle)}</h2>
       <p>${esc(t.hintText)}</p>
       <a class="button button-3d" data-go href="#"><img src="/3d/${stand.key}.jpg" alt="">${esc(t.hintGo)}</a>

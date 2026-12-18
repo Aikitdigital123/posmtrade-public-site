@@ -180,7 +180,8 @@ Report, measurements, screenshots and videos: `~/Data/Posmtrade/Navrhy/codex-opt
   front of the back wall – pale tabs seen from below. `ar_stojan.py` removes them (`drop_shelf_flaps`, line «FLAPS» in its output);
   Bob Snail from `Dilna/0626_Display_BobSnail_Stac/render/model_tisk.glb`, Jacobs from `zlata-sada/lab/work/0425_Display_Jacobs/render/model_sales.glb`.
   Look at a low view of every new stand before it goes on the site.
-- The yellow «!» tip before the camera and the close button in the iPhone banner are the owner's decisions – keep them.
+- The tip before the camera (a finger moving the stand – owner 2026-12-18 replaced the yellow «!», it must not look like a warning) and the close button in the iPhone banner
+  (title «👆 …», no warning sign) are the owner's decisions – keep them.
 - Buttons to the camera are calm green and small, no pulse; the menu item looks like the others (owner 2026-12-18: yellow was too much).
 - Owner 2026-12-18 (evening): «Otočit ve 3D» above, the green «Postavit v reálném světě» under it; every green camera button ends with the
   pressing hand `ICON_TAP` (so it reads as a button). Wording never «in your shop»: the buyers are brands and distributors, not shop owners –
