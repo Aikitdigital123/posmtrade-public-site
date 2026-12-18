@@ -176,6 +176,10 @@ Report, measurements, screenshots and videos: `~/Data/Posmtrade/Navrhy/codex-opt
 - New stand: only one that is already public in `projects.showcase`. Printed files come from
   `mail-orchestrator/tools/ar_stojan.py`; plain ones from `build/plain-stand.py` and then `ar_stojan.py` (`<key>-plain`). Add the key to
   `STANDS` in `build/page3d.mjs`, run `node build/og-3d.mjs` (share pictures; also after a text change), then `npm run check` and `npm test`.
+- Shelf flaps (owner 2026-12-18, photo in AR): the assembled Dílna models hang the shelves' locking flaps under each shelf in
+  front of the back wall – pale tabs seen from below. `ar_stojan.py` removes them (`drop_shelf_flaps`, line «FLAPS» in its output);
+  Bob Snail from `Dilna/0626_Display_BobSnail_Stac/render/model_tisk.glb`, Jacobs from `zlata-sada/lab/work/0425_Display_Jacobs/render/model_sales.glb`.
+  Look at a low view of every new stand before it goes on the site.
 - The yellow «!» tip before the camera and the close button in the iPhone banner are the owner's decisions – keep them.
 - Buttons to the camera are calm green and small, no pulse; the menu item looks like the others (owner 2026-12-18: yellow was too much).
 - Owner 2026-12-18 (evening): «Otočit ve 3D» above, the green «Postavit v reálném světě» under it; every green camera button ends with the
