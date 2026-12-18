@@ -38,7 +38,7 @@ test("home page: DOM size, images, first-load bytes, LCP and CLS within budget (
     // bytes of the page and everything it loaded by itself (local server: not compressed)
     bytes: [...performance.getEntriesByType("navigation"), ...performance.getEntriesByType("resource")].reduce((s, e) => s + e.decodedBodySize, 0) }));
   console.log(`budget ${isMobile ? "mobile" : "desktop"}:`, JSON.stringify({ ...m, kB: kb(m.bytes) }));
-  expect(m.dom, "DOM elements").toBeLessThanOrEqual(3050);
+  expect(m.dom, "DOM elements").toBeLessThanOrEqual(3350); // +15 assistant cards 2026-12-18 (owner: 25 assistants)
   expect(m.imgs, "images").toBeLessThanOrEqual(17);
   expect(kb(m.bytes), "first-load kB").toBeLessThanOrEqual(isMobile ? 560 : 600);
   expect(m.lcp, "LCP ms (lab)").toBeLessThanOrEqual(1500);

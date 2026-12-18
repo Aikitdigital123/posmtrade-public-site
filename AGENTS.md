@@ -109,7 +109,7 @@ Live since 2026-12-11 (commit after tag `pred-variantou-d`). The rules live at t
 - One radius/spacing scale: radius 22 / 12 px, gaps 16 / 24 / 48 px, inner padding 28 px; no box inside a box,
   no outline numerals, no glow under buttons.
 - Figures: an open row with hairlines (phone: one per row, number left, label right). About, FAQ and contacts are
-  ruled lists, not cards. Products 2 (phone) / 3 (desktop) visible, assistants 5 on desktop, the rest behind «show all»; on a phone all ten assistants are a compact list whose rows open their text (owner 2026-12-11, §5c).
+  ruled lists, not cards. Products 2 (phone) / 3 (desktop) visible, assistants 5 on desktop, the rest behind «show all»; on a phone the first ten assistants are a compact list whose rows open their text, the rest behind «show all» (owner 2026-12-11, §5c; 25 assistants since 2026-12-18).
 - Phone hero: order form first, the 3D stand after it (Marina 2026-12-10, tested in `order.spec.js`).
 - Colours, gradients, animations, 3D stand, product drawings, logo and content were not changed by variant D.
 - Instant rollback: `git revert <variant D commit>` or redeploy the tag `pred-variantou-d` (previous live version).
@@ -178,6 +178,13 @@ Report, measurements, screenshots and videos: `~/Data/Posmtrade/Navrhy/codex-opt
   `STANDS` in `build/page3d.mjs`, run `node build/og-3d.mjs` (share pictures; also after a text change), then `npm run check` and `npm test`.
 - The yellow «!» tip before the camera and the close button in the iPhone banner are the owner's decisions – keep them.
 - Buttons to the camera are calm green and small, no pulse; the menu item looks like the others (owner 2026-12-18: yellow was too much).
+- Owner 2026-12-18 (evening): «Otočit ve 3D» above, the green «Postavit v reálném světě» under it; every green camera button ends with the
+  pressing hand `ICON_TAP` (so it reads as a button). Wording never «in your shop»: the buyers are brands and distributors, not shop owners –
+  say «in the real world» / «anywhere around you». Under the folding hero stand a small line says it is a demo of the company's product (`hero.demo`).
+- Share previews (owner: must look professional in every messenger – iMessage, WhatsApp, Viber, Telegram, Messenger, Signal, LinkedIn, Slack…):
+  `build/og-3d.mjs` cuts the white margins off the stand pictures; every `og:image` carries `?v=<sha1 of the file>` so messengers that cache
+  previews per address show a new picture; `og:image:type/secure_url/alt`, `twitter:image:alt`; `apple-touch-icon.png` (180, logo on white –
+  a transparent icon turns black-cornered on iOS), `icon-192/512.png` + `site.webmanifest`.
 - These pages alone allow `blob:` in the security policy (three.js reads pictures inside a 3D file that way).
 
 - Android: if the page was not left within 5 s after the camera button, a question («did the camera not open?») appears; it hides when
@@ -199,3 +206,6 @@ Report, measurements, screenshots and videos: `~/Data/Posmtrade/Navrhy/codex-opt
   `GOOGLE_OAUTH_NEXT_STEPS.md`; plan in `ROADMAP.md`.
 - Company facts (what we make, numbers) come from the owner or Marina. Numbers on the site:
   «1 800+ projects since 2021» (owner 2026-12-11; per-year numbers in `site.json`) – update when they say so.
+  2026-12-18 (owner: «update all values»): 25 digital assistants (the console registry `mail-orchestrator/src/mail_orchestrator/console/agents.py`
+  without the private school assistant and with the company memory), 2026 = 370 projects from the fresh Vizualchik index
+  (`~/Data/Posmtrade/Vizual/vizual.db`, built 2026-12-17; `projekty.db` was last rebuilt 2026-11-22); 1 806 in total, so «1 800+» stays.

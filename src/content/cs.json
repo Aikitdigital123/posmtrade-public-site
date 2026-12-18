@@ -40,7 +40,8 @@
       "Nasazujeme hlavičku",
       "Rozkládáme zboží na police",
       "Stojan je hotový"
-    ]
+    ],
+    "demo": "Ukázka, jak funguje produkt POSMTRADE"
   },
   "stats": [
     {
@@ -54,7 +55,7 @@
       "label": "kroků — od briefu po doručení"
     },
     {
-      "value": 10,
+      "value": 25,
       "suffix": "",
       "label": "digitálních pomocníků v provozu"
     }
@@ -332,6 +333,81 @@
         "icon": "vchasnyk",
         "title": "Oběh dokladů",
         "text": "Hlídají elektronické doklady a jejich podpisy."
+      },
+      {
+        "icon": "technobro",
+        "title": "Technická podpora",
+        "text": "Odpoví na technické dotazy výroby: stroje, údržba, poruchy."
+      },
+      {
+        "icon": "bukhtyk",
+        "title": "Platby klientů",
+        "text": "Přiřadí přijaté platby z výpisu banky ke správným projektům."
+      },
+      {
+        "icon": "konstruktor",
+        "title": "Konstrukce",
+        "text": "Přečtou výkres a popíšou díly, rozměry a materiál."
+      },
+      {
+        "icon": "montaznik",
+        "title": "Montáž",
+        "text": "Navrhnou postup kompletace stojanu podle dílů na skladě."
+      },
+      {
+        "icon": "prizmyk",
+        "title": "Kalkulace",
+        "text": "Z výkresu připraví návrh kalkulace výroby."
+      },
+      {
+        "icon": "videografik",
+        "title": "Videa",
+        "text": "Z 3D modelu připraví video stojanu pro prezentaci."
+      },
+      {
+        "icon": "sajtik",
+        "title": "Web",
+        "text": "Udržují firemní web: změna, kontrola a zveřejnění až po schválení."
+      },
+      {
+        "icon": "nyshporka",
+        "title": "Vyhledávání",
+        "text": "Najdou dokument nebo údaj kdekoli ve firemních datech."
+      },
+      {
+        "icon": "tendernyk",
+        "title": "Tendry",
+        "text": "Každý den vyberou nové veřejné zakázky, které se hodí k naší výrobě."
+      },
+      {
+        "icon": "kontroler",
+        "title": "Pravidelné kontroly",
+        "text": "Spouští kontroly podle plánu a hlídají, aby se nic nevynechalo."
+      },
+      {
+        "icon": "statystyka",
+        "title": "Statistika",
+        "text": "Jednou měsíčně připraví přehled výsledků firmy."
+      },
+      {
+        "icon": "resolver",
+        "title": "Nestandardní případy",
+        "text": "Převezmou případ, který běžný postup nevyřeší, a dotáhnou ho do konce."
+      },
+      {
+        "icon": "svitlo",
+        "title": "Elektřina",
+        "text": "Hlídají plánované výpadky proudu a výrobu upozorní předem."
+      },
+      {
+        "icon": "whatsapp",
+        "title": "Zprávy",
+        "text": "Doručí upozornění kolegům přes WhatsApp."
+      },
+      {
+        "icon": "dovidnyk",
+        "title": "Firemní paměť",
+        "text": "Uchovávají znalosti firmy, aby je ostatní pomocníci měli po ruce."
       }
     ],
     "cta": {
@@ -487,13 +563,13 @@
     "call": "Nebo zavolejte:"
   },
   "stand3d": {
-    "cta": "Postavit stojan ve své prodejně",
+    "cta": "Postavit stojan v reálném světě",
     "title": "Stojan uvidíte <em>ještě před tiskem</em>",
-    "lead": "Toto je ukázka POSMTRADE. Vyberte stojan, otočte si ho a postavte ve své prodejně přes kameru telefonu — ve skutečné velikosti.",
+    "lead": "Toto je ukázka POSMTRADE. Vyberte stojan, otočte si ho ve 3D a postavte ho přes kameru telefonu kamkoli kolem sebe — ve skutečné velikosti.",
     "about": "Stojan s grafikou značky — takový, jaký schvalujete před tiskem.",
     "choose": "Vyberte stojan",
     "size": "Rozměry",
-    "place": "Postavit v prodejně",
+    "place": "Postavit v reálném světě",
     "turn": "Otočit ve 3D",
     "drag": "↔ Táhněte prstem do strany",
     "loading": "Načítání 3D…",
@@ -515,10 +591,10 @@
     "share": "Poslat odkaz",
     "copied": "Odkaz zkopírován",
     "shareNote": "Pošlete kolegovi, klientovi nebo známému. Uvidí název, obrázek stojanu a vysvětlení, o co jde.",
-    "shareOne": "3D stojan {name} od POSMTRADE. Otevřete na telefonu a postavte si ho ve své prodejně přes kameru. Bez přihlášení a registrace.",
-    "shareAll": "3D stojany POSMTRADE: vyberte si a postavte stojan ve své prodejně přes kameru telefonu. Bez přihlášení a registrace.",
+    "shareOne": "3D stojan {name} od POSMTRADE. Otevřete na telefonu a postavte si ho přes kameru v reálném světě, ve skutečné velikosti. Bez přihlášení a registrace.",
+    "shareAll": "3D stojany POSMTRADE: vyberte si stojan a postavte ho přes kameru telefonu v reálném světě. Bez přihlášení a registrace.",
     "metaOne": "{name}: stojan ve 3D od POSMTRADE",
-    "metaAll": "Stojan ve vaší prodejně ještě před tiskem — POSMTRADE",
+    "metaAll": "Stojan v reálném světě ještě před tiskem — POSMTRADE",
     "getTitle": "Co dostanete před tiskem",
     "get": [
       [
@@ -530,8 +606,8 @@
         "Vnější rozměry stojanu a užitečné rozměry polic pro vaše zboží."
       ],
       [
-        "Zkoušku v prodejně",
-        "Stojan si přes telefon postavíte tam, kde bude stát."
+        "Zkoušku na místě",
+        "Přes telefon stojan postavíte kamkoli ve skutečné velikosti — třeba vedle regálu nebo na schůzce s obchodním řetězcem."
       ],
       [
         "Schválení",
@@ -547,13 +623,13 @@
     "safeCall": "Nejste si jistí? Zavolejte nám:",
     "order": "Chci takový stojan",
     "heroPhone": "Otevřete stránku na telefonu — nebo pošlete odkaz",
-    "phoneCta": "Postavte si stojan ve své prodejně přes kameru telefonu",
+    "phoneCta": "Postavte stojan v reálném světě přes kameru telefonu",
     "phoneSub": "Ve skutečné velikosti. Bez přihlášení a registrace.",
-    "mockupNote": "Otevřete na telefonu a postavte stojan tam, kde bude stát — ve skutečné velikosti.",
-    "pcTitle": "Otevřete na telefonu a stojan bude ve vaší prodejně",
+    "mockupNote": "Otevřete na telefonu a postavte stojan přes kameru kamkoli kolem sebe — ve skutečné velikosti.",
+    "pcTitle": "Otevřete na telefonu a stojan uvidíte v reálném světě",
     "pcSteps": [
       "Naskenujte kód telefonem nebo pošlete odkaz.",
-      "Na telefonu klepněte na „Postavit v prodejně“.",
+      "Na telefonu klepněte na „Postavit v reálném světě“.",
       "Kamera ukáže stojan ve skutečné velikosti tam, kde stojíte."
     ],
     "noAr": "Kamera se neotevřela? Zkuste stránku otevřít v Chromu, nebo si stojan otočte tady ve 3D."

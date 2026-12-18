@@ -367,23 +367,17 @@ test.describe("illustrations", () => {
 });
 
 test.describe("content rules", () => {
-  test("assistants: ten drawn task cards, no photos, no internal names, a call to action", async ({ page, isMobile }) => {
+  test("assistants: 25 drawn task cards, no photos, no internal names, a call to action", async ({ page, isMobile }) => {
     for (const dir of ["", "cs/", "en/"]) {
       await page.goto(dir);
-      await expect(page.locator(".agent-card")).toHaveCount(10);
+      await expect(page.locator(".agent-card")).toHaveCount(25);
       await expect(page.locator(".agent-card img")).toHaveCount(0);
-      await expect(page.locator(".agent-card svg")).toHaveCount(10);
-      if (isMobile) {
-        // phone (2026-12-11, stage 2): all ten at once as a compact list, texts open with a tap (tests/layout.spec.js)
-        await expect(page.locator(".agent-card:visible")).toHaveCount(10);
-        await expect(page.locator(".agents-toggle")).toBeHidden();
-      } else {
-        // desktop: one row only, the rest behind «show all» (owner 2026-12-11)
-        await expect(page.locator(".agent-card:visible")).toHaveCount(5);
-        await page.locator(".agents-toggle").click();
-        await expect(page.locator(".agents-toggle")).toHaveAttribute("aria-expanded", "true");
-        await expect(page.locator(".agent-card:visible")).toHaveCount(10);
-      }
+      await expect(page.locator(".agent-card svg")).toHaveCount(25);
+      // phone: ten compact rows (texts open with a tap, tests/layout.spec.js); desktop: one row of five. The rest behind «show all» (2026-12-18)
+      await expect(page.locator(".agent-card:visible")).toHaveCount(isMobile ? 10 : 5);
+      await page.locator(".agents-toggle").click();
+      await expect(page.locator(".agents-toggle")).toHaveAttribute("aria-expanded", "true");
+      await expect(page.locator(".agent-card:visible")).toHaveCount(25);
       const text = await page.locator("#agents").innerText();
       expect(text).not.toMatch(/Галочк|Звітник|Наліпк|Halo[cč]k|Zvitnyk|Nalipk|Maket/u);
       await expect(page.locator(".agents-cta a[href='#contact']")).toBeVisible();

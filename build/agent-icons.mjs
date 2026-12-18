@@ -89,4 +89,123 @@ export const agentIcons = {
     `<path d="M24 20h28l10 10v40H24z"/><path d="M32 36h18M32 44h12"/>
      <g class="ai-move"><circle cx="62" cy="62" r="13" fill="#0b6a9e"/><path d="M62 55v8l5 3"/></g>`,
   ),
+  // technical support: wrench
+  technobro: badge(
+    "technobro",
+    "#ff9a3c",
+    "#c2410c",
+    `<path d="M58 24a12 12 0 0 0-14 16L24 60a5 5 0 0 0 7 7l20-20a12 12 0 0 0 16-14l-7 7-7-2-2-7z"/>
+     <circle class="ai-move" cx="27.5" cy="63.5" r="1.5"/>`,
+  ),
+  // client payments: coin into a folder
+  bukhtyk: badge(
+    "bukhtyk",
+    "#34d399",
+    "#047857",
+    `<path d="M20 40h20l5 6h31v26H20z"/>
+     <g class="ai-move"><circle cx="48" cy="28" r="10"/><path d="M48 23v10M45 26h5a2 2 0 0 1 0 4h-4"/></g>`,
+  ),
+  // drawings: set square and ruler
+  konstruktor: badge(
+    "konstruktor",
+    "#60a5fa",
+    "#1d4ed8",
+    `<path d="M22 72V24l48 48z"/><path d="M32 62V48l14 14z"/>
+     <path class="ai-move" d="M54 22l18 18M58 30l4-4M64 36l4-4"/>`,
+  ),
+  // assembly: two boxes and an arrow
+  montaznik: badge(
+    "montaznik",
+    "#a78bfa",
+    "#6d28d9",
+    `<path d="M20 50h24v22H20zM52 50h24v22H52z"/>
+     <path class="ai-move" d="M32 42V28h32v14M58 36l6 6 6-6"/>`,
+  ),
+  // costing: calculator
+  prizmyk: badge(
+    "prizmyk",
+    "#fbbf24",
+    "#b45309",
+    `<path d="M30 18h36v60H30z"/><path d="M36 26h24v12H36z"/>
+     <path class="ai-move" d="M38 48h2M48 48h2M58 48h2M38 58h2M48 58h2M58 58h2M38 68h2M48 68h12"/>`,
+  ),
+  // videos: play button on a screen
+  videografik: badge(
+    "videografik",
+    "#f472b6",
+    "#be185d",
+    `<path d="M18 28h60v40H18z"/><path d="M36 76h24"/>
+     <path class="ai-move" d="M43 38v20l16-10z"/>`,
+  ),
+  // website: browser window
+  sajtik: badge(
+    "sajtik",
+    "#38bdf8",
+    "#0369a1",
+    `<path d="M18 24h60v48H18zM18 34h60"/><path d="M24 29h2M30 29h2"/>
+     <path class="ai-move" d="M28 46h24M28 54h40M28 62h16"/>`,
+  ),
+  // search: magnifier over a sheet
+  nyshporka: badge(
+    "nyshporka",
+    "#94a3b8",
+    "#334155",
+    `<path d="M22 18h28l8 8v28M22 18v56h22"/>
+     <g class="ai-move"><circle cx="58" cy="60" r="10"/><path d="m65 67 9 9"/></g>`,
+  ),
+  // tenders: gavel
+  tendernyk: badge(
+    "tendernyk",
+    "#c084fc",
+    "#7e22ce",
+    `<path d="M22 74h32"/><path d="m44 30 12-12 14 14-12 12zM50 38 28 60"/>
+     <path class="ai-move" d="M62 64h12"/>`,
+  ),
+  // scheduled checks: calendar with a check
+  kontroler: badge(
+    "kontroler",
+    "#2dd4bf",
+    "#0f766e",
+    `<path d="M20 26h56v48H20zM20 38h56M34 20v12M62 20v12"/>
+     <path class="ai-move" d="m36 56 8 8 16-16"/>`,
+  ),
+  // statistics: rising line
+  statystyka: badge(
+    "statystyka",
+    "#818cf8",
+    "#4338ca",
+    `<path d="M22 20v54h54"/>
+     <path class="ai-move" d="m30 62 12-14 10 8 18-22M60 34h10v10"/>`,
+  ),
+  // exceptions: puzzle piece
+  resolver: badge(
+    "resolver",
+    "#fb7185",
+    "#be123c",
+    `<path d="M24 34h12a6 6 0 1 1 12 0h12v12a6 6 0 1 1 0 12v12H48a6 6 0 1 0-12 0H24V58a6 6 0 1 0 0-12z"/>
+     <circle class="ai-move" cx="42" cy="52" r="1.5"/>`,
+  ),
+  // power: lightning bolt
+  svitlo: badge(
+    "svitlo",
+    "#facc15",
+    "#a16207",
+    `<path class="ai-move" d="M52 16 30 52h16l-4 28 24-38H50z"/>`,
+  ),
+  // messages: speech bubble with a phone
+  whatsapp: badge(
+    "whatsapp",
+    "#4ade80",
+    "#15803d",
+    `<path d="M48 20a26 26 0 0 0-22 40l-4 14 14-4a26 26 0 1 0 12-50z"/>
+     <path class="ai-move" d="M40 38c0 10 8 18 18 18l3-5-6-3-3 2c-3-1-5-3-6-6l2-3-3-6z"/>`,
+  ),
+  // company memory: book
+  dovidnyk: badge(
+    "dovidnyk",
+    "#a3a3a3",
+    "#404040",
+    `<path d="M48 28c-8-6-18-6-26-4v46c8-2 18-2 26 4 8-6 18-6 26-4V24c-8-2-18-2-26 4zM48 28v46"/>
+     <path class="ai-move" d="M30 38h10M30 46h10M56 38h10M56 46h10"/>`,
+  ),
 };

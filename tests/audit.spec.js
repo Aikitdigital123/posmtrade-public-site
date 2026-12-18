@@ -193,7 +193,7 @@ test("share metadata, structured data and sitemap", async ({ page, request }) =>
   for (const l of LANGS) {
     await page.goto(l.dir);
     const meta = (sel) => page.locator(sel).first().getAttribute("content");
-    expect(await meta('meta[property="og:image"]')).toMatch(new RegExp(`/og/${l.lang}\\.jpg$`));
+    expect(await meta('meta[property="og:image"]')).toMatch(new RegExp(`/og/${l.lang}\\.jpg\\?v=[0-9a-f]{8}$`));
     expect(await meta('meta[name="twitter:card"]')).toBe("summary_large_image");
     expect(await meta('meta[property="og:type"]')).toBe("website");
     const img = await request.get(`og/${l.lang}.jpg`);

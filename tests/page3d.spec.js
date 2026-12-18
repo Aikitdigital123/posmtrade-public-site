@@ -20,7 +20,7 @@ test("every page has its files, its share picture and its own address", async ({
   for (const [lang, dir] of [["uk", ""], ["cs", "cs/"], ["en", "en/"]]) {
     for (const p of PAGES) {
       const html = readFileSync(`${DIST}/${dir}${p}.html`, "utf8");
-      expect(html).toContain(`<meta property="og:image" content="${SITE}og/${p}-${lang}.jpg">`);
+      expect(html).toMatch(new RegExp(`<meta property="og:image" content="${SITE.replace(/[.]/g, "\\.")}og/${p}-${lang}\\.jpg\\?v=[0-9a-f]{8}">`)); // ?v= = new picture, new preview
       expect(html).toContain(`<meta property="og:url" content="${SITE}${dir}${p}.html">`);
       expect(existsSync(`${DIST}/og/${p}-${lang}.jpg`)).toBe(true);
     }

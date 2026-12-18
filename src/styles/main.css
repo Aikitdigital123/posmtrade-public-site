@@ -1554,6 +1554,9 @@ main {
 }
 
 /* under the stand: the seven steps (a click jumps to one), pause/play and take apart/assemble */
+/* small line under the folding stand: it is a demo of what the company makes (owner 2026-12-18) */
+.stand-demo { margin: 6px 0 0; color: var(--muted); font-size: 0.78rem; text-align: center; }
+
 .stand-controls {
   position: absolute;
   z-index: 2;
@@ -4653,8 +4656,9 @@ h1 { font-weight: 700; letter-spacing: -0.024em; line-height: 1.06; }
 .agent-open { display: none; }
 @media (max-width: 640px) {
   .agent-grid { gap: 6px; }
+  /* 25 assistants since 2026-12-18: the first ten as rows, the rest behind «show all» like on the desktop */
   .agent-grid:not(.is-open) .agent-card:nth-child(n + 3) { display: grid; }
-  .agents-more { display: none; }
+  .agent-grid:not(.is-open) .agent-card:nth-child(n + 11) { display: none; }
   .agent-card {
     position: relative;
     grid-template-columns: 40px minmax(0, 1fr) 24px;
@@ -4770,6 +4774,9 @@ h1 { font-weight: 700; letter-spacing: -0.024em; line-height: 1.06; }
 .button.button-3d { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding-block: 8px; background: #0f7a55; color: #fff; text-align: center; box-shadow: none; }
 .button.button-3d:hover { background: #0b6446; color: #fff; }
 .button-3d svg { flex: none; width: 22px; height: 22px; }
+/* the pressing hand at the end: tells at first sight that the green box is a button (owner 2026-12-18) */
+.button-3d svg.tap { width: 26px; height: 26px; }
+.button.button-3d > span { flex: 0 1 auto; }
 /* computer: says that it works on a phone; phone: one button above the order form */
 .button.hero-3d { display: none; }
 .hero-3d small, .hero-3d-phone small { display: block; margin-top: 1px; font-size: 0.78rem; font-weight: 500; }

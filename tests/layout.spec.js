@@ -63,16 +63,16 @@ test("phone page is at least 15 % shorter than before (17 592 px at 390 px)", as
 });
 
 // ---------- Stage 2 (2026-12-11) ----------
-test("phone assistants: all ten names at once, a tap opens and closes the text; desktop shows the texts as before", async ({ page, isMobile }) => {
+test("phone assistants: ten names at once (the rest behind «show all»), a tap opens and closes the text; desktop shows the texts as before", async ({ page, isMobile }) => {
   await page.goto("");
   const rows = page.locator(".agent-card");
-  await expect(rows).toHaveCount(10);
+  await expect(rows).toHaveCount(25);
   if (!isMobile) {
     await expect(page.locator(".agent-open").first()).toBeHidden();
     await expect(page.locator("#agent-text-0")).toBeVisible();
     return;
   }
-  for (const r of await rows.all()) await expect(r.locator("h3")).toBeVisible();
+  for (const r of (await rows.all()).slice(0, 10)) await expect(r.locator("h3")).toBeVisible();
   const btn = page.locator(".agent-open").nth(2);
   const text = page.locator("#agent-text-2");
   await expect(text).toBeHidden();

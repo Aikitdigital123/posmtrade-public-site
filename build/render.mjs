@@ -1,12 +1,13 @@
 // Generates the HTML pages in pages/ from the texts in src/content/.
 // Texts are edited in src/content/<lang>.json and src/content/legal/; this file only builds the layout.
 // Run by `npm run dev` and `npm run build` automatically.
+import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { agentIcons } from "./agent-icons.mjs";
 import { icons } from "./icons.mjs";
-import { ICON_AR, pages3d, standOf, stand3dPage } from "./page3d.mjs";
+import { ICON_AR, ICON_TAP, pages3d, standOf, stand3dPage } from "./page3d.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const out = join(root, "pages");
@@ -399,11 +400,11 @@ function home(c, lang) {
           .join("")}</p>
         <h1 class="split">${words(c.hero.title)}</h1>
         <p class="lead hero-in" style="--i:3">${esc(c.hero.lead)}</p>
-        <a class="button button-3d hero-3d-phone" href="3d.html">${ICON_AR}<span>${esc(c.stand3d.phoneCta)}<small>${esc(c.stand3d.phoneSub)}</small></span></a>
+        <a class="button button-3d hero-3d-phone" href="3d.html">${ICON_AR}<span>${esc(c.stand3d.phoneCta)}<small>${esc(c.stand3d.phoneSub)}</small></span>${ICON_TAP}</a>
         ${orderForm(c)}
       </div>
       <div class="hero-visual">
-        <a class="button button-3d hero-3d" href="3d.html">${ICON_AR}<span>${esc(c.stand3d.cta)}<small>${esc(c.stand3d.heroPhone)}</small></span></a>
+        <a class="button button-3d hero-3d" href="3d.html">${ICON_AR}<span>${esc(c.stand3d.cta)}<small>${esc(c.stand3d.heroPhone)}</small></span>${ICON_TAP}</a>
         <div class="stand-stage" data-stand3d>
           <div class="stand3d" aria-hidden="true"></div>
           <ol class="stand-steps" aria-hidden="true">${c.hero.steps.map((t, i) => `<li><span>${i + 1}/${c.hero.steps.length}</span>${esc(t)}</li>`).join("")}</ol>
@@ -418,6 +419,7 @@ function home(c, lang) {
             </div>
           </div>
         </div>
+        <p class="stand-demo">${esc(c.hero.demo)}</p>
       </div>
     </section>
 
@@ -499,7 +501,7 @@ function home(c, lang) {
         <h2 class="split">${words(c.mockup.title)}</h2>
         <p>${esc(c.mockup.text)}</p>
         <ul class="check-list">${points}</ul>
-        <a class="button button-3d" href="3d.html">${ICON_AR}${esc(c.stand3d.cta)}</a>
+        <a class="button button-3d" href="3d.html">${ICON_AR}<span>${esc(c.stand3d.cta)}</span>${ICON_TAP}</a>
         <p class="mockup-3d-note">${esc(c.stand3d.mockupNote)}</p>
       </div>
       <div class="mockup-stage reveal">${dieline}</div>
@@ -599,7 +601,9 @@ function render({ lang, dir }, page) {
   const stand = standOf(c, page); // a stand's own page: the messenger preview names and shows that stand
   const about = (one, all) => (stand ? one.replace("{name}", stand.name) : all);
   const title = is3d ? about(c.stand3d.metaOne, c.stand3d.metaAll) : page === "index" ? c.meta.title : `${c.nav[page]} — POSMTRADE`;
-  const share = `${SITE}og/${is3d ? `${page}-` : ""}${lang}.jpg`;
+  // ?v= = the picture's own fingerprint: messengers keep an old preview per address, a new picture gets a new address
+  const shareFile = `og/${is3d ? `${page}-` : ""}${lang}.jpg`;
+  const share = `${SITE}${shareFile}?v=${createHash("sha1").update(readFileSync(join(root, `public/${shareFile}`))).digest("hex").slice(0, 8)}`;
   // three.js reads the pictures inside a 3D file through blob: addresses
   const policy = is3d ? CSP.replace("img-src 'self'", "img-src 'self' blob:").replace("connect-src 'self'", "connect-src 'self' blob:") : CSP;
   const description =
@@ -629,17 +633,23 @@ function render({ lang, dir }, page) {
   <meta property="og:image" content="${share}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
+  <meta property="og:image:secure_url" content="${share}">
+  <meta property="og:image:type" content="image/jpeg">
   <meta property="og:image:alt" content="${esc(is3d ? title : c.meta.title)}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${esc(title)}">
   <meta name="twitter:description" content="${esc(description)}">
   <meta name="twitter:image" content="${share}">
+  <meta name="twitter:image:alt" content="${esc(is3d ? title : c.meta.title)}">
+  <meta name="application-name" content="POSMTRADE">
+  <meta name="apple-mobile-web-app-title" content="POSMTRADE">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="Content-Security-Policy" content="${policy}">
   ${page === "index" ? `<script type="application/ld+json">${organization(lang)}</script>` : ""}
   <title>${esc(title)}</title>
   <link rel="icon" type="image/png" href="${site.logo}">
-  <link rel="apple-touch-icon" href="${site.logo}">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
   <script type="module" src="${up}../src/main.js"></script>${is3d ? `
   <script type="module" src="${up}../src/page3d.js"></script>` : ""}
 </head>

@@ -6,6 +6,9 @@ import QRCode from "qrcode";
 // a phone camera frame with a box in it: the sign of the 3D page on every button that leads to the camera
 export const ICON_AR =
   '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 7.5l4.5 2.5v4.6L12 17l-4.5-2.4V10zM7.5 10l4.5 2.4 4.5-2.4M12 12.4V17M3 8V4.5A1.5 1.5 0 0 1 4.5 3H8M16 3h3.5A1.5 1.5 0 0 1 21 4.5V8M21 16v3.5a1.5 1.5 0 0 1-1.5 1.5H16M8 21H4.5A1.5 1.5 0 0 1 3 19.5V16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+// a hand with the finger pressing (owner 2026-12-18: «a thumb that clearly shows it is a button»), at the end of every green camera button
+export const ICON_TAP =
+  '<svg class="tap" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M22 14a8 8 0 0 1-8 8M18 11v-1a2 2 0 0 0-4 0M14 10V9a2 2 0 0 0-4 0v1M10 9.5V4a2 2 0 0 0-4 0v10M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 export const STANDS = ["bobsnail", "jacobs", "alpro"]; // keys of projects.showcase: only stands already public on the site
 export const pages3d = ["3d", ...STANDS.map((k) => `3d-${k}`)];
 const item = (c, key) => c.projects.showcase.items.find((p) => p.key === key);
@@ -44,9 +47,9 @@ export function stand3dPage({ c, page, url, host, phone, esc, words }) {
           <p class="sp-size">${esc(t.size)}: ${esc(stand.size)}</p>
         </div>
         <p class="sp-about">${esc(t.about)}</p>
-        <button class="button button-3d sp-place" type="button" data-place hidden>${ICON_AR}${esc(t.place)}</button>
-        <p class="sp-other" data-no-ar role="status" hidden>${esc(t.noAr)}</p>
         <button class="button ghost sp-turn" type="button" data-turn hidden>${esc(t.turn)}</button>
+        <button class="button button-3d sp-place" type="button" data-place hidden>${ICON_AR}<span>${esc(t.place)}</span>${ICON_TAP}</button>
+        <p class="sp-other" data-no-ar role="status" hidden>${esc(t.noAr)}</p>
         <p class="sp-other" data-other hidden>${esc(t.other)}</p>
         <ol class="sp-steps" data-steps-ar hidden>${t.steps.map((s) => `<li>${esc(s)}</li>`).join("")}<li data-exit="iphone">${esc(t.exitIphone)}</li><li data-exit="android">${esc(t.exitAndroid)}</li></ol>
         <div class="sp-qr" data-qr hidden>${qr(url).replace("§", esc(t.qrAlt))}<div><h3>${esc(t.pcTitle)}</h3><ol>${t.pcSteps.map((s) => `<li>${esc(s)}</li>`).join("")}</ol></div></div>

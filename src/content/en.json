@@ -40,7 +40,8 @@
       "Fitting the header",
       "Putting the products on the shelves",
       "The stand is ready"
-    ]
+    ],
+    "demo": "A demo of how a POSMTRADE product works"
   },
   "stats": [
     {
@@ -54,7 +55,7 @@
       "label": "steps — from brief to delivery"
     },
     {
-      "value": 10,
+      "value": 25,
       "suffix": "",
       "label": "digital assistants at work"
     }
@@ -332,6 +333,81 @@
         "icon": "vchasnyk",
         "title": "Document flow",
         "text": "Keep track of electronic documents and their signatures."
+      },
+      {
+        "icon": "technobro",
+        "title": "Technical support",
+        "text": "Answer production's technical questions: machines, maintenance, faults."
+      },
+      {
+        "icon": "bukhtyk",
+        "title": "Client payments",
+        "text": "Match received payments from the bank statement to the right projects."
+      },
+      {
+        "icon": "konstruktor",
+        "title": "Drawings",
+        "text": "Read a drawing and list the parts, sizes and material."
+      },
+      {
+        "icon": "montaznik",
+        "title": "Assembly",
+        "text": "Propose how to assemble a stand from the parts in stock."
+      },
+      {
+        "icon": "prizmyk",
+        "title": "Costing",
+        "text": "Draft a production costing from a drawing."
+      },
+      {
+        "icon": "videografik",
+        "title": "Videos",
+        "text": "Turn the 3D model into a video of the stand for presentations."
+      },
+      {
+        "icon": "sajtik",
+        "title": "Website",
+        "text": "Look after the company website: a change, a check and publishing only after approval."
+      },
+      {
+        "icon": "nyshporka",
+        "title": "Search",
+        "text": "Find a document or a figure anywhere in the company's files."
+      },
+      {
+        "icon": "tendernyk",
+        "title": "Tenders",
+        "text": "Pick new public tenders that fit our production every day."
+      },
+      {
+        "icon": "kontroler",
+        "title": "Scheduled checks",
+        "text": "Run checks on schedule and make sure nothing is skipped."
+      },
+      {
+        "icon": "statystyka",
+        "title": "Statistics",
+        "text": "Prepare a monthly overview of the company's results."
+      },
+      {
+        "icon": "resolver",
+        "title": "Exceptions",
+        "text": "Take over a case the usual routine cannot solve and see it through."
+      },
+      {
+        "icon": "svitlo",
+        "title": "Power",
+        "text": "Watch the power-outage schedule and warn production in advance."
+      },
+      {
+        "icon": "whatsapp",
+        "title": "Messages",
+        "text": "Deliver notices to colleagues via WhatsApp."
+      },
+      {
+        "icon": "dovidnyk",
+        "title": "Company memory",
+        "text": "Keep the company's knowledge at hand for the other helpers."
       }
     ],
     "cta": {
@@ -487,13 +563,13 @@
     "call": "Or call us:"
   },
   "stand3d": {
-    "cta": "Place a stand in your store",
+    "cta": "Place a stand in the real world",
     "title": "See the stand <em>before it is printed</em>",
-    "lead": "This is a POSMTRADE demo. Choose a stand, turn it around and place it in your store through your phone camera — in real size.",
+    "lead": "This is a POSMTRADE demo. Choose a stand, turn it in 3D and place it anywhere around you through your phone camera — in real size.",
     "about": "The stand with the brand artwork — the version you approve for print.",
     "choose": "Choose a stand",
     "size": "Dimensions",
-    "place": "Place in the store",
+    "place": "Place in the real world",
     "turn": "Turn in 3D",
     "drag": "↔ Drag sideways to turn",
     "loading": "Loading 3D…",
@@ -515,10 +591,10 @@
     "share": "Send the link",
     "copied": "Link copied",
     "shareNote": "Send it to a colleague, client or friend. They see the name, a picture of the stand and what it is about.",
-    "shareOne": "{name} stand in 3D by POSMTRADE. Open it on your phone and place it in your store through the camera. No login or registration.",
-    "shareAll": "POSMTRADE stands in 3D: choose one and place it in your store through your phone camera. No login or registration.",
+    "shareOne": "{name} stand in 3D by POSMTRADE. Open it on your phone and place it in the real world through the camera, in real size. No login or registration.",
+    "shareAll": "POSMTRADE stands in 3D: choose one and place it in the real world through your phone camera. No login or registration.",
     "metaOne": "{name}: stand in 3D by POSMTRADE",
-    "metaAll": "The stand in your store before print — POSMTRADE",
+    "metaAll": "The stand in the real world before print — POSMTRADE",
     "getTitle": "What you get before print",
     "get": [
       [
@@ -530,8 +606,8 @@
         "Outer size of the stand and useful shelf sizes for your product."
       ],
       [
-        "A fitting in the store",
-        "Place the stand through your phone where it will be."
+        "An on-site fitting",
+        "Place the stand anywhere at real size through your phone — next to a shelf or in a meeting with a retail chain."
       ],
       [
         "Approval",
@@ -547,13 +623,13 @@
     "safeCall": "Not sure? Call us:",
     "order": "I want a stand like this",
     "heroPhone": "Open the page on your phone — or send the link",
-    "phoneCta": "Place the stand in your store with your phone camera",
+    "phoneCta": "Place the stand in the real world with your phone camera",
     "phoneSub": "Real size. No login, no sign-up.",
-    "mockupNote": "Open it on your phone and put the stand where it will stand — at real size.",
-    "pcTitle": "Open it on your phone and the stand is in your store",
+    "mockupNote": "Open it on your phone and place the stand anywhere around you through the camera — at real size.",
+    "pcTitle": "Open it on your phone and see the stand in the real world",
     "pcSteps": [
       "Scan the code with your phone or send the link.",
-      "On the phone, tap “Place in the store”.",
+      "On the phone, tap “Place in the real world”.",
       "The camera shows the stand in real size where you are."
     ],
     "noAr": "Did the camera not open? Try this page in Chrome, or turn the stand here in 3D."
