@@ -7,6 +7,7 @@
     "dev": "npm run render && vite",
     "build": "npm run render && vite build",
     "preview": "vite preview",
+    "hosting": "node build/hosting.mjs",
     "check": "npm run build && node build/check.mjs",
     "test": "playwright test",
     "test:ui": "playwright test --ui",

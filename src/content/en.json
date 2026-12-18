@@ -561,6 +561,7 @@
       "Scan the code with your phone or send the link.",
       "On the phone, tap “Place in the store”.",
       "The camera shows the stand in real size where you are."
-    ]
+    ],
+    "noAr": "Did the camera not open? Try this page in Chrome, or turn the stand here in 3D."
   }
 }

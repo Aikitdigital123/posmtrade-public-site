@@ -4,8 +4,9 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 const STANDS = ["bobsnail", "jacobs", "alpro"];
+const DIST = process.env.SITE_OUT ?? "dist";
 const PAGES = ["3d", ...STANDS.map((s) => `3d-${s}`)];
-const SITE = "https://aikitdigital123.github.io/posmtrade-public-site/";
+const SITE = process.env.SITE_URL ?? "https://aikitdigital123.github.io/posmtrade-public-site/";
 const iphone = (page) =>
   page.addInitScript(() => {
     Object.defineProperty(navigator, "maxTouchPoints", { get: () => 5 });
@@ -15,19 +16,19 @@ const iphone = (page) =>
 
 test("every page has its files, its share picture and its own address", async ({}, info) => {
   test.skip(info.project.name !== "desktop", "files are the same for every profile");
-  for (const s of STANDS) for (const v of ["", "-plain"]) for (const e of ["glb", "usdz", "jpg"]) expect(existsSync(`dist/3d/${s}${v}.${e}`), `${s}${v}.${e}`).toBe(true);
+  for (const s of STANDS) for (const v of ["", "-plain"]) for (const e of ["glb", "usdz", "jpg"]) expect(existsSync(`${DIST}/3d/${s}${v}.${e}`), `${s}${v}.${e}`).toBe(true);
   for (const [lang, dir] of [["uk", ""], ["cs", "cs/"], ["en", "en/"]]) {
     for (const p of PAGES) {
-      const html = readFileSync(`dist/${dir}${p}.html`, "utf8");
+      const html = readFileSync(`${DIST}/${dir}${p}.html`, "utf8");
       expect(html).toContain(`<meta property="og:image" content="${SITE}og/${p}-${lang}.jpg">`);
       expect(html).toContain(`<meta property="og:url" content="${SITE}${dir}${p}.html">`);
-      expect(existsSync(`dist/og/${p}-${lang}.jpg`)).toBe(true);
+      expect(existsSync(`${DIST}/og/${p}-${lang}.jpg`)).toBe(true);
     }
   }
 });
 
 for (const dir of ["", "cs/", "en/"]) {
-  test(`${dir || "uk"}: no errors, no sideways scroll, accessible`, async ({ page }) => {
+  test(`${dir || "uk"}: no errors, no sideways scroll, accessible`, async ({ page, isMobile }) => {
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
@@ -36,6 +37,8 @@ for (const dir of ["", "cs/", "en/"]) {
       await page.goto(`${dir}${p}.html`);
       await expect(page.locator("h1")).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+      // the 3D starts by itself on a computer: leaving earlier stops its pictures half way, and the browser reports that
+      if (!isMobile) await expect(page.locator("[data-view] img")).toBeHidden({ timeout: 20_000 });
     }
     const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
     expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(" ")}`)).toEqual([]);

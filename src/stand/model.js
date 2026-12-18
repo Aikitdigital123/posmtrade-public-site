@@ -58,7 +58,7 @@ export const TL = {
 export const DUR = TL.end;
 // first second of each step (captions 1…7); step 7 = the finished stand
 export const STEP_T = [0, 3.0, 10.0, 14.4, 19.8, 24.0, 29.0];
-export const stepAt = (t) => STEP_T.findLastIndex((s) => t >= s - 1e-9);
+export const stepAt = (t) => STEP_T.filter((s) => t >= s - 1e-9).length - 1; // not findLastIndex: missing in browsers before 2022
 
 const LOW = 115; // mm: the lowest shelf and its lip hang 98 mm below the stand
 const LIFT = 520; // mm: A is held this high while it unfolds, so the hanging shelves never touch the floor

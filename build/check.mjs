@@ -7,7 +7,7 @@ import { dirname, join, normalize, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const dist = join(root, "dist");
+const dist = join(root, process.env.SITE_OUT ?? "dist");
 const base = process.env.SITE_BASE ?? "/posmtrade-public-site/";
 const problems = [];
 

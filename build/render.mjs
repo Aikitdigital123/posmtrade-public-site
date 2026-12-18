@@ -28,10 +28,10 @@ const pageNames = ["index", "privacy", "terms", ...pages3d];
 const nb = (s) => String(s).replace(/(?<=^|[\s(«„">])([A-Za-zА-Яа-яІіЇїЄєҐґ]) /gu, "$1\u00a0");
 const esc = (s) =>
   nb(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-// Fields that allow a little inline markup (<em>) are marked with html(); everything else is escaped.
-const html = (s) => String(s).replace(/<(?!\/?em>)/g, "&lt;");
 
 // the served base path: Vite rewrites src="/…" itself, but not data-src
+// a picture that loads later still needs a valid src
+const EMPTY = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 const BASE = process.env.SITE_BASE ?? "/posmtrade-public-site/";
 function langSwitch(lang, dir, page) {
   const up = dir ? "../" : "";
@@ -53,8 +53,15 @@ function orderForm(c) {
   // a clear label above every field
   // each field has its own error line, tied to the input (aria-describedby) so a screen reader reads it with the field
   const field = (name, label, attrs, cls = "") =>
-    `<label class="order-field${cls}"><span>${esc(label)}</span><input name="${name}" id="order-${name}" placeholder=" " data-label="${esc(label)}" aria-describedby="order-${name}-err" ${attrs}><small class="order-field-error" id="order-${name}-err" hidden></small></label>`;
-  return `<form class="order hero-in" style="--i:4" id="order" data-order data-to="${esc(site.orderEmail)}" data-subject="${esc(o.subject)}" data-required="${esc(o.required)}" data-err-name="${esc(o.errName)}" data-err-contact="${esc(o.errContact)}" data-err-format="${esc(o.errFormat)}" data-sending="${esc(o.sending)}" data-from="${esc(o.fromName)}"${site.orderFormKey ? ` data-key="${esc(site.orderFormKey)}"` : ""} novalidate>
+    `<label class="order-field${cls}"><span>${esc(label)}</span><input type="text" name="${name}" id="order-${name}" placeholder=" " data-label="${esc(label)}" aria-describedby="order-${name}-err" ${attrs}><small class="order-field-error" id="order-${name}-err" hidden></small></label>`;
+  // the same rule as contactOk() in src/core.js, for the browser's own check when the script does not run
+  const CONTACT = String.raw`\s*(?:[^\s@]+@[^\s@]+\.[^\s@]{2,}|\+?(?:[\s\(\).\-]*\d){7,15}[\s\(\).\-]*)\s*`;
+  // without JavaScript the form posts itself to the same service (the script sends its own data and ignores these)
+  const hidden = site.orderFormKey
+    ? [["access_key", site.orderFormKey], ["subject", o.subject], ["from_name", o.fromName]].map(([k, v]) => `<input type="hidden" name="${k}" value="${esc(v)}">`).join("")
+    : "";
+  return `<form class="order hero-in" style="--i:4" id="order" data-order data-to="${esc(site.orderEmail)}" data-subject="${esc(o.subject)}" data-required="${esc(o.required)}" data-err-name="${esc(o.errName)}" data-err-contact="${esc(o.errContact)}" data-err-format="${esc(o.errFormat)}" data-sending="${esc(o.sending)}" data-from="${esc(o.fromName)}"${site.orderFormKey ? ` data-key="${esc(site.orderFormKey)}" method="post" action="https://api.web3forms.com/submit"` : ""}>
+          ${hidden}
           <div class="order-head">
             <h2 class="order-title">${esc(o.title)}</h2>
             <p class="order-badge"><span class="order-pulse" aria-hidden="true"></span>${esc(o.badge)}</p>
@@ -64,7 +71,7 @@ function orderForm(c) {
             <label class="order-field order-select"><span>${esc(o.type)}</span><select name="type" data-label="${esc(o.type)}"><option value="">${esc(o.choose)}</option>${types}</select></label>
             <div class="order-grid">
               ${field("name", `${o.name} *`, 'autocomplete="name" maxlength="100" required')}
-              ${field("contact", `${o.contact} *`, 'autocomplete="tel" maxlength="120" required')}
+              ${field("contact", `${o.contact} *`, `autocomplete="tel" maxlength="120" required pattern="${esc(CONTACT)}" title="${esc(o.errFormat)}"`)}
             </div>
             <details class="order-more">
               <summary><span class="order-plus" aria-hidden="true"></span>${esc(o.more)}</summary>
@@ -78,7 +85,7 @@ function orderForm(c) {
             <p class="order-hint"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5a3.5 3.5 0 0 1 7 0v2M3.5 7h9v7h-9z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span>${site.orderFormKey ? `${esc(o.hintService)} <a href="privacy.html#form">${esc(o.hintPrivacy)}</a>` : esc(o.hint)}</span></p>
             <p class="order-call">${esc(o.call)} <a href="tel:${site.office.phone.replace(/[^+\d]/g, "")}">${esc(site.office.phone)}</a></p>
           </div>
-          <input class="order-trap" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <input class="order-trap" type="checkbox" name="botcheck" tabindex="-1" aria-hidden="true">
           <div class="order-ok" role="status" hidden>
             <span class="order-check" aria-hidden="true"></span>
             <h3>${esc(o.okTitle)}</h3>
@@ -282,7 +289,7 @@ function home(c, lang) {
         <div class="case-art">
           ${VIEWS.map(
             (v, k) =>
-              `<img class="case-img${k === 0 ? " is-active is-store" : ""}" ${k === 0 ? 'src="' : `data-src="${BASE}`}${k === 0 ? "/" : ""}projects/${p.key}-${v}.webp" alt="${esc(p.name)} — ${esc(viewName(k))}" width="${k === 0 ? 800 : 640}" height="${k === 0 ? 1000 : 800}" loading="lazy"${k === 0 ? "" : ' aria-hidden="true"'}>`,
+              `<img class="case-img${k === 0 ? " is-active is-store" : ""}" ${k === 0 ? 'src="' : `src="${EMPTY}" data-src="${BASE}`}${k === 0 ? "/" : ""}projects/${p.key}-${v}.webp" alt="${esc(p.name)} — ${esc(viewName(k))}" width="${k === 0 ? 800 : 640}" height="${k === 0 ? 1000 : 800}" loading="lazy"${k === 0 ? "" : ' aria-hidden="true"'}>`,
           ).join("")}
           <button class="case-nav case-prev" type="button" aria-label="${esc(sc.prev)}">‹</button>
           <button class="case-nav case-next" type="button" aria-label="${esc(sc.next)}">›</button>
@@ -483,7 +490,7 @@ function home(c, lang) {
         <p class="eyebrow">${esc(c.process.eyebrow)}</p>
         <h2 class="split">${words(c.process.title)}</h2>
       </div>
-      <ol class="steps" data-steps><span class="steps-line" aria-hidden="true"><span></span></span>${steps}</ol>
+      <ol class="steps" data-steps><li class="steps-line" role="presentation" aria-hidden="true"><span></span></li>${steps}</ol>
     </section>
 
     <section class="section mockup" id="mockup">
@@ -552,7 +559,8 @@ function legal(lang, page) {
   </main>`;
 }
 
-const SITE = "https://aikitdigital123.github.io/posmtrade-public-site/";
+// SITE_URL: the public address in links, share previews, QR codes and the sitemap (another hosting = build/hosting.mjs)
+const SITE = process.env.SITE_URL ?? "https://aikitdigital123.github.io/posmtrade-public-site/";
 // GitHub Pages sends no security headers we can set, so the policy travels in the page (frame-ancestors cannot);
 // the only outside address is the order form service. style 'unsafe-inline': the SVG drawings carry style attributes.
 const CSP = [
@@ -634,7 +642,7 @@ function render({ lang, dir }, page) {
   <script type="module" src="${up}../src/main.js"></script>${is3d ? `
   <script type="module" src="${up}../src/page3d.js"></script>` : ""}
 </head>
-<body class="page-${page}${is3d ? " page-3d" : ""}">
+<body class="page-${page}${is3d && page !== "3d" ? " page-3d" : ""}">
   ${header(c, lang, dir, page)}
   ${is3d ? stand3dPage({ c, page, url: SITE + pathOf(lang, page), host: SITE.replace(/^https:\/\/|\/$/g, ""), phone: site.office.phone, esc, words }) : page === "index" ? home(c, lang) : legal(lang, page)}
   ${footer(c)}

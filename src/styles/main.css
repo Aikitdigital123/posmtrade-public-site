@@ -1,6 +1,6 @@
 /* POSMTRADE public site. Colours and fonts are tokens on :root – change them here, not in the rules. */
 :root {
-  color-scheme: light;
+  color-scheme: only light; /* Samsung and Chrome must not recolour the page in dark mode */
   --ink: #0b2540;
   --muted: #4f6779;
   --paper: #f4fbff;
@@ -2331,7 +2331,8 @@ a.person-line:hover {
 }
 
 .copy {
-  padding: 3px 10px;
+  min-height: 28px;
+  padding: 4px 10px;
   border: 0;
   border-radius: 999px;
   font: 700 0.75rem var(--font);
@@ -3078,6 +3079,7 @@ li {
   height: 40px;
   border: 0;
   border-radius: 50%;
+  background: var(--surface);
   background: color-mix(in srgb, var(--surface) 88%, transparent);
   box-shadow: 0 2px 10px rgba(11, 37, 64, 0.18);
   color: var(--ink, #0b2540);
@@ -3126,6 +3128,7 @@ li {
   left: 12px;
   padding: 3px 10px;
   border-radius: 999px;
+  background: var(--surface);
   background: color-mix(in srgb, var(--surface) 85%, transparent);
   font-size: 0.75rem;
   font-weight: 800;
@@ -3667,7 +3670,7 @@ li {
   position: relative;
 }
 
-.order input:not([type]),
+.order input[type="text"],
 .order textarea {
   display: block;
   width: 100%;
@@ -3707,12 +3710,12 @@ li {
   color: var(--blue);
 }
 
-.order input:not([type]):hover,
+.order input[type="text"]:hover,
 .order textarea:hover {
   border-color: #b9dcec;
 }
 
-.order input:not([type]):focus,
+.order input[type="text"]:focus,
 .order textarea:focus {
   outline: none;
   border-color: var(--blue);
@@ -4422,7 +4425,7 @@ h1 { font-weight: 700; letter-spacing: -0.024em; line-height: 1.06; }
   opacity: 0.78;
 }
 .order-field:focus-within > span { color: var(--blue-text); opacity: 1; }
-.order input:not([type]),
+.order input[type="text"],
 .order select,
 .order textarea {
   display: block;
@@ -4452,7 +4455,8 @@ h1 { font-weight: 700; letter-spacing: -0.024em; line-height: 1.06; }
   background-size: 16px;
   text-overflow: ellipsis;
 }
-.order select:invalid, .order select:has(option[value=""]:checked) { color: var(--muted); }
+.order select:invalid { color: var(--muted); }
+.order select:has(option[value=""]:checked) { color: var(--muted); } /* on its own: a browser without :has() drops the whole rule */
 .order select option { color: var(--ink); }
 .order select:hover { border-color: #b9dcec; }
 .order select:focus { outline: none; border-color: var(--blue); background-color: var(--surface); box-shadow: 0 0 0 4px rgba(10, 143, 208, 0.14); }
@@ -4774,4 +4778,27 @@ h1 { font-weight: 700; letter-spacing: -0.024em; line-height: 1.06; }
 @media (min-width: 921px) {
   .button.hero-3d { display: flex; width: max-content; max-width: 100%; position: absolute; bottom: calc(100% + 12px); left: 50%; transform: translateX(-50%); margin: 0; line-height: 1.25; font-size: 0.95rem; }
   .button.hero-3d-phone { display: none; }
+}
+
+/* ---------- Browsers before 2022 (Chrome < 104, Safari < 14.1): no separate translate property ---------- */
+@supports not (translate: 0) {
+  .stand-steps,
+  .stand-controls,
+  .case-dots { transform: translateX(-50%); }
+  .case-nav { transform: translateY(-50%); }
+}
+
+/* Safari before 16 has no "clip" */
+@supports not (overflow: clip) {
+  body,
+  main { overflow-x: hidden; }
+}
+
+/* ---------- Very narrow phones (folded Galaxy Fold, 280 px) ---------- */
+@media (max-width: 339px) {
+  .site-header { column-gap: 6px; padding-inline: 12px; }
+  .brand img.brand-full,
+  .brand:hover img.brand-full { width: 100px; height: auto; }
+  .header-tools { gap: 2px; }
+  .language-switch a { padding: 4px 5px; }
 }

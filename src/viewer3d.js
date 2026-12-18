@@ -4,7 +4,8 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
-export async function startViewer(host, url) {
+// onLost: the phone took the graphics memory away (camera, many tabs) – the page goes back to the picture
+export async function startViewer(host, url, onLost) {
   const { scene: model } = await new GLTFLoader().loadAsync(url);
   const renderer = new WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -41,8 +42,10 @@ export async function startViewer(host, url) {
   host.append(renderer.domElement);
   observer.observe(host);
   resize();
+  renderer.domElement.addEventListener("webglcontextlost", onLost);
   return {
     stop() {
+      renderer.domElement.removeEventListener("webglcontextlost", onLost);
       observer.disconnect();
       controls.dispose();
       scene.traverse((o) => {

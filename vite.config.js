@@ -20,8 +20,10 @@ export default defineConfig({
     },
   ],
   build: {
-    outDir: "../dist",
+    outDir: `../${process.env.SITE_OUT ?? "dist"}`,
     emptyOutDir: true,
+    // phones and computers from about 2021 on; newer syntax is rewritten (tests/compat.spec.js guards the functions)
+    target: ["chrome87", "edge88", "firefox78", "safari14"],
     rollupOptions: { input: inputs },
   },
   server: { fs: { allow: [".."] } },

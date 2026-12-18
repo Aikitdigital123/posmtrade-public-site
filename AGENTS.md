@@ -180,6 +180,19 @@ Report, measurements, screenshots and videos: `~/Data/Posmtrade/Navrhy/codex-opt
 - Buttons to the camera are calm green and small, no pulse; the menu item looks like the others (owner 2026-12-18: yellow was too much).
 - These pages alone allow `blob:` in the security policy (three.js reads pictures inside a 3D file that way).
 
+- Android: if the page was not left within 5 s after the camera button, a question («did the camera not open?») appears; it hides when
+  the camera opens later. Never a hard «does not work» – slow phones look the same (audit 2026-12-18).
+- `src/core.js` (menu, order form) is imported first and stays independent of the rest; `tests/compat.spec.js` guards old browsers,
+  no JavaScript and a broken script.
+
+## 5e. Another hosting under an own domain (Forpsi, prepared 2026-12-18)
+
+- `npm run hosting -- https://www.example.com` → `dist-hosting/` + `dist-hosting.zip`: the same site with that address in links, QR codes,
+  share previews and the sitemap, plus `.htaccess` (types of the 3D files, https, caching, security headers), `404.html`, `robots.txt`.
+  Upload the CONTENT of the folder including the hidden `.htaccess`; the certificate must work first (the file redirects to https).
+- The GitHub address must stay alive: Google OAuth and every agent e-mail footer use it. A push to `main` updates only GitHub.
+- Tests of that build: serve it, then `SITE_BASE=/ SITE_URL=<address>/ SITE_OUT=dist-hosting TEST_PORT=<port> npx playwright test`.
+
 ## 6. Source of truth
 
 - Owner's decisions in this file; public-content rules in `SECURITY.md`; OAuth steps in

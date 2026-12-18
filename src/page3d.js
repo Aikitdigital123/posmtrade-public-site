@@ -36,7 +36,7 @@ function cameraLink() {
     return `${file("usdz")}#${Object.entries(banner).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join("&")}`;
   }
   const query = new URLSearchParams({ file: new URL(file("glb"), location.href).href, mode: "ar_preferred", title: d.name });
-  return `intent://arvr.google.com/scene-viewer/1.2?${query}#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;S.browser_fallback_url=${encodeURIComponent(location.href.split("#")[0])};end;`;
+  return `intent://arvr.google.com/scene-viewer/1.2?${query}#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;S.browser_fallback_url=${encodeURIComponent(`${location.href.split("#")[0]}#no-ar`)};end;`;
 }
 
 const say = (text) => {
@@ -66,9 +66,12 @@ async function spin() {
   try {
     const { startViewer } = await import("./viewer3d.js");
     if (mine !== turn) return;
-    next = await startViewer(view, file("glb"));
+    next = await startViewer(view, file("glb"), still);
   } catch {
-    if (mine === turn) say(d.failed);
+    if (mine === turn) {
+      say(d.failed);
+      $("[data-turn]").hidden = false; // try again
+    }
     return;
   }
   if (mine !== turn) return next.stop();
@@ -99,17 +102,49 @@ if (camera) {
       go.rel = "ar"; // Safari opens AR only when the picture is the link's single child element
       go.querySelector("img").src = file("jpg");
     } else go.querySelector("img")?.remove();
-    hint.showModal();
+    if (hint.showModal) hint.showModal();
+    else go.click(); // Safari before 15.4 has no dialog: straight to the camera
   });
+  // Android without the Google viewer comes back here instead of doing nothing
+  const showNoAr = () => {
+    if (hint.open) hint.close();
+    $("[data-no-ar]").hidden = false;
+  };
+  const noAr = () => {
+    if (location.hash !== "#no-ar") return;
+    history.replaceState(null, "", location.pathname + location.search);
+    showNoAr();
+    spin();
+  };
+  window.addEventListener("hashchange", noAr);
+  noAr();
+  // a browser inside an app (Facebook, Telegram…) may ignore the link without a word. A slow phone looks the same for a while,
+  // so the note only asks «did it not open?», starts nothing, and goes away when the camera opens after all
+  let waiting = 0;
+  const left = () => {
+    clearTimeout(waiting);
+    $("[data-no-ar]").hidden = true;
+    document.removeEventListener("visibilitychange", left);
+    window.removeEventListener("blur", left);
+  };
+  const watchCamera = () => {
+    left();
+    document.addEventListener("visibilitychange", left);
+    window.addEventListener("blur", left);
+    waiting = setTimeout(showNoAr, 5000);
+  };
   // the link must stay in the page while the phone opens the camera from it
-  go.addEventListener("click", () => setTimeout(() => hint.close(), 1500));
+  go.addEventListener("click", () => {
+    setTimeout(() => hint.open && hint.close(), 1500);
+    if (phone === "android") watchCamera();
+  });
   $("[data-hint-close]").addEventListener("click", () => hint.close());
   hint.addEventListener("click", (e) => e.target === hint && hint.close());
 }
 $("[data-other]").hidden = phone !== "other";
 $("[data-qr]").hidden = phone !== "computer";
-$("[data-turn]").hidden = false;
 if (phone === "computer") spin();
+else if (!turn) $("[data-turn]").hidden = false;
 
 const share = $("[data-share]");
 const label = share.textContent;

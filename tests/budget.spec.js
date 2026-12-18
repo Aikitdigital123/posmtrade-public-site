@@ -6,15 +6,16 @@ import { readdirSync, readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { expect, test } from "@playwright/test";
 
+const DIST = process.env.SITE_OUT ?? "dist";
 const kb = (b) => Math.round(b / 1024);
 const size = (file) => { const buf = readFileSync(file); return { raw: kb(buf.length), gz: kb(gzipSync(buf, { level: 9 }).length) }; };
 
 test("file sizes stay within budget", async ({}, info) => {
   test.skip(info.project.name !== "desktop", "files are the same for every profile");
-  const assets = readdirSync("dist/assets");
-  const html = size("dist/index.html");
-  const css = size(`dist/assets/${assets.find((f) => /^main-.*\.css$/.test(f))}`);
-  const js = size(`dist/assets/${assets.find((f) => /^main-.*\.js$/.test(f))}`);
+  const assets = readdirSync(`${DIST}/assets`);
+  const html = size(`${DIST}/index.html`);
+  const css = size(`${DIST}/assets/${assets.find((f) => /^main-.*\.css$/.test(f))}`);
+  const js = size(`${DIST}/assets/${assets.find((f) => /^main-.*\.js$/.test(f))}`);
   expect(html.raw, "HTML kB").toBeLessThanOrEqual(236);
   expect(html.gz, "HTML gzip kB").toBeLessThanOrEqual(49);
   expect(css.raw, "CSS kB").toBeLessThanOrEqual(90);

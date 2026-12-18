@@ -46,6 +46,7 @@ export function stand3dPage({ c, page, url, host, phone, esc, words }) {
         <div class="sp-stages" role="group" aria-label="${esc(t.stagesLabel)}">${t.stages.map(([name], i) => `<button type="button" data-stage="${i}" aria-pressed="${i === 1}"><b aria-hidden="true">${i + 1}</b>${esc(name)}</button>`).join("")}</div>
         <p class="sp-about" data-about aria-live="polite">${esc(t.stages[1][1])}</p>
         <button class="button button-3d sp-place" type="button" data-place hidden>${ICON_AR}${esc(t.place)}</button>
+        <p class="sp-other" data-no-ar role="status" hidden>${esc(t.noAr)}</p>
         <button class="button ghost sp-turn" type="button" data-turn hidden>${esc(t.turn)}</button>
         <p class="sp-other" data-other hidden>${esc(t.other)}</p>
         <ol class="sp-steps" data-steps-ar hidden>${t.steps.map((s) => `<li>${esc(s)}</li>`).join("")}<li data-exit="iphone">${esc(t.exitIphone)}</li><li data-exit="android">${esc(t.exitAndroid)}</li></ol>

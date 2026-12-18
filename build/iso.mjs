@@ -82,7 +82,7 @@ export function box(x, y, z, w, h, d, color, opts = {}) {
 }
 
 // Soft floor shadow under a footprint.
-export function shadow(x, z, w, d, grow = 6, id = "ID") {
+export function shadow(x, z, w, d, grow = 6) {
   const c = project([x + w / 2, 0, z + d / 2]);
   const rx = ((w + d) * C) / 2 + grow;
   const ry = ((w + d) * S) / 2 + grow / 2;

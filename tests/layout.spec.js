@@ -28,9 +28,9 @@ test("delivered projects are shown once: in the showroom band, in-store picture 
 test("the 3D views behind the first picture load only when the case comes near the screen", async ({ page }) => {
   await page.goto("");
   const hidden = page.locator("#showroom .case").last().locator(".case-img").nth(1);
-  expect(await hidden.getAttribute("src")).toBeNull();
+  expect(await hidden.getAttribute("src")).toMatch(/^data:image\/gif/); // an empty picture, nothing downloaded
   await page.locator("#showroom .case").last().scrollIntoViewIfNeeded();
-  await expect(hidden).toHaveAttribute("src", /\/posmtrade-public-site\/projects\/alpro-right\.webp$/);
+  await expect(hidden).toHaveAttribute("src", /\/projects\/alpro-right\.webp$/);
   await expect.poll(() => hidden.evaluate((i) => i.complete && i.naturalWidth)).toBeGreaterThan(0);
 });
 

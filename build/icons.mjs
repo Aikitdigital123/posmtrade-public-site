@@ -16,7 +16,6 @@ import {
   tray,
 } from "./scenes.mjs";
 
-const svg = (body) => `<svg viewBox="0 0 96 96" aria-hidden="true">${body}</svg>`;
 
 export const icons = {
   // isometric, detailed (build/scenes.mjs)
