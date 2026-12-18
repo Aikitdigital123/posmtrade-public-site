@@ -13,8 +13,8 @@ test("file sizes stay within budget", async ({}, info) => {
   test.skip(info.project.name !== "desktop", "files are the same for every profile");
   const assets = readdirSync("dist/assets");
   const html = size("dist/index.html");
-  const css = size(`dist/assets/${assets.find((f) => f.endsWith(".css"))}`);
-  const js = size(`dist/assets/${assets.find((f) => f.endsWith(".js"))}`);
+  const css = size(`dist/assets/${assets.find((f) => /^main-.*\.css$/.test(f))}`);
+  const js = size(`dist/assets/${assets.find((f) => /^main-.*\.js$/.test(f))}`);
   expect(html.raw, "HTML kB").toBeLessThanOrEqual(236);
   expect(html.gz, "HTML gzip kB").toBeLessThanOrEqual(49);
   expect(css.raw, "CSS kB").toBeLessThanOrEqual(90);

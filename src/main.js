@@ -64,7 +64,7 @@ document.addEventListener("keydown", (e) => e.key === "Escape" && setMenu(false)
 
 // Current section is highlighted in the menu.
 const navLinks = [...document.querySelectorAll(".main-nav a")];
-const sections = navLinks.map((a) => document.querySelector(a.hash)).filter(Boolean);
+const sections = navLinks.map((a) => a.hash && document.querySelector(a.hash)).filter(Boolean);
 const sectionSpy = new IntersectionObserver(
   (entries) => {
     for (const e of entries) {
@@ -591,7 +591,7 @@ if (toTop) {
   // owner 2026-12-11: on a phone the first tap must already go up. A tap while the page still glides from a swipe only
   // stops that glide (no click follows) and the glide can cancel a smooth scroll – so a touch acts on press, and if the
   // page has not started to move up shortly after, it is sent up once more.
-  let lastGo = 0;
+  let lastGo = -1000; // not 0: a click in the first half second after loading was ignored
   const go = () => {
     const now = performance.now();
     if (now - lastGo < 500) return; // the press and the click of the same tap

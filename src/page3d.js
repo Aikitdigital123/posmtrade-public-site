@@ -1,0 +1,132 @@
+// «3D до друку»: the stage switch, turning in 3D, the phone camera (Quick Look on iPhone, Scene Viewer on Android), the link.
+import "./styles/page3d.css";
+
+const root = document.querySelector("[data-stand-page]");
+const d = JSON.parse(root.dataset.standPage);
+const $ = (s) => document.querySelector(s);
+const view = $("[data-view]");
+const picture = view.querySelector("img");
+const state = view.querySelector(".sp-state");
+const hint = $("[data-hint]");
+const go = $("[data-go]");
+const file = (ext) => `${import.meta.env.BASE_URL}3d/${d.key}${stage ? "" : "-plain"}.${ext}`;
+
+// "other" = an iPhone or iPad browser that cannot open AR (an app's built-in browser)
+function phoneKind() {
+  const touch = navigator.maxTouchPoints > 0 || /iPhone|iPad/.test(navigator.userAgent);
+  try {
+    if (touch && document.createElement("a").relList.supports("ar")) return "iphone";
+  } catch {
+    // an old browser without this check
+  }
+  if (/Android/i.test(navigator.userAgent)) return "android";
+  return touch && /iPhone|iPad|Macintosh/.test(navigator.userAgent) ? "other" : "computer";
+}
+const phone = phoneKind();
+const camera = phone === "iphone" || phone === "android";
+
+let stage = 1;
+let viewer = null; // { stop } of the running 3D
+let turn = 0; // the latest request wins when somebody taps quickly
+
+function cameraLink() {
+  if (phone === "iphone") {
+    // the banner button stays on the screen and leaves the camera; the tip is the only text we can show inside it
+    const banner = { callToAction: d.bannerClose, checkoutTitle: `⚠️ ${d.hintTitle}`, checkoutSubtitle: d.bannerSub };
+    return `${file("usdz")}#${Object.entries(banner).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join("&")}`;
+  }
+  const query = new URLSearchParams({ file: new URL(file("glb"), location.href).href, mode: "ar_preferred", title: d.name });
+  return `intent://arvr.google.com/scene-viewer/1.2?${query}#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;S.browser_fallback_url=${encodeURIComponent(location.href.split("#")[0])};end;`;
+}
+
+const say = (text) => {
+  state.textContent = text;
+  state.hidden = !text;
+};
+
+function still() {
+  turn++;
+  viewer?.stop();
+  viewer = null;
+  picture.src = file("jpg");
+  picture.hidden = false;
+  say("");
+  $("[data-turn]").hidden = false;
+}
+
+async function spin() {
+  const mine = ++turn;
+  viewer?.stop();
+  viewer = null;
+  picture.src = file("jpg");
+  picture.hidden = false;
+  $("[data-turn]").hidden = true;
+  say(d.loading);
+  let next = null;
+  try {
+    const { startViewer } = await import("./viewer3d.js");
+    if (mine !== turn) return;
+    next = await startViewer(view, file("glb"));
+  } catch {
+    if (mine === turn) say(d.failed);
+    return;
+  }
+  if (mine !== turn) return next.stop();
+  viewer = next;
+  picture.hidden = true;
+  say("");
+}
+
+document.querySelectorAll("[data-stage]").forEach((b, _i, all) =>
+  b.addEventListener("click", () => {
+    stage = Number(b.dataset.stage);
+    all.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    $("[data-about]").textContent = d.stages[stage];
+    if (viewer || $("[data-turn]").hidden) spin();
+    else still();
+  }),
+);
+$("[data-turn]").addEventListener("click", spin);
+
+if (camera) {
+  $("[data-place]").hidden = false;
+  $("[data-steps-ar]").hidden = false;
+  document.querySelectorAll("[data-exit]").forEach((li) => (li.hidden = li.dataset.exit !== phone));
+  $("[data-place]").addEventListener("click", () => {
+    still(); // 3D on the page and the camera together made an iPhone stutter
+    go.href = cameraLink();
+    if (phone === "iphone") {
+      go.rel = "ar"; // Safari opens AR only when the picture is the link's single child element
+      go.querySelector("img").src = file("jpg");
+    } else go.querySelector("img")?.remove();
+    hint.showModal();
+  });
+  // the link must stay in the page while the phone opens the camera from it
+  go.addEventListener("click", () => setTimeout(() => hint.close(), 1500));
+  $("[data-hint-close]").addEventListener("click", () => hint.close());
+  hint.addEventListener("click", (e) => e.target === hint && hint.close());
+}
+$("[data-other]").hidden = phone !== "other";
+$("[data-qr]").hidden = phone !== "computer";
+$("[data-turn]").hidden = false;
+if (phone === "computer") spin();
+
+const share = $("[data-share]");
+const label = share.textContent;
+share.addEventListener("click", async () => {
+  if (phone !== "computer" && navigator.share) {
+    try {
+      await navigator.share({ title: document.title, text: d.shareText, url: d.url });
+      return;
+    } catch (e) {
+      if (e.name === "AbortError") return; // closed by the person
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(`${d.shareText}\n${d.url}`);
+    share.textContent = d.copied;
+    setTimeout(() => (share.textContent = label), 2000);
+  } catch {
+    window.prompt(label, d.url);
+  }
+});

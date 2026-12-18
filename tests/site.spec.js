@@ -59,7 +59,9 @@ for (const L of LANGS) {
     test("menu links lead to existing sections", async ({ page }) => {
       await page.goto(L.dir);
       const hrefs = await page.locator(".main-nav a").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
-      expect(hrefs.map((h) => h.slice(1))).toEqual(SECTIONS);
+      // the 3D item is its own page (owner 2026-12-18), the rest are sections of this one
+      expect(hrefs.filter((h) => !h.startsWith("#"))).toEqual(["3d.html"]);
+      expect(hrefs.filter((h) => h.startsWith("#")).map((h) => h.slice(1))).toEqual(SECTIONS.filter((s) => s !== "mockup"));
       await expect(page.locator(".main-nav")).toContainText(L.menu);
     });
 

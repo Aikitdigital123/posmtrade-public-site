@@ -6,6 +6,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { agentIcons } from "./agent-icons.mjs";
 import { icons } from "./icons.mjs";
+import { ICON_AR, pages3d, standOf, stand3dPage } from "./page3d.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const out = join(root, "pages");
@@ -21,7 +22,7 @@ const variants = [
   { lang: "cs", dir: "cs/" },
   { lang: "en", dir: "en/" },
 ];
-const pageNames = ["index", "privacy", "terms"];
+const pageNames = ["index", "privacy", "terms", ...pages3d];
 
 // A one-letter word (в, з, і, v, s, a, …) never ends a line: it is glued to the next word.
 const nb = (s) => String(s).replace(/(?<=^|[\s(«„">])([A-Za-zА-Яа-яІіЇїЄєҐґ]) /gu, "$1\u00a0");
@@ -103,11 +104,11 @@ function header(c, lang, dir, page) {
     ["services", c.nav.services],
     ["projects", c.nav.projects],
     ["process", c.nav.process],
-    ["mockup", c.nav.mockup],
     ["agents", c.nav.agents],
     ["contact", c.nav.contact],
   ]
     .map(([id, label]) => `<a href="${home}#${id}">${esc(label)}</a>`)
+    .toSpliced(4, 0, `<a class="nav-3d" href="3d.html"${pages3d.includes(page) ? ' aria-current="page"' : ""}>${esc(c.nav.stand3d)}</a>`)
     .join("");
   return `
   <a class="skip-link" href="#content">${esc(c.nav.skip)}</a>
@@ -391,9 +392,11 @@ function home(c, lang) {
           .join("")}</p>
         <h1 class="split">${words(c.hero.title)}</h1>
         <p class="lead hero-in" style="--i:3">${esc(c.hero.lead)}</p>
+        <a class="button button-3d hero-3d-phone" href="3d.html">${ICON_AR}${esc(c.stand3d.cta)}</a>
         ${orderForm(c)}
       </div>
       <div class="hero-visual">
+        <a class="button button-3d hero-3d" href="3d.html">${ICON_AR}<span>${esc(c.stand3d.cta)}<small>${esc(c.stand3d.heroPhone)}</small></span></a>
         <div class="stand-stage" data-stand3d>
           <div class="stand3d" aria-hidden="true"></div>
           <ol class="stand-steps" aria-hidden="true">${c.hero.steps.map((t, i) => `<li><span>${i + 1}/${c.hero.steps.length}</span>${esc(t)}</li>`).join("")}</ol>
@@ -489,6 +492,7 @@ function home(c, lang) {
         <h2 class="split">${words(c.mockup.title)}</h2>
         <p>${esc(c.mockup.text)}</p>
         <ul class="check-list">${points}</ul>
+        <a class="button button-3d" href="3d.html">${ICON_AR}${esc(c.stand3d.cta)}</a>
       </div>
       <div class="mockup-stage reveal">${dieline}</div>
     </section>
@@ -582,9 +586,15 @@ const pathOf = (lang, page) => `${lang === "uk" ? "" : `${lang}/`}${page === "in
 function render({ lang, dir }, page) {
   const c = t[lang];
   const up = dir ? "../" : "";
-  const title = page === "index" ? c.meta.title : `${c.nav[page]} — POSMTRADE`;
+  const is3d = pages3d.includes(page);
+  const stand = standOf(c, page); // a stand's own page: the messenger preview names and shows that stand
+  const about = (one, all) => (stand ? one.replace("{name}", stand.name) : all);
+  const title = is3d ? about(c.stand3d.metaOne, c.stand3d.metaAll) : page === "index" ? c.meta.title : `${c.nav[page]} — POSMTRADE`;
+  const share = `${SITE}og/${is3d ? `${page}-` : ""}${lang}.jpg`;
+  // three.js reads the pictures inside a 3D file through blob: addresses
+  const policy = is3d ? CSP.replace("img-src 'self'", "img-src 'self' blob:").replace("connect-src 'self'", "connect-src 'self' blob:") : CSP;
   const description =
-    page === "index"
+    is3d ? about(c.stand3d.shareOne, c.stand3d.shareAll) : page === "index"
       ? c.meta.description
       : (read(`src/content/legal/${lang}-${page}.html`).match(/<p class="lead">([^<]+)<\/p>/)?.[1] ?? c.meta.description);
   const alternates = langs
@@ -607,25 +617,26 @@ function render({ lang, dir }, page) {
   <meta property="og:site_name" content="POSMTRADE">
   <meta property="og:locale" content="${OG_LOCALE[lang]}">
   ${langs.filter((l) => l !== lang).map((l) => `<meta property="og:locale:alternate" content="${OG_LOCALE[l]}">`).join("\n  ")}
-  <meta property="og:image" content="${SITE}og/${lang}.jpg">
+  <meta property="og:image" content="${share}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="${esc(c.meta.title)}">
+  <meta property="og:image:alt" content="${esc(is3d ? title : c.meta.title)}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${esc(title)}">
   <meta name="twitter:description" content="${esc(description)}">
-  <meta name="twitter:image" content="${SITE}og/${lang}.jpg">
+  <meta name="twitter:image" content="${share}">
   <meta name="referrer" content="strict-origin-when-cross-origin">
-  <meta http-equiv="Content-Security-Policy" content="${CSP}">
+  <meta http-equiv="Content-Security-Policy" content="${policy}">
   ${page === "index" ? `<script type="application/ld+json">${organization(lang)}</script>` : ""}
   <title>${esc(title)}</title>
   <link rel="icon" type="image/png" href="${site.logo}">
   <link rel="apple-touch-icon" href="${site.logo}">
-  <script type="module" src="${up}../src/main.js"></script>
+  <script type="module" src="${up}../src/main.js"></script>${is3d ? `
+  <script type="module" src="${up}../src/page3d.js"></script>` : ""}
 </head>
-<body class="page-${page}">
+<body class="page-${page}${is3d ? " page-3d" : ""}">
   ${header(c, lang, dir, page)}
-  ${page === "index" ? home(c, lang) : legal(lang, page)}
+  ${is3d ? stand3dPage({ c, page, url: SITE + pathOf(lang, page), host: SITE.replace(/^https:\/\/|\/$/g, ""), phone: site.office.phone, esc, words }) : page === "index" ? home(c, lang) : legal(lang, page)}
   ${footer(c)}
 </body>
 </html>

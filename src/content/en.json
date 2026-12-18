@@ -18,7 +18,8 @@
     "terms": "Terms",
     "agents": "Automation",
     "about": "About",
-    "faq": "FAQ"
+    "faq": "FAQ",
+    "stand3d": "3D before print"
   },
   "hero": {
     "eyebrow": "POS materials · cardboard displays · print",
@@ -484,5 +485,82 @@
     "errFormat": "Please check the phone number (e.g. +44 20 7946 0123) or e-mail address",
     "hintPrivacy": "How we handle data",
     "call": "Or call us:"
+  },
+  "stand3d": {
+    "cta": "Place a stand in your store",
+    "title": "See the stand <em>before it is printed</em>",
+    "lead": "This is a POSMTRADE demo. Choose a stand, turn it around and place it in your store through your phone camera — in real size.",
+    "stages": [
+      [
+        "At the start",
+        "The plain cardboard structure: shape, shelves and dimensions."
+      ],
+      [
+        "Before print",
+        "The same stand with the brand artwork. This is what you approve before print."
+      ]
+    ],
+    "stagesLabel": "Stage of the stand",
+    "choose": "Choose a stand",
+    "size": "Dimensions",
+    "place": "Place in the store",
+    "turn": "Turn in 3D",
+    "loading": "Loading 3D…",
+    "failed": "3D did not load, this is a picture of the stand.",
+    "other": "This browser cannot open the camera. Copy the link and open it in Safari.",
+    "steps": [
+      "Move the phone slowly above the floor until the stand lands on it.",
+      "Step back 2–3 metres and walk around it."
+    ],
+    "exitIphone": "To leave, tap “Close” at the bottom of the screen.",
+    "exitAndroid": "To leave, press Back.",
+    "qrAlt": "QR code of this page",
+    "hintTitle": "Part of the stand missing?",
+    "hintText": "Move the stand a little with one finger or resize it with two fingers.",
+    "hintGo": "Got it, open the camera",
+    "hintClose": "Close the tip",
+    "bannerSub": "Move it or change its size",
+    "bannerClose": "Close",
+    "share": "Send the link",
+    "copied": "Link copied",
+    "shareNote": "Send it to a colleague, client or friend. They see the name, a picture of the stand and what it is about.",
+    "shareOne": "{name} stand in 3D by POSMTRADE. Open it on your phone and place it in your store through the camera. No login or registration.",
+    "shareAll": "POSMTRADE stands in 3D: choose one and place it in your store through your phone camera. No login or registration.",
+    "metaOne": "{name}: stand in 3D by POSMTRADE",
+    "metaAll": "The stand in your store before print — POSMTRADE",
+    "getTitle": "What you get before print",
+    "get": [
+      [
+        "A 3D model with your artwork",
+        "You see every side, the shelves and the topper."
+      ],
+      [
+        "Dimensions",
+        "Outer size of the stand and useful shelf sizes for your product."
+      ],
+      [
+        "A fitting in the store",
+        "Place the stand through your phone where it will be."
+      ],
+      [
+        "Approval",
+        "We print only after your “yes”."
+      ]
+    ],
+    "safeTitle": "This link is safe",
+    "safe": [
+      "No login or registration. The page asks for no data, passwords or payment.",
+      "Your phone opens the camera itself. Our page neither sees nor stores its picture.",
+      "The genuine address starts with {host}"
+    ],
+    "safeCall": "Not sure? Call us:",
+    "order": "I want a stand like this",
+    "heroPhone": "Open the page on your phone — or send the link",
+    "pcTitle": "Open it on your phone and the stand is in your store",
+    "pcSteps": [
+      "Scan the code with your phone or send the link.",
+      "On the phone, tap “Place in the store”.",
+      "The camera shows the stand in real size where you are."
+    ]
   }
 }

@@ -18,7 +18,8 @@
     "terms": "Podmínky",
     "agents": "Automatizace",
     "about": "O nás",
-    "faq": "Otázky a odpovědi"
+    "faq": "Otázky a odpovědi",
+    "stand3d": "3D před tiskem"
   },
   "hero": {
     "eyebrow": "POS materiály · kartonové displeje · tisk",
@@ -484,5 +485,82 @@
     "errFormat": "Zkontrolujte telefon (např. +420 601 123 456) nebo e-mailovou adresu",
     "hintPrivacy": "Zpracování údajů",
     "call": "Nebo zavolejte:"
+  },
+  "stand3d": {
+    "cta": "Postavit stojan ve své prodejně",
+    "title": "Stojan uvidíte <em>ještě před tiskem</em>",
+    "lead": "Toto je ukázka POSMTRADE. Vyberte stojan, otočte si ho a postavte ve své prodejně přes kameru telefonu — ve skutečné velikosti.",
+    "stages": [
+      [
+        "Na začátku",
+        "Čistá konstrukce z kartonu: tvar, police a rozměry."
+      ],
+      [
+        "Před tiskem",
+        "Stejný stojan s grafikou značky. Ten schvalujete před tiskem."
+      ]
+    ],
+    "stagesLabel": "Fáze stojanu",
+    "choose": "Vyberte stojan",
+    "size": "Rozměry",
+    "place": "Postavit v prodejně",
+    "turn": "Otočit ve 3D",
+    "loading": "Načítání 3D…",
+    "failed": "3D se nenačetlo, toto je obrázek stojanu.",
+    "other": "Tento prohlížeč neumí otevřít kameru. Zkopírujte odkaz a otevřete ho v Safari.",
+    "steps": [
+      "Pomalu pohybujte telefonem nad podlahou, dokud se na ni stojan nepostaví.",
+      "Odstupte 2–3 metry a obejděte ho dokola."
+    ],
+    "exitIphone": "Pro ukončení klepněte dole na „Zavřít“.",
+    "exitAndroid": "Pro ukončení stiskněte „Zpět“.",
+    "qrAlt": "QR kód této stránky",
+    "hintTitle": "Nevidíte část stojanu?",
+    "hintText": "Posuňte stojan prstem kousek vedle nebo změňte jeho velikost dvěma prsty.",
+    "hintGo": "Rozumím, otevřít kameru",
+    "hintClose": "Zavřít nápovědu",
+    "bannerSub": "Posuňte ho nebo změňte velikost",
+    "bannerClose": "Zavřít",
+    "share": "Poslat odkaz",
+    "copied": "Odkaz zkopírován",
+    "shareNote": "Pošlete kolegovi, klientovi nebo známému. Uvidí název, obrázek stojanu a vysvětlení, o co jde.",
+    "shareOne": "3D stojan {name} od POSMTRADE. Otevřete na telefonu a postavte si ho ve své prodejně přes kameru. Bez přihlášení a registrace.",
+    "shareAll": "3D stojany POSMTRADE: vyberte si a postavte stojan ve své prodejně přes kameru telefonu. Bez přihlášení a registrace.",
+    "metaOne": "{name}: stojan ve 3D od POSMTRADE",
+    "metaAll": "Stojan ve vaší prodejně ještě před tiskem — POSMTRADE",
+    "getTitle": "Co dostanete před tiskem",
+    "get": [
+      [
+        "3D model s vaší grafikou",
+        "Uvidíte každou stranu, police i topper."
+      ],
+      [
+        "Rozměry",
+        "Vnější rozměry stojanu a užitečné rozměry polic pro vaše zboží."
+      ],
+      [
+        "Zkoušku v prodejně",
+        "Stojan si přes telefon postavíte tam, kde bude stát."
+      ],
+      [
+        "Schválení",
+        "Tiskneme až po vašem „ano“."
+      ]
+    ],
+    "safeTitle": "Tento odkaz je bezpečný",
+    "safe": [
+      "Bez přihlášení a registrace. Stránka nechce údaje, hesla ani platbu.",
+      "Kameru otevírá sám telefon. Naše stránka obraz z ní nevidí ani neukládá.",
+      "Pravá adresa začíná na {host}"
+    ],
+    "safeCall": "Nejste si jistí? Zavolejte nám:",
+    "order": "Chci takový stojan",
+    "heroPhone": "Otevřete stránku na telefonu — nebo pošlete odkaz",
+    "pcTitle": "Otevřete na telefonu a stojan bude ve vaší prodejně",
+    "pcSteps": [
+      "Naskenujte kód telefonem nebo pošlete odkaz.",
+      "Na telefonu klepněte na „Postavit v prodejně“.",
+      "Kamera ukáže stojan ve skutečné velikosti tam, kde stojíte."
+    ]
   }
 }

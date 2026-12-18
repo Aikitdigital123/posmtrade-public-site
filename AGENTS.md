@@ -167,6 +167,18 @@ Report, measurements, screenshots and videos: `~/Data/Posmtrade/Navrhy/codex-opt
     CSS animation (`animation-timeline: scroll()`, JS fallback writes only visible steps); per-frame custom properties
     are registered non-inherited (`@property --shift`).
 
+## 5d. Page «3D до друку» (owner 2026-12-18)
+
+- `3d.html` (choice) and `3d-<key>.html` (link for one stand, its own messenger preview) in all languages: layout `build/page3d.mjs`,
+  behaviour `src/page3d.js`, 3D `src/viewer3d.js` (three.js, loaded only here), styles `src/styles/page3d.css`, texts `stand3d` in the JSON files.
+  The menu item replaced «3D-макет»; the home section `#mockup` stays and has a button to the page.
+- Two stages: «Спочатку» = plain board (`public/3d/<key>-plain.*`), «Перед друком» = with artwork (`public/3d/<key>.*`).
+- New stand: only one that is already public in `projects.showcase`. Printed files come from
+  `mail-orchestrator/tools/ar_stojan.py`; plain ones from `build/plain-stand.py` and then `ar_stojan.py` (`<key>-plain`). Add the key to
+  `STANDS` in `build/page3d.mjs`, run `node build/og-3d.mjs` (share pictures; also after a text change), then `npm run check` and `npm test`.
+- The yellow «!» tip before the camera and the close button in the iPhone banner are the owner's decisions – keep them.
+- These pages alone allow `blob:` in the security policy (three.js reads pictures inside a 3D file that way).
+
 ## 6. Source of truth
 
 - Owner's decisions in this file; public-content rules in `SECURITY.md`; OAuth steps in
