@@ -129,7 +129,7 @@ Branch `audit-opravy` (on top of `formular-responzivita`); report and evidence i
   on macOS would otherwise open Mail windows.
 - Head of every page: Content-Security-Policy meta (only outside address `api.web3forms.com`; adding any other
   service means changing `CSP` in `build/render.mjs`), referrer policy, Open Graph + X card with share images
-  `public/og/<lang>.jpg` (made by `build/og-image.mjs` from the hero), Organization JSON-LD on the home pages with
+  `public/og/<lang>.jpg` (since 2026-12-18 made by `build/og-3d.mjs` together with the 3D pages: headline, «1 800+ projects», the three real stands; `build/og-image.mjs` = the old hero screenshot, unused), Organization JSON-LD on the home pages with
   facts the site already shows. `sitemap.xml` (9 canonical URLs) is generated; robots.txt cannot work under
   `/posmtrade-public-site/` (crawlers read it only at the host root) – needs a custom domain.
 - Tests: `npm test` (+ `tests/audit.spec.js` axe WCAG 2.2 AA, form states; `tests/budget.spec.js` size/DOM/LCP/CLS
@@ -182,7 +182,7 @@ Report, measurements, screenshots and videos: `~/Data/Posmtrade/Navrhy/codex-opt
   pressing hand `ICON_TAP` (so it reads as a button). Wording never «in your shop»: the buyers are brands and distributors, not shop owners –
   say «in the real world» / «anywhere around you». Under the folding hero stand a small line says it is a demo of the company's product (`hero.demo`).
 - Share previews (owner: must look professional in every messenger – iMessage, WhatsApp, Viber, Telegram, Messenger, Signal, LinkedIn, Slack…):
-  `build/og-3d.mjs` cuts the white margins off the stand pictures; every `og:image` carries `?v=<sha1 of the file>` so messengers that cache
+  `build/og-3d.mjs` cuts the white margins off the stand pictures and keeps every text ≥ 32 px (a phone shows the picture at a quarter size), three lines at most; symmetric layout – all text in the centre column x 290–910 (WhatsApp, Viber, Signal, Messenger often crop a square from the middle), a stand on each side (transparent `public/projects/<key>-right/-front.webp`); every `og:image` carries `?v=<sha1 of the file>` so messengers that cache
   previews per address show a new picture; `og:image:type/secure_url/alt`, `twitter:image:alt`; `apple-touch-icon.png` (180, logo on white –
   a transparent icon turns black-cornered on iOS), `icon-192/512.png` + `site.webmanifest`.
 - These pages alone allow `blob:` in the security policy (three.js reads pictures inside a 3D file that way).
