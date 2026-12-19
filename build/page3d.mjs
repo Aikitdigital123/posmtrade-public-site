@@ -12,7 +12,7 @@ export const ICON_TAP =
 export const STANDS = ["bobsnail", "jacobs", "alpro", "perevoznik", "marsupilami", "sane", "roshen"]; // keys of projects.showcase or stand3d.extra (owner decides what is public)
 export const pages3d = ["3d", ...STANDS.map((k) => `3d-${k}`)];
 // items: the stands of projects.showcase (home page) + `stand3d.extra` = shown only on this page (owner 2026-12-19: the cinema
-// figures go to the 3D page, the home showroom keeps its three stands); extra items carry key, name, type, size
+// figures go to the 3D page only; 2026-12-19 later: the sleigh and the candy box also go to the home showroom); extra items carry key, name, type, size
 const item = (c, key) => [...c.projects.showcase.items, ...(c.stand3d.extra ?? [])].find((p) => p.key === key);
 export const standOf = (c, page) => (page.startsWith("3d-") ? item(c, page.slice(3)) : null);
 

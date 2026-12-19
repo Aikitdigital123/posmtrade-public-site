@@ -205,6 +205,26 @@
           "date": "duben 2025",
           "task": "Úzký stojan na rostlinné nápoje do stísněné uličky.",
           "solution": "Police s lištou přes celou šířku, topper s tvarovaným výsekem, potisk zad z obou stran."
+        },
+        {
+          "key": "sane",
+          "name": "Vánoční saně",
+          "type": "Dekorace na paletu",
+          "size": "1385 × 840 × 1710 mm",
+          "shelves": "Plocha pro dárkové sady",
+          "date": "říjen 2021",
+          "task": "Vánoční dekorace na europaletu: paleta s dárkovými sadami se promění v Santovy saně.",
+          "solution": "Boky saní s dárky na vnitřních panelech, vysoké opěradlo vzadu, dva prostorové stromky z lepenky 2,5 mm v zářezech desky."
+        },
+        {
+          "key": "roshen",
+          "name": "Bonboniéra Roshen",
+          "type": "Dekorace na paletu",
+          "size": "1198 × 787 × 1420 mm",
+          "shelves": "3 patra",
+          "date": "leden 2026",
+          "task": "Paletová dekorace ve tvaru velké bonboniéry s patry pro zboží.",
+          "solution": "Spodní krabice s bannerem kolem dokola, dvě patra polic na lichoběžníkových podpěrách, oblouk s logem na kovových profilech a bonbony nahoře."
         }
       ],
       "labels": {
@@ -645,18 +665,6 @@
         "name": "Marsupilami",
         "type": "Objemná figura do kina",
         "size": "1550 × 277 × 2250 mm"
-      },
-      {
-        "key": "sane",
-        "name": "Vánoční saně",
-        "type": "Dekorace na paletu",
-        "size": "1385 × 840 × 1710 mm"
-      },
-      {
-        "key": "roshen",
-        "name": "Bonboniéra Roshen",
-        "type": "Dekorace na paletu",
-        "size": "1198 × 787 × 1420 mm"
       }
     ]
   }

@@ -16,7 +16,7 @@ test("file sizes stay within budget", async ({}, info) => {
   const html = size(`${DIST}/index.html`);
   const css = size(`${DIST}/assets/${assets.find((f) => /^main-.*\.css$/.test(f))}`);
   const js = size(`${DIST}/assets/${assets.find((f) => /^main-.*\.js$/.test(f))}`);
-  expect(html.raw, "HTML kB").toBeLessThanOrEqual(236);
+  expect(html.raw, "HTML kB").toBeLessThanOrEqual(242); // +2 showroom cases 2026-12-19 (owner: sleigh, candy box)
   expect(html.gz, "HTML gzip kB").toBeLessThanOrEqual(49);
   expect(css.raw, "CSS kB").toBeLessThanOrEqual(90);
   expect(css.gz, "CSS gzip kB").toBeLessThanOrEqual(25);
@@ -39,7 +39,7 @@ test("home page: DOM size, images, first-load bytes, LCP and CLS within budget (
     bytes: [...performance.getEntriesByType("navigation"), ...performance.getEntriesByType("resource")].reduce((s, e) => s + e.decodedBodySize, 0) }));
   console.log(`budget ${isMobile ? "mobile" : "desktop"}:`, JSON.stringify({ ...m, kB: kb(m.bytes) }));
   expect(m.dom, "DOM elements").toBeLessThanOrEqual(3350); // +15 assistant cards 2026-12-18 (owner: 25 assistants)
-  expect(m.imgs, "images").toBeLessThanOrEqual(17);
+  expect(m.imgs, "images").toBeLessThanOrEqual(25); // +8 lazy views of 2 showroom cases (empty until near the screen) 2026-12-19
   expect(kb(m.bytes), "first-load kB").toBeLessThanOrEqual(isMobile ? 560 : 600);
   expect(m.lcp, "LCP ms (lab)").toBeLessThanOrEqual(1500);
   expect(m.cls, "CLS (lab)").toBeLessThanOrEqual(0.05);

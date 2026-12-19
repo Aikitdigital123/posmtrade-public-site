@@ -10,7 +10,7 @@ test.beforeEach(async ({ page }) => {
 test("delivered projects are shown once: in the showroom band, in-store picture first, then the 3D views", async ({ page, isMobile }) => {
   for (const dir of ["", "cs/", "en/"]) {
     await page.goto(dir);
-    await expect(page.locator("#showroom .case")).toHaveCount(3);
+    await expect(page.locator("#showroom .case")).toHaveCount(5);
     await expect(page.locator("#projects .case")).toHaveCount(0);
     await expect(page.locator(".showroom-item")).toHaveCount(0);
     for (const c of await page.locator("#showroom .case").all()) {
@@ -30,7 +30,7 @@ test("the 3D views behind the first picture load only when the case comes near t
   const hidden = page.locator("#showroom .case").last().locator(".case-img").nth(1);
   expect(await hidden.getAttribute("src")).toMatch(/^data:image\/gif/); // an empty picture, nothing downloaded
   await page.locator("#showroom .case").last().scrollIntoViewIfNeeded();
-  await expect(hidden).toHaveAttribute("src", /\/projects\/alpro-right\.webp$/);
+  await expect(hidden).toHaveAttribute("src", /\/projects\/roshen-right\.webp$/);
   await expect.poll(() => hidden.evaluate((i) => i.complete && i.naturalWidth)).toBeGreaterThan(0);
 });
 
@@ -91,7 +91,7 @@ test("phone assistants: ten names at once (the rest behind «show all»), a tap 
   await expect(text).toBeVisible();
 });
 
-test("phone showroom: arrows and «1 / 3» page through the cases without moving the page up or down", async ({ page, isMobile }) => {
+test("phone showroom: arrows and «1 / 5» page through the cases without moving the page up or down", async ({ page, isMobile }) => {
   test.skip(!isMobile, "the cases are rows on wider screens");
   await page.goto("");
   const grid = page.locator("#cases-grid");
@@ -110,9 +110,14 @@ test("phone showroom: arrows and «1 / 3» page through the cases without moving
   expect(Math.abs((await page.evaluate(() => scrollY)) - y)).toBeLessThan(2);
   await fwd.click();
   await expect(nav.locator(".cases-count b")).toHaveText("3");
+  await fwd.click();
+  await expect(nav.locator(".cases-count b")).toHaveText("4");
+  await fwd.click();
+  await expect(nav.locator(".cases-count b")).toHaveText("5");
   await expect(fwd).toBeDisabled();
   await back.click();
-  await expect(nav.locator(".cases-count b")).toHaveText("2");
+  await expect(nav.locator(".cases-count b")).toHaveText("4");
+  for (const n of ["3", "2"]) { await back.click(); await expect(nav.locator(".cases-count b")).toHaveText(n); }
   // keyboard on the focused gallery
   await grid.focus();
   await page.keyboard.press("ArrowLeft");
@@ -120,7 +125,7 @@ test("phone showroom: arrows and «1 / 3» page through the cases without moving
   await expect.poll(() => grid.evaluate((g) => g.scrollLeft)).toBeLessThan(2); // the smooth scroll has finished
   // swiping the gallery itself also updates the counter
   await grid.evaluate((g) => g.scrollTo({ left: g.scrollWidth, behavior: "instant" }));
-  await expect(nav.locator(".cases-count b")).toHaveText("3");
+  await expect(nav.locator(".cases-count b")).toHaveText("5");
 });
 
 test("the 3D stand writes a face's style only when it changes; the picture comes from parent · face matrices", async ({ page }) => {

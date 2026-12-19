@@ -205,6 +205,26 @@
           "date": "April 2025",
           "task": "A slim stand for plant-based drinks in a narrow aisle.",
           "solution": "Full-width shelf-talkers, a die-cut shaped topper, back printed on both sides."
+        },
+        {
+          "key": "sane",
+          "name": "Christmas sleigh",
+          "type": "Pallet display decoration",
+          "size": "1385 × 840 × 1710 mm",
+          "shelves": "Deck for gift sets",
+          "date": "October 2021",
+          "task": "Christmas decoration for a Euro pallet: a pallet of gift sets turns into Santa's sleigh.",
+          "solution": "Sleigh sides with gifts on inner panels, a tall back rest, two freestanding 2.5 mm board trees in slots of the deck."
+        },
+        {
+          "key": "roshen",
+          "name": "Roshen candy box",
+          "type": "Pallet display decoration",
+          "size": "1198 × 787 × 1420 mm",
+          "shelves": "3 tiers",
+          "date": "January 2026",
+          "task": "Pallet decoration shaped as a big box of chocolates, with tiers for the product.",
+          "solution": "Base box with a banner all round, two shelf tiers on trapezoid supports, a logo arch on metal profiles and a candy topper."
         }
       ],
       "labels": {
@@ -645,18 +665,6 @@
         "name": "Marsupilami",
         "type": "Freestanding cinema standee",
         "size": "1550 × 277 × 2250 mm"
-      },
-      {
-        "key": "sane",
-        "name": "Christmas sleigh",
-        "type": "Pallet display decoration",
-        "size": "1385 × 840 × 1710 mm"
-      },
-      {
-        "key": "roshen",
-        "name": "Roshen candy box",
-        "type": "Pallet display decoration",
-        "size": "1198 × 787 × 1420 mm"
       }
     ]
   }
