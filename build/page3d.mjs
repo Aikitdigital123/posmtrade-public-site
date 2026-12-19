@@ -9,7 +9,7 @@ export const ICON_AR =
 // a hand with the finger pressing (owner 2026-12-18: «a thumb that clearly shows it is a button»), at the end of every green camera button
 export const ICON_TAP =
   '<svg class="tap" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M22 14a8 8 0 0 1-8 8M18 11v-1a2 2 0 0 0-4 0M14 10V9a2 2 0 0 0-4 0v1M10 9.5V4a2 2 0 0 0-4 0v10M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-export const STANDS = ["bobsnail", "jacobs", "alpro", "perevoznik", "marsupilami", "sane"]; // keys of projects.showcase or stand3d.extra (owner decides what is public)
+export const STANDS = ["bobsnail", "jacobs", "alpro", "perevoznik", "marsupilami", "sane", "roshen"]; // keys of projects.showcase or stand3d.extra (owner decides what is public)
 export const pages3d = ["3d", ...STANDS.map((k) => `3d-${k}`)];
 // items: the stands of projects.showcase (home page) + `stand3d.extra` = shown only on this page (owner 2026-12-19: the cinema
 // figures go to the 3D page, the home showroom keeps its three stands); extra items carry key, name, type, size
