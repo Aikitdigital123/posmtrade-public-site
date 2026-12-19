@@ -632,6 +632,20 @@
       "On the phone, tap “Place in the real world”.",
       "The camera shows the stand in real size where you are."
     ],
-    "noAr": "Did the camera not open? Try this page in Chrome, or turn the stand here in 3D."
+    "noAr": "Did the camera not open? Try this page in Chrome, or turn the stand here in 3D.",
+    "extra": [
+      {
+        "key": "perevoznik",
+        "name": "Перевізник",
+        "type": "Freestanding cinema standee",
+        "size": "1550 × 277 × 2250 mm"
+      },
+      {
+        "key": "marsupilami",
+        "name": "Marsupilami",
+        "type": "Freestanding cinema standee",
+        "size": "1550 × 277 × 2250 mm"
+      }
+    ]
   }
 }

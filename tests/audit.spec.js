@@ -3,6 +3,7 @@
 // Nothing reaches the real form service: every call is answered here or blocked.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { pages3d } from "../build/page3d.mjs";
 
 // never open the computer's mail app from a test (Firefox/WebKit on macOS hand mailto: links to Mail)
 test.beforeEach(async ({ page }) => {
@@ -211,7 +212,7 @@ test("share metadata, structured data and sitemap", async ({ page, request }) =>
   const sm = await request.get("sitemap.xml");
   expect(sm.status()).toBe(200);
   const xml = await sm.text();
-  expect(xml.match(/<url>/g).length).toBe(21); // 3 languages × (home, privacy, terms, 4 pages «3D до друку»)
+  expect(xml.match(/<url>/g).length).toBe(3 * (3 + pages3d.length)); // 3 languages × (home, privacy, terms, pages «3D до друку»)
   expect(xml).not.toContain("/uk/"); // the uk/ copies point their canonical at the root
   for (const u of [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])) {
     const path = u.replace(process.env.SITE_URL ?? "https://aikitdigital123.github.io/posmtrade-public-site/", "");

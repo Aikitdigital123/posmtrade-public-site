@@ -632,6 +632,20 @@
       "Na telefonu klepněte na „Postavit v reálném světě“.",
       "Kamera ukáže stojan ve skutečné velikosti tam, kde stojíte."
     ],
-    "noAr": "Kamera se neotevřela? Zkuste stránku otevřít v Chromu, nebo si stojan otočte tady ve 3D."
+    "noAr": "Kamera se neotevřela? Zkuste stránku otevřít v Chromu, nebo si stojan otočte tady ve 3D.",
+    "extra": [
+      {
+        "key": "perevoznik",
+        "name": "Перевізник",
+        "type": "Objemná figura do kina",
+        "size": "1550 × 277 × 2250 mm"
+      },
+      {
+        "key": "marsupilami",
+        "name": "Marsupilami",
+        "type": "Objemná figura do kina",
+        "size": "1550 × 277 × 2250 mm"
+      }
+    ]
   }
 }
