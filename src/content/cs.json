@@ -225,6 +225,16 @@
           "date": "leden 2026",
           "task": "Paletová dekorace ve tvaru velké bonboniéry s patry pro zboží.",
           "solution": "Spodní krabice s bannerem kolem dokola, dvě patra polic na lichoběžníkových podpěrách, oblouk s logem na kovových profilech a bonbony nahoře."
+        },
+        {
+          "key": "gillette",
+          "name": "Regál Gillette se strojky",
+          "type": "Dekorace na paletu",
+          "size": "1268 × 650 × 1575 mm",
+          "shelves": "3 police",
+          "date": "říjen 2023",
+          "task": "Oboustranná paletová dekorace pro holicí strojky Gillette: dvě různé kampaně z obou stran jednoho regálu.",
+          "solution": "Tři police s barevnými okraji mezi bočnicemi, sokl s logem, hlavička s bannerem z obou stran a velké vyřezávané strojky Mach3 a Fusion na krajích."
         }
       ],
       "labels": {

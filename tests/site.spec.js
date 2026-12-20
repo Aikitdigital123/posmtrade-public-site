@@ -388,7 +388,7 @@ test.describe("content rules", () => {
   test("recently delivered: five projects (owner 2026-12-19: + sleigh, candy box), a carousel of real 3D views with their facts", async ({ page }) => {
     await page.goto("");
     const cases = page.locator(".case");
-    await expect(cases).toHaveCount(5);
+    await expect(cases).toHaveCount(6);
     await cases.first().scrollIntoViewIfNeeded();
     for (const img of await page.locator(".case-img").all()) {
       await img.scrollIntoViewIfNeeded();

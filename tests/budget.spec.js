@@ -39,7 +39,7 @@ test("home page: DOM size, images, first-load bytes, LCP and CLS within budget (
     bytes: [...performance.getEntriesByType("navigation"), ...performance.getEntriesByType("resource")].reduce((s, e) => s + e.decodedBodySize, 0) }));
   console.log(`budget ${isMobile ? "mobile" : "desktop"}:`, JSON.stringify({ ...m, kB: kb(m.bytes) }));
   expect(m.dom, "DOM elements").toBeLessThanOrEqual(3350); // +15 assistant cards 2026-12-18 (owner: 25 assistants)
-  expect(m.imgs, "images").toBeLessThanOrEqual(25); // +8 lazy views of 2 showroom cases (empty until near the screen) 2026-12-19
+  expect(m.imgs, "images").toBeLessThanOrEqual(29); // +8 lazy views of 2 showroom cases (empty until near the screen) 2026-12-19, +4 Gillette 2026-12-20
   expect(kb(m.bytes), "first-load kB").toBeLessThanOrEqual(isMobile ? 560 : 600);
   expect(m.lcp, "LCP ms (lab)").toBeLessThanOrEqual(1500);
   expect(m.cls, "CLS (lab)").toBeLessThanOrEqual(0.05);

@@ -225,6 +225,16 @@
           "date": "January 2026",
           "task": "Pallet decoration shaped as a big box of chocolates, with tiers for the product.",
           "solution": "Base box with a banner all round, two shelf tiers on trapezoid supports, a logo arch on metal profiles and a candy topper."
+        },
+        {
+          "key": "gillette",
+          "name": "Gillette razor shelf unit",
+          "type": "Pallet display decoration",
+          "size": "1268 × 650 × 1575 mm",
+          "shelves": "3 shelves",
+          "date": "October 2023",
+          "task": "Double-sided pallet display for Gillette razors: two different campaigns on the two sides of one unit.",
+          "solution": "Three shelves with coloured rims between the side panels, a logo plinth, a header with a banner on both sides and big die-cut Mach3 and Fusion razors at the ends."
         }
       ],
       "labels": {
