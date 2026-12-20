@@ -6,7 +6,7 @@ import { expect, test } from "@playwright/test";
 const STANDS = ["bobsnail", "jacobs", "alpro"];
 const DIST = process.env.SITE_OUT ?? "dist";
 const PAGES = ["3d", ...STANDS.map((s) => `3d-${s}`)];
-const SITE = process.env.SITE_URL ?? "https://aikitdigital123.github.io/posmtrade-public-site/";
+const SITE = process.env.SITE_URL ?? "https://posmtrade.com/";
 const iphone = (page) =>
   page.addInitScript(() => {
     Object.defineProperty(navigator, "maxTouchPoints", { get: () => 5 });

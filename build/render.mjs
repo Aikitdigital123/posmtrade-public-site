@@ -563,7 +563,7 @@ function legal(lang, page) {
 }
 
 // SITE_URL: the public address in links, share previews, QR codes and the sitemap (another hosting = build/hosting.mjs)
-const SITE = process.env.SITE_URL ?? "https://aikitdigital123.github.io/posmtrade-public-site/";
+const SITE = process.env.SITE_URL ?? "https://posmtrade.com/";
 // GitHub Pages sends no security headers we can set, so the policy travels in the page (frame-ancestors cannot);
 // the only outside address is the order form service. style 'unsafe-inline': the SVG drawings carry style attributes.
 const CSP = [

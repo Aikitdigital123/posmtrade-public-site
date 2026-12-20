@@ -215,7 +215,7 @@ test("share metadata, structured data and sitemap", async ({ page, request }) =>
   expect(xml.match(/<url>/g).length).toBe(3 * (3 + pages3d.length)); // 3 languages × (home, privacy, terms, pages «3D до друку»)
   expect(xml).not.toContain("/uk/"); // the uk/ copies point their canonical at the root
   for (const u of [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])) {
-    const path = u.replace(process.env.SITE_URL ?? "https://aikitdigital123.github.io/posmtrade-public-site/", "");
+    const path = u.replace(process.env.SITE_URL ?? "https://posmtrade.com/", "");
     expect((await request.get(path)).status(), path).toBe(200);
   }
 });
