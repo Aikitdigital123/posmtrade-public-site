@@ -67,7 +67,7 @@ is a copy kept for old links.
 4. Look at it: `npm run dev` (or a screenshot of `npm run preview`) at desktop and phone width.
 5. Commit with a short message saying what changed for the reader of the site, then `git push` to `main`.
    GitHub Actions builds and deploys in about a minute.
-6. Verify the live page (`gh run watch` / open the URL) and answer the requester in one or two lines:
+6. Verify the live page (`gh run watch` / open the URL; also https://posmtrade.com, updated by the job `own-domain`, §5e) and answer the requester in one or two lines:
    what changed and the link.
 
 Push to `main` only for a change somebody asked for. Bigger redesigns, new pages or anything unclear: show
@@ -202,7 +202,14 @@ Report, measurements, screenshots and videos: `~/Data/Posmtrade/Navrhy/codex-opt
 - `npm run hosting -- https://www.example.com` → `dist-hosting/` + `dist-hosting.zip`: the same site with that address in links, QR codes,
   share previews and the sitemap, plus `.htaccess` (types of the 3D files, https, caching, security headers), `404.html`, `robots.txt`.
   Upload the CONTENT of the folder including the hidden `.htaccess`; the certificate must work first (the file redirects to https).
-- The GitHub address must stay alive: Google OAuth and every agent e-mail footer use it. A push to `main` updates only GitHub.
+- The GitHub address must stay alive: Google OAuth and every agent e-mail footer use it. A push to `main` updates GitHub and (job `own-domain`) posmtrade.com.
+- LIVE way since 2026-12-20 (Forpsi has only the domain, no webhosting): https://posmtrade.com = GitHub Pages of the repo
+  `Aikitdigital123/posmtrade-com` (local `~/Projects/weby/posmtrade-com`, built copy with `CNAME`, no `.htaccess`).
+  **Automatic:** the job `own-domain` in `.github/workflows/pages.yml` runs after every deploy of `main`, builds
+  `npm run hosting -- https://posmtrade.com/` and pushes it there (deploy key = secret `POSMTRADE_COM_DEPLOY_KEY`, write
+  only to posmtrade-com). So Сайтік / anyone just pushes to `main` as before; step 6 then also checks https://posmtrade.com.
+  Never edit posmtrade-com by hand. DNS at Forpsi like gesen.cz: apex A 185.199.108-111.153, `www` CNAME
+  `aikitdigital123.github.io` (Forpsi account has 2FA; owner's logged-in Safari is the only way in).
 - Tests of that build: serve it, then `SITE_BASE=/ SITE_URL=<address>/ SITE_OUT=dist-hosting TEST_PORT=<port> npx playwright test`.
 
 ## 6. Source of truth

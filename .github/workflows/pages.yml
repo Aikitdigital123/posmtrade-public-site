@@ -66,3 +66,40 @@ jobs:
       - name: Deploy static site
         id: deployment
         uses: actions/deploy-pages@v5
+
+  # https://posmtrade.com (owner 2026-12-20): the same site built for the own domain goes to the repo
+  # Aikitdigital123/posmtrade-com (GitHub Pages with CNAME, DNS at Forpsi). Runs after every deploy of the
+  # live site, so a push to main (Сайтік or anyone) updates both addresses. Never for the -preview copy.
+  own-domain:
+    name: Publish to posmtrade.com
+    needs: deploy
+    if: github.event.repository.name == 'posmtrade-public-site'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Build for https://posmtrade.com (check included)
+        run: npm run hosting -- https://posmtrade.com/
+      - name: Checkout posmtrade-com
+        uses: actions/checkout@v6
+        with:
+          repository: Aikitdigital123/posmtrade-com
+          ssh-key: ${{ secrets.POSMTRADE_COM_DEPLOY_KEY }}
+          path: own-domain
+      - name: Copy the build and push
+        run: |
+          rsync -a --delete --exclude .git --exclude .htaccess --exclude CNAME --exclude README.md --exclude .nojekyll dist-hosting/ own-domain/
+          cd own-domain
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "posmtrade.com: nothing changed"; exit 0; fi
+          git commit -q -m "posmtrade.com: ${GITHUB_SHA::7} ($(git -C .. log -1 --format=%s | cut -c1-80))"
+          git push
