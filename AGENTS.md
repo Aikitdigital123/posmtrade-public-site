@@ -210,6 +210,11 @@ Report, measurements, screenshots and videos: `~/Data/Posmtrade/Navrhy/codex-opt
   only to posmtrade-com). So Сайтік / anyone just pushes to `main` as before; step 6 then also checks https://posmtrade.com.
   Never edit posmtrade-com by hand. DNS at Forpsi like gesen.cz: apex A 185.199.108-111.153, `www` CNAME
   `aikitdigital123.github.io` (Forpsi account has 2FA; owner's logged-in Safari is the only way in).
+- Main address = https://posmtrade.com (owner 2026-12-20, e3b700c): `build/render.mjs` defaults `SITE_URL` to it, so canonical,
+  share previews, QR codes and the sitemap of the github.io copy point there too; agent e-mail footers link there (5 repos).
+  Certificate: GitHub/Let's Encrypt, renews itself, https enforced. If it ever stays missing: remove + re-add the custom domain
+  (`gh api -X PUT repos/Aikitdigital123/posmtrade-com/pages -F cname=null`, then `-f cname=posmtrade.com`).
+  Still to do when the owner can log in to Forpsi: SPF `v=spf1 -all`, `_dmarc` `v=DMARC1; p=reject`, null MX, CAA letsencrypt.org.
 - Tests of that build: serve it, then `SITE_BASE=/ SITE_URL=<address>/ SITE_OUT=dist-hosting TEST_PORT=<port> npx playwright test`.
 
 ## 6. Source of truth
