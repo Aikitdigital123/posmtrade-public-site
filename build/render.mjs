@@ -619,7 +619,7 @@ function render({ lang, dir }, page) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   ${process.env.SITE_PREVIEW ? '<meta name="robots" content="noindex, nofollow">\n  ' : ""}<meta name="description" content="${esc(description)}">
-  <link rel="canonical" href="${SITE}${pathOf(lang, page)}">
+  ${(site.googleSiteVerification || []).map((t) => `<meta name="google-site-verification" content="${esc(t)}">\n  `).join("")}<link rel="canonical" href="${SITE}${pathOf(lang, page)}">
   ${alternates}
   <link rel="alternate" hreflang="x-default" href="${SITE}${pathOf("uk", page)}">
   <meta property="og:url" content="${SITE}${pathOf(lang, page)}">
