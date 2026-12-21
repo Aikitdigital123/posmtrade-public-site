@@ -104,8 +104,8 @@ test("iPhone: the tip pops up first, its button opens the camera file of the cho
     await expect(page.locator("[data-hint]")).toBeVisible();
     const go = page.locator("[data-go]");
     const href = await go.getAttribute("href");
-    expect(href).toMatch(new RegExp(`/3d/${name}\\.usdz#callToAction=`));
-    expect(decodeURIComponent(href)).toContain("callToAction=Zavřít");
+    // no Quick Look banner: it would hide the shutter button (owner 2026-12-21)
+    expect(href).toMatch(new RegExp(`/3d/${name}\\.usdz$`));
     expect(await go.evaluate((a) => [a.rel, a.childElementCount, a.firstElementChild.tagName])).toEqual(["ar", 1, "IMG"]);
     await page.locator("[data-hint-close]").click();
     await expect(page.locator("[data-hint]")).toBeHidden();

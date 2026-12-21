@@ -607,17 +607,16 @@
     "other": "Tento prohlížeč neumí otevřít kameru. Zkopírujte odkaz a otevřete ho v Safari.",
     "steps": [
       "Pomalu pohybujte telefonem nad podlahou, dokud se na ni stojan nepostaví.",
-      "Odstupte 2–3 metry a obejděte ho dokola."
+      "Odstupte 2–3 metry a obejděte ho dokola.",
+      "Fotku na iPhonu pořídíte bílým kulatým tlačítkem dole (podržením natočíte video), na Androidu snímkem obrazovky."
     ],
-    "exitIphone": "Pro ukončení klepněte dole na „Zavřít“.",
+    "exitIphone": "Pro ukončení klepněte na ✕ nahoře.",
     "exitAndroid": "Pro ukončení stiskněte „Zpět“.",
     "qrAlt": "QR kód této stránky",
     "hintTitle": "Nevidíte část stojanu?",
     "hintText": "Posuňte stojan prstem kousek vedle nebo změňte jeho velikost dvěma prsty.",
     "hintGo": "Rozumím, otevřít kameru",
     "hintClose": "Zavřít nápovědu",
-    "bannerSub": "Posuňte ho nebo změňte velikost",
-    "bannerClose": "Zavřít",
     "share": "Poslat odkaz",
     "copied": "Odkaz zkopírován",
     "shareNote": "Pošlete kolegovi, klientovi nebo známému. Uvidí název, obrázek stojanu a vysvětlení, o co jde.",

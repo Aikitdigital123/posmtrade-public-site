@@ -32,7 +32,7 @@ export function stand3dPage({ c, page, url, host, phone, esc, words }) {
     .map((p) => `<a href="3d-${p.key}.html"${p.key === stand.key ? ' aria-current="true"' : ""}><img src="/3d/${p.key}.jpg" alt="" width="480" height="640"><span>${esc(p.name)}</span></a>`)
     .join("");
   // texts the script needs
-  const data = { key: stand.key, name: stand.name, url, shareText, hintTitle: t.hintTitle, bannerSub: t.bannerSub, bannerClose: t.bannerClose, loading: t.loading, failed: t.failed, copied: t.copied, drag: t.drag };
+  const data = { key: stand.key, name: stand.name, url, shareText, hintTitle: t.hintTitle, loading: t.loading, failed: t.failed, copied: t.copied, drag: t.drag };
   return `
   <main class="stand-page" id="content">
     <div class="stand-head reveal">

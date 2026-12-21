@@ -607,17 +607,16 @@
     "other": "This browser cannot open the camera. Copy the link and open it in Safari.",
     "steps": [
       "Move the phone slowly above the floor until the stand lands on it.",
-      "Step back 2–3 metres and walk around it."
+      "Step back 2–3 metres and walk around it.",
+      "To take a photo on iPhone, tap the white round button at the bottom (hold for video); on Android, take a screenshot."
     ],
-    "exitIphone": "To leave, tap “Close” at the bottom of the screen.",
+    "exitIphone": "To leave, tap ✕ at the top of the screen.",
     "exitAndroid": "To leave, press Back.",
     "qrAlt": "QR code of this page",
     "hintTitle": "Part of the stand missing?",
     "hintText": "Move the stand a little with one finger or resize it with two fingers.",
     "hintGo": "Got it, open the camera",
     "hintClose": "Close the tip",
-    "bannerSub": "Move it or change its size",
-    "bannerClose": "Close",
     "share": "Send the link",
     "copied": "Link copied",
     "shareNote": "Send it to a colleague, client or friend. They see the name, a picture of the stand and what it is about.",

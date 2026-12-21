@@ -30,10 +30,9 @@ let turn = 0; // the latest request wins when somebody taps quickly
 
 function cameraLink() {
   if (phone === "iphone") {
-    // the banner button stays on the screen and leaves the camera; the tip is the only text we can show inside it.
-    // Quick Look banners take text only: a calm 👆 instead of the yellow warning sign (owner 2026-12-18)
-    const banner = { callToAction: d.bannerClose, checkoutTitle: `👆 ${d.hintTitle}`, checkoutSubtitle: d.bannerSub };
-    return `${file("usdz")}#${Object.entries(banner).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join("&")}`;
+    // no banner (owner 2026-12-21): a Quick Look banner takes the bottom of the camera screen and the shutter button with it,
+    // and people want a photo with the stand
+    return file("usdz");
   }
   const query = new URLSearchParams({ file: new URL(file("glb"), location.href).href, mode: "ar_preferred", title: d.name });
   return `intent://arvr.google.com/scene-viewer/1.2?${query}#Intent;scheme=https;package=com.google.android.googlequicksearchbox;action=android.intent.action.VIEW;S.browser_fallback_url=${encodeURIComponent(`${location.href.split("#")[0]}#no-ar`)};end;`;
