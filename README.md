@@ -4,7 +4,7 @@ Veřejná prezentace POSMTRADE: co vyrábíme (kartonové displeje, stojany, POS
 3D makety) a jak funguje naše automatizace. Zároveň veřejná domovská stránka, zásady ochrany soukromí
 a podmínky pro Google OAuth. Výchozí jazyk ukrajinština, dále čeština a angličtina.
 
-Web: <https://aikitdigital123.github.io/posmtrade-public-site/>
+Web: <https://posmtrade.com/> (hlavní adresa; kopie <https://aikitdigital123.github.io/posmtrade-public-site/> zůstává pro staré odkazy a Google OAuth, obě nasazuje push do `main`)
 Správce: agent **Sajtik (Сайтік)** – viz `AGENTS.md` a `.claude/agents/sajtik.md`.
 
 ## Technika
